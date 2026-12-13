@@ -1,14 +1,17 @@
-"""Command line: python -m churnguard train|run|score|promote|watch|status|db|test-golden|pin-golden."""
+"""Command line: python -m churnguard train|run|score|promote|watch|simulate|status|db|test-golden|pin-golden."""
 
 from __future__ import annotations
 
 import argparse
 import sys
+from dataclasses import replace
 from typing import TextIO
 
 from churnguard.core.config import SettingsError
 from churnguard.core.paths import Paths
 from churnguard.core.stages import RUN_KINDS, STAGES, get_stage
+
+SCENARIO_CHOICES = ("steady", "data_drift", "silent_decay", "broken_file")  # simulator.scenarios.SCENARIOS
 
 
 def _training_stage(text: str) -> int:
@@ -26,12 +29,19 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     for name, text in (
         ("train", "training run: stages 0 to 5"),
-        ("run", "Run project (training until the scoring stages exist)"),
+        ("run", "Run project: training, then the simulator's next month, its labels and scoring runs"),
     ):
         sp = sub.add_parser(name, help=text)
         sp.add_argument("--tune", action="store_true", help="Optuna re-tune; registers the next free minor version")
         sp.add_argument("--pace", type=float, default=0.0, metavar="SECONDS", help="pause after each step line")
         sp.add_argument("--no-mlflow", action="store_true", help="do not log to MLflow")
+        if name == "run":
+            sp.add_argument("--scenario", choices=SCENARIO_CHOICES, default="steady", help="simulator scenario")
+            sp.add_argument(
+                "--promote-when-none",
+                action="store_true",
+                help="promote this run's model only when no model is in production",
+            )
         if name == "train":
             sp.add_argument(
                 "--to",
@@ -54,6 +64,10 @@ def build_parser() -> argparse.ArgumentParser:
     watch.add_argument("--once", action="store_true", help="one poll, then exit (tests)")
     watch.add_argument("--pace", type=float, default=0.0, metavar="SECONDS", help="pace for file-arrival runs")
     watch.add_argument("--database", choices=["main", "test"], default="main")
+    sim = sub.add_parser("simulate", help="write the next simulated month to landing/incoming/")
+    sim.add_argument("--scenario", choices=SCENARIO_CHOICES, default="steady")
+    sim.add_argument("--reset", action="store_true", help="delete data/sim/ first (new ids)")
+    sim.add_argument("--database", choices=["main", "test"], default="main")
     status = sub.add_parser("status", help="stage table of a run, read from its manifests")
     status.add_argument("run_id", nargs="?")
     golden = sub.add_parser("test-golden", help="golden run: v1.0.0 on all 5,630 rows, bit for bit")
@@ -82,8 +96,21 @@ def _cmd_train(args: argparse.Namespace, out: TextIO, paths: Paths, command: str
         mlflow=not args.no_mlflow,
         command=command,
     )
-    runner = run_project if command == "project" else run_training
-    return runner(options, out=out, paths=paths).exit_code
+    if command == "project":
+        options = replace(options, scenario=args.scenario)
+        return run_project(options, promote_when_none=args.promote_when_none, out=out, paths=paths).exit_code
+    return run_training(options, out=out, paths=paths).exit_code
+
+
+def _cmd_simulate(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
+    from churnguard.core.config import load_settings
+    from churnguard.simulator.drops import reset, simulate_next_month
+
+    if args.reset:
+        reset(paths)
+    for path in simulate_next_month(args.scenario, settings=load_settings(), paths=paths, database=args.database):
+        print(f"wrote {paths.rel(path)}", file=out)
+    return 0
 
 
 def _cmd_promote(args: argparse.Namespace, out: TextIO) -> int:
@@ -237,6 +264,8 @@ def main(argv: list[str] | None = None, out: TextIO | None = None, paths: Paths 
             return _cmd_score(args, out, paths)
         if args.command == "watch":
             return _cmd_watch(args, out, paths)
+        if args.command == "simulate":
+            return _cmd_simulate(args, out, paths)
         if args.command == "status":
             return _cmd_status(args, out, paths)
         if args.command == "db":

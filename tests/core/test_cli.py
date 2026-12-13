@@ -112,3 +112,22 @@ def test_promote_and_score_are_commands():
     assert args.version == "v2.0.0" and args.actor == "cli" and args.reason == "demo"
     args = build_parser().parse_args(["score", "landing/incoming/customers_2027-01-19.csv", "--pace", "1"])
     assert args.file.endswith(".csv") and args.pace == 1.0
+
+
+def test_simulate_and_run_scenario_flags():
+    from churnguard.cli import build_parser
+
+    args = build_parser().parse_args(["simulate", "--scenario", "data_drift", "--reset"])
+    assert (args.scenario, args.reset, args.database) == ("data_drift", True, "main")
+    args = build_parser().parse_args(["run", "--scenario", "silent_decay", "--promote-when-none"])
+    assert args.scenario == "silent_decay" and args.promote_when_none
+    assert build_parser().parse_args(["run"]).scenario == "steady"
+    with pytest.raises(SystemExit):
+        build_parser().parse_args(["simulate", "--scenario", "resend"])
+
+
+def test_cli_scenarios_match_the_simulator():
+    from churnguard.cli import SCENARIO_CHOICES
+    from churnguard.simulator.scenarios import SCENARIOS
+
+    assert SCENARIO_CHOICES == SCENARIOS
