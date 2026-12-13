@@ -188,3 +188,15 @@ def insert_or_verify(conn, frame: pd.DataFrame, dataset_sha256: str) -> tuple[in
             f"run {expected[:8]}): run `make reset-training-data`, then `make train`"
         )
     return written, len(back)
+
+
+def dataset_in_use(conn) -> str:
+    """dataset_sha256 of the production model (model_versions.data_source_sha256), else the only dataset in
+    training_rows. Refuses to guess between several."""
+    row = conn.execute("SELECT data_source_sha256 FROM model_versions WHERE stage = 'production'").fetchone()
+    if row is not None:
+        return row[0]
+    found = [r[0] for r in conn.execute("SELECT DISTINCT dataset_sha256 FROM training_rows")]
+    if len(found) != 1:
+        raise TrainingRowsMismatch(f"expected one dataset in training_rows, found {len(found)}")
+    return found[0]
