@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from psycopg.types.json import Jsonb
@@ -76,19 +76,70 @@ def finalize_staging(staging: Path, registry_dir: Path, version: str) -> Path:
     return final
 
 
+VERIFIED_FIELDS = ("model_sha256", "bundle_sha256", "reference_profile_sha256", "decision_threshold", "medium_floor")
+_ROW_KEYS = (
+    "model_version_id",
+    "stage",
+    "artifact_dir",
+    "manifest_sha256",
+    *VERIFIED_FIELDS,
+    "trained_by_run_id",
+    "trained_by_run_dir",
+)
+
+
 def find_version(conn, version: str) -> dict | None:
-    """model_versions row (model_version_id, stage, model_sha256, artifact_dir, trained_by_run_id and the
-    trained_by_run_dir of that batch run) or None."""
+    """model_versions row (_ROW_KEYS: ids, stage, artifact_dir, manifest_sha256, the VERIFIED_FIELDS,
+    trained_by_run_id and the trained_by_run_dir of that batch run) or None."""
     row = conn.execute(
-        "SELECT m.model_version_id, m.stage::text, m.model_sha256, m.artifact_dir, m.trained_by_run_id::text, "
-        "b.run_dir FROM model_versions m LEFT JOIN batch_runs b ON b.batch_run_id = m.trained_by_run_id "
-        "WHERE m.version = %s",
+        "SELECT m.model_version_id, m.stage::text, m.artifact_dir, m.manifest_sha256, m.model_sha256, "
+        "m.bundle_sha256, m.reference_profile_sha256, m.decision_threshold, m.medium_floor, "
+        "m.trained_by_run_id::text, b.run_dir FROM model_versions m "
+        "LEFT JOIN batch_runs b ON b.batch_run_id = m.trained_by_run_id WHERE m.version = %s",
         (version,),
     ).fetchone()
     if row is None:
         return None
-    keys = ("model_version_id", "stage", "model_sha256", "artifact_dir", "trained_by_run_id", "trained_by_run_dir")
-    return dict(zip(keys, row, strict=True))
+    return dict(zip(_ROW_KEYS, row, strict=True))
+
+
+def _short(value: object) -> str:
+    return value[:8] if isinstance(value, str) else repr(value)
+
+
+def verify_registered(
+    row: Mapping, current: Mapping, final_dir: Path | None, registry_files: Sequence[str]
+) -> list[str]:
+    """Differences between a registered version and this run; [] means verified. Compares each VERIFIED_FIELDS
+    value of this run (current) with the row, exactly. With final_dir (the registry copy): the folder holds
+    exactly registry_files, manifest.json has the row's manifest_sha256, and every file listed in it has its
+    sha256 on disk."""
+    diffs = [
+        f"{key}: this run {_short(current[key])} != registered {_short(row[key])}"
+        for key in VERIFIED_FIELDS
+        if current[key] != row[key]
+    ]
+    if final_dir is None:
+        return diffs
+    final_dir = Path(final_dir)
+    on_disk = {p.name for p in final_dir.iterdir()} if final_dir.is_dir() else set()
+    for name in sorted(set(registry_files) - on_disk):
+        diffs.append(f"{name}: missing from {final_dir.name}/")
+    for name in sorted(on_disk - set(registry_files)):
+        diffs.append(f"{name}: not a registry file, found in {final_dir.name}/")
+    manifest_path = final_dir / "manifest.json"
+    if not manifest_path.exists():
+        return diffs
+    if sha256_file(manifest_path) != row["manifest_sha256"]:
+        diffs.append(
+            f"manifest.json: sha256 differs from model_versions.manifest_sha256 ({_short(row['manifest_sha256'])})"
+        )
+    files = json.loads(manifest_path.read_text(encoding="utf-8"))["files"]
+    for name, entry in files.items():
+        want = entry["sha256"] if isinstance(entry, Mapping) else entry
+        if (final_dir / name).exists() and sha256_file(final_dir / name) != want:
+            diffs.append(f"{name}: sha256 differs from the registry manifest ({_short(want)})")
+    return diffs
 
 
 def register(conn, row: Mapping, *, passed: bool) -> int:

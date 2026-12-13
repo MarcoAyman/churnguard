@@ -24,6 +24,7 @@ from churnguard.stages.stage5_evaluation_registry.registry import (
     find_version,
     register,
     stage_files,
+    verify_registered,
 )
 
 S1, S3, S4 = "stage1-data_cleaning", "stage3-feature_engineering", "stage4-training"
@@ -166,11 +167,27 @@ def run(ctx: StageContext) -> None:
                         f"{version} is already registered with another model (sha256 "
                         f"{existing['model_sha256'][:4]}...): bump stage4-training.version or use --tune"
                     )
+                current = {
+                    "model_sha256": model_sha,
+                    "bundle_sha256": _output_sha(s3_manifest, "feature_bundle.json"),
+                    "reference_profile_sha256": _output_sha(s4_manifest, "reference_profile.json"),
+                    "decision_threshold": t,
+                    "medium_floor": thresholds["medium_floor"],
+                }
+                in_registry = existing["artifact_dir"] == f"models/registry/{version}/"
+                diffs = verify_registered(existing, current, final_dir if in_registry else None, sec["registry_files"])
+                if diffs:
+                    raise StageFailed(
+                        f"{version} is registered, but this run differs: "
+                        + "; ".join(diffs)
+                        + ": bump stage4-training.version, or remove the unpromoted row and folder"
+                    )
                 ctx.model_version_id = existing["model_version_id"]
                 registered_stage = existing["stage"]
                 run_dir = existing["trained_by_run_dir"]
                 trained_by = run_dir.strip("/").split("/")[-1] if run_dir else str(existing["trained_by_run_id"])
-                s.skip(f"same sha256 as registered {version}")
+                checked = f"{len(sec['registry_files'])} registry files and " if in_registry else ""
+                s.skip(f"same sha256 as registered {version}; {checked}row verified")
             elif final_dir.exists():
                 raise StageFailed(
                     f"{ctx.paths.rel(final_dir)} exists without a model_versions row: move it away, then rerun"

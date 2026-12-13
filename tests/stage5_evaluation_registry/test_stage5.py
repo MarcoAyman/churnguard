@@ -82,13 +82,12 @@ def test_registered_as_staging_with_a_warn(stage5, settings, test_db):
     assert "  status  WARN" in text and "model_versions" in text
 
 
-def test_a_second_run_reports_the_same_model(stage5, settings, tmp_path):
+def test_a_second_run_reports_the_same_model(stage5, settings):
     out = io.StringIO()
-    result = run_training(
-        RunOptions(database="test", mlflow=False), settings=settings, paths=Paths(work=tmp_path), out=out
-    )
+    work = stage5[0].run_dir.parents[1]  # the registry copy lives in the first run's work folder
+    result = run_training(RunOptions(database="test", mlflow=False), settings=settings, paths=Paths(work=work), out=out)
     assert result.exit_code == 0
-    assert "same sha256 as registered v2.0.0" in out.getvalue()
+    assert "same sha256 as registered v2.0.0; 7 registry files and row verified" in out.getvalue()
     from churnguard.core.db import connect
 
     with connect(settings, "app", settings.test_db) as conn:
@@ -98,6 +97,26 @@ def test_a_second_run_reports_the_same_model(stage5, settings, tmp_path):
         ).fetchone()[0]
     card = (result.run_dir / "stage5-evaluation_registry" / "model_card.md").read_text()
     assert f"- Trained by run: {run_dir.split('/')[1]}" in card and result.run_id not in card
+
+
+def test_a_rerun_fails_when_the_registered_row_differs(stage5, settings):
+    from churnguard.core.db import connect
+
+    sql = "UPDATE model_versions SET medium_floor = %s WHERE version = 'v2.0.0'"
+    with connect(settings, "app", settings.test_db, autocommit=True) as conn:
+        floor = conn.execute("SELECT medium_floor FROM model_versions WHERE version = 'v2.0.0'").fetchone()[0]
+        conn.execute(sql, (floor + 1e-9,))
+    try:
+        out = io.StringIO()
+        work = stage5[0].run_dir.parents[1]
+        result = run_training(
+            RunOptions(database="test", mlflow=False), settings=settings, paths=Paths(work=work), out=out
+        )
+    finally:
+        with connect(settings, "app", settings.test_db, autocommit=True) as conn:
+            conn.execute(sql, (floor,))
+    assert (result.status, result.failed_stage) == ("failed", "stage5-evaluation_registry")
+    assert "medium_floor" in out.getvalue()
 
 
 def test_a_tuned_run_registers_the_next_minor(stage5, settings, tmp_path):
