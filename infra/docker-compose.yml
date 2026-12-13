@@ -1,6 +1,7 @@
 # Run with: docker compose --project-directory . --env-file .env -f infra/docker-compose.yml ...
-# (the Makefile's $(COMPOSE)). Both services bind to 127.0.0.1 only.
-name: churnguard
+# (the Makefile's $(COMPOSE)). Both services bind to 127.0.0.1 only. Project name churnguard-local: the
+# agentic_rebuild compose already owns the name churnguard (and its volume churnguard_pgdata).
+name: churnguard-local
 
 x-logging: &logging
   driver: json-file
