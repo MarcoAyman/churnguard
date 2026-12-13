@@ -51,8 +51,10 @@ def test_engineered_files_and_bundle_reload(stage3):
     bundle = FeatureBundle.load(stage3 / "feature_bundle.json")
     assert len(bundle.feature_names) == 38
     assert len(pd.read_csv(stage3 / "decisions.csv")) == 35
-    assert len(pd.read_csv(stage3 / "feature_dictionary.csv")) == 38
-    assert len(pd.read_csv(stage3 / "engineered_feature_tests.csv")) == 17
+    dictionary = pd.read_csv(stage3 / "feature_dictionary.csv").set_index("feature")
+    assert len(dictionary) == 17 and "9.5" in dictionary.loc["platform_embeddedness_score", "fitted_parameter"]
+    tests = pd.read_csv(stage3 / "engineered_feature_tests.csv").set_index("feature")
+    assert len(tests) == 17 and tests.index[tests["constant"]].tolist() == ["order_value_declining_flag"]
 
 
 def test_engineered_feature_stats_are_published(stage3, settings, test_db):

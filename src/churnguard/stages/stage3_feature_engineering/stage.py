@@ -177,10 +177,11 @@ def run(ctx: StageContext) -> None:
         )
         tests.to_csv(ctx.out("engineered_feature_tests.csv"), index=False)
         ctx.add_output_file("engineered_feature_tests.csv", role="report", rows=len(tests), columns=tests.shape[1])
-        dictionary = feature_dictionary(names, bundle.feature_sources, sec["passthrough"])
+        dictionary = feature_dictionary(engineer)
         dictionary.to_csv(ctx.out("feature_dictionary.csv"), index=False)
         ctx.add_output_file("feature_dictionary.csv", role="report", rows=len(dictionary), columns=dictionary.shape[1])
-        s.detail = f"{len(tests)} engineered features tested on train"
+        constants = tests.loc[tests["constant"], "feature"].tolist()
+        s.detail = f"{len(tests)} engineered features tested on train, constant: {', '.join(constants) or 'none'}"
 
     with ctx.step("save_bundle") as s:
         bundle.save(ctx.out("feature_bundle.json"))
