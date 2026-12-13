@@ -206,6 +206,10 @@ def run(ctx: StageContext) -> None:
                         "metrics.json": ctx.out("metrics.json"),
                         "shap_summary.json": s4_dir / "shap_summary.json",
                     }
+                    if sorted([*sources, "manifest.json"]) != sorted(sec["registry_files"]):
+                        raise StageFailed(
+                            f"registry files {sorted(sources)} + manifest.json differ from registry_files"
+                        )
                     expected = {
                         "model.ubj": model_sha,
                         "feature_bundle.json": _output_sha(s3_manifest, "feature_bundle.json"),

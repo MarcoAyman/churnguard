@@ -120,7 +120,12 @@ def test_a_rerun_fails_when_the_registered_row_differs(stage5, settings):
 
 
 def test_a_tuned_run_registers_the_next_minor(stage5, settings, tmp_path):
-    overrides = {"stage4-training": {"tune": {"n_trials": 2, "n_folds": 2}}}
+    overrides = {
+        "stage4-training": {
+            "tune": {"n_trials": 2, "n_folds": 2},
+            "hyperparameters": {"random_state": 7, "eval_metric": "auc"},  # the tune path reads both from config
+        }
+    }
     result = run_training(
         RunOptions(tune=True, database="test", mlflow=False, config_overrides=overrides),
         settings=settings,
@@ -130,6 +135,8 @@ def test_a_tuned_run_registers_the_next_minor(stage5, settings, tmp_path):
     assert result.exit_code in (0, 2)  # 2 when the 2-trial model misses a gate (registered as rejected)
     m = read_manifest(result.run_dir / "stage4-training" / "manifest.json")
     assert m["model_version"] == "v2.1.0"
+    params = json.loads((result.run_dir / "stage4-training" / "params.json").read_text())["params"]
+    assert (params["random_state"], params["eval_metric"]) == (7, "auc")
     from churnguard.core.db import connect
 
     with connect(settings, "app", settings.test_db) as conn:

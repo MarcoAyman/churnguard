@@ -62,7 +62,7 @@ def run(ctx: StageContext) -> None:
                 raw["train"],
                 ctx.config.section(S3),
                 sec["tune"],
-                {"random_state": 42, "eval_metric": "logloss"},
+                {k: sec["hyperparameters"][k] for k in ("random_state", "eval_metric")},
                 n_jobs=sec["n_jobs"],
             )
             params, source = dict(tuning["params"]), "optuna"

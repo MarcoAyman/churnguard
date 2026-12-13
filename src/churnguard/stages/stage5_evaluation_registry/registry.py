@@ -13,15 +13,6 @@ from psycopg.types.json import Jsonb
 
 from churnguard.core.hashing import sha256_file
 
-REGISTRY_FILES = (
-    "model.ubj",
-    "feature_bundle.json",
-    "reference_profile.json",
-    "thresholds.json",
-    "metrics.json",
-    "shap_summary.json",
-    "manifest.json",
-)
 REGISTRY_FORMAT = "churnguard.registry_manifest/1"
 
 

@@ -2,13 +2,21 @@ import json
 
 import pytest
 
+from churnguard.core.config import load_model_config
 from churnguard.stages.stage5_evaluation_registry.registry import (
-    REGISTRY_FILES,
     RegistryError,
     finalize_staging,
     stage_files,
     verify_registered,
 )
+
+REGISTRY_FILES = tuple(load_model_config().section("stage5-evaluation_registry")["registry_files"])
+
+
+def test_the_registry_file_list_lives_only_in_config():
+    import churnguard.stages.stage5_evaluation_registry.registry as registry
+
+    assert not hasattr(registry, "REGISTRY_FILES") and REGISTRY_FILES[-1] == "manifest.json"
 
 
 def _sources(tmp_path):
