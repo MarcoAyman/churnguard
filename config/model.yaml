@@ -1,0 +1,187 @@
+# ChurnGuard model config. One section per training stage; the section key is the stage folder name.
+# Every constant below was a hard-coded value in v1 and moved here unchanged, unless a comment says otherwise.
+# Dataset: "Ecommerce Customer Churn Analysis and Prediction" by Ankit Verma, Kaggle, licensed CC BY-NC-SA 4.0.
+
+mapping:
+  id: CustomerID
+  label: Churn
+  # raw column -> canonical name, in v1's loader order. This order fixes the order of the 38 model inputs.
+  columns:
+    Gender: gender
+    CityTier: city_tier
+    MaritalStatus: marital_status
+    PreferredPaymentMode: preferred_payment_mode
+    PreferredLoginDevice: preferred_login_device
+    PreferedOrderCat: preferred_order_cat
+    Tenure: tenure_months
+    OrderCount: order_count
+    DaySinceLastOrder: day_since_last_order
+    HourSpendOnApp: hour_spend_on_app
+    NumberOfAddress: number_of_address
+    NumberOfDeviceRegistered: number_of_device_registered
+    CouponUsed: coupon_used
+    CashbackAmount: cashback_amount
+    OrderAmountHikeFromlastYear: order_amount_hike_from_last_year
+    WarehouseToHome: warehouse_to_home
+    SatisfactionScore: satisfaction_score
+    Complain: complain
+  text: [gender, marital_status, preferred_payment_mode, preferred_login_device, preferred_order_cat]
+  integer: [city_tier, complain]
+  numeric: [tenure_months, order_count, day_since_last_order, hour_spend_on_app, number_of_address,
+            number_of_device_registered, coupon_used, cashback_amount, order_amount_hike_from_last_year,
+            warehouse_to_home, satisfaction_score]
+  # NUMERIC scales of training_rows. Stage 1 rounds to these (removes xlsx float noise such as
+  # 235.91000000000003), so the content hash computed in Python equals the hash of the DB read-back.
+  db_scale: {tenure_months: "0.1", warehouse_to_home: "0.1", hour_spend_on_app: "0.1",
+             order_amount_hike_from_last_year: "0.01", cashback_amount: "0.01"}
+
+stage0-ingest:
+  file: data/raw/E_Commerce_Dataset.xlsx
+  sheet: "E Comm"
+  sha256: db70f1e34bc5326887ea3fb3d2a0854e82c577d55ef3a76fdfb25328631bd44d
+  bytes: 555610
+  columns: [CustomerID, Churn, Tenure, PreferredLoginDevice, CityTier, WarehouseToHome, PreferredPaymentMode,
+            Gender, HourSpendOnApp, NumberOfDeviceRegistered, PreferedOrderCat, SatisfactionScore, MaritalStatus,
+            NumberOfAddress, Complain, OrderAmountHikeFromlastYear, CouponUsed, OrderCount, DaySinceLastOrder,
+            CashbackAmount]
+  text_columns: [PreferredLoginDevice, PreferredPaymentMode, Gender, PreferedOrderCat, MaritalStatus]
+  kaggle_ref: ankitverma2010/ecommerce-customer-churn-analysis-and-prediction
+  licence: "CC BY-NC-SA 4.0"
+  attribution: >-
+    Dataset: "Ecommerce Customer Churn Analysis and Prediction" by Ankit Verma, Kaggle,
+    https://www.kaggle.com/datasets/ankitverma2010/ecommerce-customer-churn-analysis-and-prediction,
+    licensed CC BY-NC-SA 4.0. Changes: duplicate copies removed, features engineered, data split 70/15/15.
+
+stage1-data_cleaning:
+  aliases:
+    PreferredPaymentMode: {"CC": "Credit Card", "Cash on Delivery": "COD"}
+    PreferredLoginDevice: {"Phone": "Mobile Phone"}
+    PreferedOrderCat: {"Mobile Phone": "Mobile"}
+  allowed:
+    PreferredPaymentMode: ["COD", "Credit Card", "Debit Card", "E wallet", "UPI"]
+    PreferredLoginDevice: ["Mobile Phone", "Computer"]
+    PreferedOrderCat: ["Grocery", "Fashion", "Mobile", "Laptop & Accessory", "Others"]
+    Gender: ["Male", "Female"]
+    MaritalStatus: ["Single", "Married", "Divorced"]
+  clip:
+    CityTier: [1, 3]
+    SatisfactionScore: [1, 5]
+    Complain: [0, 1]
+    NumberOfDeviceRegistered: [1, 10]
+    NumberOfAddress: [1, 100]
+    Tenure: [0, 200]
+    WarehouseToHome: [0, 500]
+    HourSpendOnApp: [0, 24]
+    OrderCount: [0, 500]
+    CouponUsed: [0, 200]
+    DaySinceLastOrder: [0, 365]
+    CashbackAmount: [0, 10000]
+  label_values: [0, 1]
+  max_rejected_share: 0.01
+  families:                      # STAGE_PIPELINE_PLAN.md 9.2 (canonical names)
+    copy_offset: 2815
+    near_offset: 1470
+    min_shared_numeric: 6
+    min_equal_share: 0.8
+    categorical: [gender, marital_status, city_tier, complain, churn, satisfaction_score,
+                  preferred_payment_mode, preferred_login_device, preferred_order_cat]
+    numeric: [tenure_months, warehouse_to_home, hour_spend_on_app, number_of_device_registered, number_of_address,
+              order_amount_hike_from_last_year, coupon_used, order_count, day_since_last_order, cashback_amount]
+  dedupe: one_per_family         # keep_all only in tests/golden/v1.0.0/config_overrides.yaml
+  split: {train: 0.70, val: 0.15, test: 0.15, seed: 42}
+  pinned:                        # for dataset sha256 db70f1e3...
+    one_per_family: {rows: 2077, split: [1453, 312, 312]}
+    keep_all: {rows: 5630, split: [3940, 845, 845]}
+
+stage2-eda:
+  alpha: 0.05
+  numeric: [tenure_months, order_count, day_since_last_order, hour_spend_on_app, number_of_address,
+            number_of_device_registered, coupon_used, cashback_amount, order_amount_hike_from_last_year,
+            warehouse_to_home, satisfaction_score]
+  categorical: [gender, city_tier, marital_status, preferred_payment_mode, preferred_login_device,
+                preferred_order_cat, complain]
+  d_bands: [0.2, 0.5, 0.8]          # negligible / small / medium / large
+  v_bands: [0.1, 0.3]               # weak / moderate / strong
+  skew_heavy: 1.5
+  skew_moderate: 0.8
+  outlier_pct_for_moderate_skew: 5.0
+  level_hotspot_lift: 1.5
+  cohort_hotspot_lift: 2.0
+  min_expected: 5
+  corr_moderate: 0.50
+  corr_strong: 0.85
+  vif_limit: 10.0
+  imbalance_bands: [2.0, 5.0, 10.0]
+  cohorts:
+    tenure: {column: tenure_months, bins: [-0.1, 6, 24, 10000], labels: ["0-6", "6-24", "24+"]}
+    city_tier: {column: city_tier}
+    preferred_payment_mode: {column: preferred_payment_mode}
+
+stage3-feature_engineering:
+  impute_median: [tenure_months, warehouse_to_home, hour_spend_on_app, order_amount_hike_from_last_year,
+                  order_count, day_since_last_order]
+  impute_zero: [coupon_used]
+  target_encode_min_cramers_v: 0.15
+  target_encoded: {complain: complain_risk, preferred_order_cat: order_cat_risk, marital_status: marital_risk}
+  one_hot: [gender, preferred_payment_mode, preferred_login_device]
+  passthrough: [city_tier]
+  numeric: [tenure_months, order_count, day_since_last_order, hour_spend_on_app, number_of_address,
+            number_of_device_registered, coupon_used, cashback_amount, order_amount_hike_from_last_year,
+            warehouse_to_home, satisfaction_score]
+  tenure_new_cutoff: 6
+  tenure_growing_cutoff: 24
+  is_new_cutoff: 6
+  app_bins: [-0.001, 1.0, 3.0]
+  satisfaction_dissatisfied_threshold: 3
+  expected_inputs: 38
+  golden_feature_names: tests/golden/v1.0.0/feature_names.json
+  pinned_x_train_sha16: {one_per_family: 81610685f4579b8a, keep_all: 85236f63b25a6bf4}
+
+stage4-training:
+  version: v2.0.0
+  algorithm: xgboost
+  hyperparameters:              # frozen v1 Optuna result; scale_pos_weight is computed from train labels
+    max_depth: 7
+    learning_rate: 0.029371577172626635
+    n_estimators: 222
+    subsample: 0.8610786725867734
+    colsample_bytree: 0.9582935175639911
+    min_child_weight: 6
+    reg_alpha: 0.9785489080612446
+    reg_lambda: 0.1534315794519872
+    random_state: 42
+    eval_metric: logloss
+  n_jobs: 1
+  tune:                         # v1 search (trainer.py:171-186); the bundle is refit inside each fold
+    n_trials: 20
+    n_folds: 5
+    seed: 42
+    precision_floor: 0.60
+    pruner_startup_trials: 5
+    pruner_warmup_steps: 3
+    space:
+      max_depth: {type: int, low: 3, high: 8}
+      learning_rate: {type: float, low: 0.01, high: 0.3, log: true}
+      n_estimators: {type: int, low: 100, high: 500}
+      subsample: {type: float, low: 0.6, high: 1.0}
+      colsample_bytree: {type: float, low: 0.6, high: 1.0}
+      min_child_weight: {type: int, low: 1, high: 10}
+      reg_alpha: {type: float, low: 0.0001, high: 1.0, log: true}
+      reg_lambda: {type: float, low: 0.0001, high: 1.0, log: true}
+  threshold: {recall_target: 0.80, precision_floor: 0.60}
+  tiers: {medium_offset: 0.15, medium_floor_min: 0.05}
+  cost: {false_negative: 150, false_positive: 15}        # EUR, an assumption from the v1 spec
+  legacy_cost: {false_negative: 5, false_positive: 1}    # v1 business_cost_score
+  shap: {sample: 500, seed: 42}
+  reference: {bins: 10}
+  mlflow: {experiment: churnguard}
+
+stage5-evaluation_registry:
+  gates: {auc_roc_gte: 0.85, recall_gte: 0.80, precision_gte: 0.60}
+  warn_checks: {train_val_auc_gap_lt: 0.05}               # a WARN, not a gate (decided 2026-12-13)
+  fairness_groups: [gender, marital_status]
+  golden_dir: tests/golden
+  golden_abs_tol: 1.0e-8
+  registry_files: [model.ubj, feature_bundle.json, reference_profile.json, thresholds.json, metrics.json,
+                   shap_summary.json, manifest.json]
+  register: true
