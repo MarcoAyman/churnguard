@@ -1,0 +1,141 @@
+"""Command line: python -m churnguard train|run|status|db (test-golden and pin-golden come in C11 and C12)."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from typing import TextIO
+
+from churnguard.core.config import SettingsError
+from churnguard.core.paths import Paths
+from churnguard.core.stages import RUN_KINDS, STAGES, get_stage
+
+
+def _training_stage(text: str) -> int:
+    try:
+        spec = get_stage(text)
+    except KeyError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from None
+    if spec.number not in RUN_KINDS["training"]:
+        raise argparse.ArgumentTypeError(f"{spec.name} is not a training stage (0-5)")
+    return spec.number
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="churnguard", description="ChurnGuard local pipeline")
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name, text in (
+        ("train", "training run: stages 0 to 5"),
+        ("run", "Run project (training until the scoring stages exist)"),
+    ):
+        sp = sub.add_parser(name, help=text)
+        sp.add_argument("--tune", action="store_true", help="Optuna re-tune; registers the next free minor version")
+        sp.add_argument("--pace", type=float, default=0.0, metavar="SECONDS", help="pause after each step line")
+        sp.add_argument("--no-mlflow", action="store_true", help="do not log to MLflow")
+        if name == "train":
+            sp.add_argument(
+                "--to",
+                type=_training_stage,
+                default=None,
+                metavar="N",
+                help="stop after stage N (3, stage3 or stage3-feature_engineering)",
+            )
+    status = sub.add_parser("status", help="stage table of a run, read from its manifests")
+    status.add_argument("run_id", nargs="?")
+    db = sub.add_parser("db", help="database maintenance")
+    dbsub = db.add_subparsers(dest="db_command", required=True)
+    migrate = dbsub.add_parser("migrate", help="create the databases if needed and apply new migrations")
+    migrate.add_argument("--database", choices=["main", "test", "golden", "all"], default="main")
+    reset = dbsub.add_parser("reset-training-data", help="empty training_rows and feature_stats (development)")
+    reset.add_argument("--yes", action="store_true")
+    reset.add_argument("--database", choices=["main", "test", "golden"], default="main")
+    return parser
+
+
+def _cmd_train(args: argparse.Namespace, out: TextIO, paths: Paths, command: str) -> int:
+    from churnguard.core.runner import RunOptions, run_project, run_training
+
+    options = RunOptions(
+        tune=args.tune,
+        to_stage=getattr(args, "to", None),
+        pace_seconds=args.pace,
+        mlflow=not args.no_mlflow,
+        command=command,
+    )
+    runner = run_project if command == "project" else run_training
+    return runner(options, out=out, paths=paths).exit_code
+
+
+def _cmd_status(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
+    from churnguard.core.manifest import read_manifest
+    from churnguard.core.render import STATE_LABEL, fmt_duration
+
+    runs = paths.runs_dir
+    if args.run_id:
+        run_dir = runs / args.run_id
+    else:
+        found = sorted(p for p in runs.glob("*_*_*") if p.is_dir()) if runs.exists() else []
+        if not found:
+            print("no runs yet: run `make train`", file=out)
+            return 1
+        run_dir = found[-1]
+    if not run_dir.is_dir():
+        print(f"no run folder {run_dir.name}", file=out)
+        return 1
+    print(f"run {run_dir.name}", file=out)
+    for spec in STAGES:
+        path = run_dir / spec.name / "manifest.json"
+        if not path.exists():
+            continue
+        m = read_manifest(path)
+        note = m["warnings"][0] if m["warnings"] else (m["error"]["message"] if m.get("error") else "")
+        line = f"  {spec.name:<28} {STATE_LABEL[m['level']]:<8} {fmt_duration(m['duration_ms']):>8}   {note}"
+        print(line.rstrip(), file=out)
+    return 0
+
+
+def _cmd_db(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
+    if args.db_command == "reset-training-data" and not args.yes:
+        print("refusing without --yes: this empties training_rows and feature_stats (development only)", file=out)
+        return 1
+    from churnguard.core.config import load_settings
+    from churnguard.core.db import apply_migrations, ensure_database, reset_training_data
+
+    s = load_settings()
+    if args.db_command == "migrate":
+        for which in ["main", "test", "golden"] if args.database == "all" else [args.database]:
+            name = s.database(which)
+            created = ensure_database(s, name)
+            applied = apply_migrations(s, name, paths.migrations_dir)
+            listed = f": {', '.join(applied)}" if applied else ""
+            print(f"{name}: {'created, ' if created else ''}{len(applied)} migration(s) applied{listed}", file=out)
+        return 0
+    name = s.database(args.database)
+    counts = reset_training_data(s, name)
+    print(
+        f"{name}: emptied training_rows ({counts['training_rows']} rows) and feature_stats "
+        f"({counts['feature_stats']} rows); now run `make train`",
+        file=out,
+    )
+    return 0
+
+
+def main(argv: list[str] | None = None, out: TextIO | None = None, paths: Paths | None = None) -> int:
+    out = out or sys.stdout
+    paths = paths or Paths()
+    args = build_parser().parse_args(argv)
+    from churnguard.core.db import DatabaseUnavailable, RunLocked
+
+    try:
+        if args.command == "train":
+            return _cmd_train(args, out, paths, "train")
+        if args.command == "run":
+            return _cmd_train(args, out, paths, "project")
+        if args.command == "status":
+            return _cmd_status(args, out, paths)
+        if args.command == "db":
+            return _cmd_db(args, out, paths)
+    except (SettingsError, DatabaseUnavailable, RunLocked) as exc:
+        print(f"error: {exc}", file=out)
+        return 1
+    return 1
