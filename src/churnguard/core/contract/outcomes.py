@@ -12,6 +12,7 @@ import pandas as pd
 from churnguard.core.contract.customers_schema import ID_PATTERN
 
 OUTCOME_COLUMNS = ("customer_id", "churn_date", "observed_through")
+VALID_COLUMNS = [*OUTCOME_COLUMNS, "row_number"]  # row_number: the file line, for a later known_customer check
 QUARANTINE_COLUMNS = ["row_number", "customer_id", "raw_record", "failed_checks"]
 _ID = re.compile(ID_PATTERN)
 _INVALID = "invalid"
@@ -19,7 +20,7 @@ _INVALID = "invalid"
 
 @dataclass
 class OutcomeContract:
-    valid: pd.DataFrame  # customer_id, churn_date (date | None), observed_through (date)
+    valid: pd.DataFrame  # customer_id, churn_date (date | None), observed_through (date), row_number
     quarantined: pd.DataFrame  # row_number, customer_id, raw_record, failed_checks (same shape as stage 6)
     missing: list[str] = field(default_factory=list)
     extra: list[str] = field(default_factory=list)
@@ -51,7 +52,7 @@ def validate_outcomes(raw: pd.DataFrame) -> OutcomeContract:
     extra = [c for c in raw.columns if c not in OUTCOME_COLUMNS]
     empty = pd.DataFrame(columns=QUARANTINE_COLUMNS)
     if missing:
-        return OutcomeContract(pd.DataFrame(columns=list(OUTCOME_COLUMNS)), empty, missing, extra)
+        return OutcomeContract(pd.DataFrame(columns=VALID_COLUMNS), empty, missing, extra)
     good, bad = [], []
     for i, row in raw.reset_index(drop=True).iterrows():
         cid = None if _blank(row["customer_id"]) else str(row["customer_id"])
@@ -73,6 +74,6 @@ def validate_outcomes(raw: pd.DataFrame) -> OutcomeContract:
                 }
             )
         else:
-            good.append({"customer_id": cid, "churn_date": churn, "observed_through": through})
-    valid = pd.DataFrame(good, columns=list(OUTCOME_COLUMNS))
+            good.append({"customer_id": cid, "churn_date": churn, "observed_through": through, "row_number": i + 2})
+    valid = pd.DataFrame(good, columns=VALID_COLUMNS)
     return OutcomeContract(valid, pd.DataFrame(bad, columns=QUARANTINE_COLUMNS) if bad else empty, missing, extra)

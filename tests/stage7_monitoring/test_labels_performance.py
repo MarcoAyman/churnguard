@@ -25,6 +25,7 @@ def test_outcome_contract():
     assert result.valid["customer_id"].tolist() == ["A-1", "A-2"]
     assert result.valid["churn_date"].tolist() == [date(2027, 1, 30), None]
     assert result.valid["observed_through"].tolist() == [date(2027, 2, 18)] * 2
+    assert result.valid["row_number"].tolist() == [2, 3]
     assert result.quarantined["row_number"].tolist() == [4, 5]
     assert result.quarantined["failed_checks"].iloc[0] == [
         {"column": "customer_id", "check": "id_pattern", "value": "bad id"}

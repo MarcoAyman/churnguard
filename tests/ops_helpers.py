@@ -120,3 +120,27 @@ def landed_customers_file(
     path = paths.incoming_dir / f"customers_{as_of}.csv"
     raw.to_csv(path, index=False)
     return path
+
+
+def landed_outcomes_file(
+    settings, paths, *, prefix: str, scored_as_of: str, observed_through: str, database: str = "test"
+):
+    """outcomes_<observed_through>.csv for the 312 test-split customers landed under <prefix>: churners (source
+    label 1) churn 10 days after scored_as_of, everyone else has an empty churn_date."""
+    from datetime import date, timedelta
+
+    import pandas as pd
+
+    rows, _ = split_rows(settings, database)
+    churn_day = (date.fromisoformat(scored_as_of) + timedelta(days=10)).isoformat()
+    frame = pd.DataFrame(
+        {
+            "customer_id": [f"{prefix}-{int(c)}" for c in rows["customer_id"]],
+            "churn_date": [churn_day if y == 1 else "" for y in rows["churn"]],
+            "observed_through": observed_through,
+        }
+    )
+    paths.incoming_dir.mkdir(parents=True, exist_ok=True)
+    path = paths.incoming_dir / f"outcomes_{observed_through}.csv"
+    frame.to_csv(path, index=False)
+    return path
