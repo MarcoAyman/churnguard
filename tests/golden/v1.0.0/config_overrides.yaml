@@ -1,0 +1,7 @@
+# v1.0.0 golden: v1's path on all 5,630 rows (copies kept), never registered.
+stage1-data_cleaning:
+  dedupe: keep_all
+stage4-training:
+  version: v1.0.0
+stage5-evaluation_registry:
+  register: false

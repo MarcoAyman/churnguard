@@ -473,3 +473,24 @@ def run_project(options: RunOptions | None = None, **kwargs: object) -> RunResul
         ["stages 6 to 8 (scoring) arrive in P3 and P4; until then `make project` runs training only"]
     )
     return result
+
+
+def run_golden(
+    version: str = "v1.0.0", *, settings: Settings | None = None, paths: Paths | None = None, out: TextIO | None = None
+) -> RunResult:
+    """Golden run: stages 0 to 5 with tests/golden/<version>/config_overrides.yaml, on the golden database,
+    without MLflow and without registering. The golden database is created and migrated when missing."""
+    import yaml
+
+    from churnguard.core.db import apply_migrations, ensure_database
+
+    paths = paths or Paths()
+    settings = settings or load_settings()
+    overrides_file = paths.golden_dir / version / "config_overrides.yaml"
+    if not overrides_file.exists():
+        raise ValueError(f"no golden overrides for {version}: {paths.rel(overrides_file)}")
+    ensure_database(settings, settings.golden_db)
+    apply_migrations(settings, settings.golden_db, paths.migrations_dir)
+    overrides = yaml.safe_load(overrides_file.read_text(encoding="utf-8"))
+    options = RunOptions(database="golden", mlflow=False, config_overrides=overrides, command="test-golden")
+    return run_training(options, settings=settings, paths=paths, out=out)

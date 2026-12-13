@@ -1,4 +1,4 @@
-"""Command line: python -m churnguard train|run|status|db (test-golden and pin-golden come in C11 and C12)."""
+"""Command line: python -m churnguard train|run|status|db|test-golden (pin-golden comes in C12)."""
 
 from __future__ import annotations
 
@@ -42,6 +42,8 @@ def build_parser() -> argparse.ArgumentParser:
             )
     status = sub.add_parser("status", help="stage table of a run, read from its manifests")
     status.add_argument("run_id", nargs="?")
+    golden = sub.add_parser("test-golden", help="golden run: v1.0.0 on all 5,630 rows, bit for bit")
+    golden.add_argument("--version", default="v1.0.0")
     db = sub.add_parser("db", help="database maintenance")
     dbsub = db.add_subparsers(dest="db_command", required=True)
     migrate = dbsub.add_parser("migrate", help="create the databases if needed and apply new migrations")
@@ -135,6 +137,10 @@ def main(argv: list[str] | None = None, out: TextIO | None = None, paths: Paths 
             return _cmd_status(args, out, paths)
         if args.command == "db":
             return _cmd_db(args, out, paths)
+        if args.command == "test-golden":
+            from churnguard.core.runner import run_golden
+
+            return run_golden(args.version, out=out, paths=paths).exit_code
     except (SettingsError, DatabaseUnavailable, RunLocked) as exc:
         print(f"error: {exc}", file=out)
         return 1

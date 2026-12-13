@@ -63,3 +63,8 @@ def test_database_problems_are_one_line_errors(monkeypatch):
     out = StringIO()
     assert main(["db", "migrate"], out=out) == 1
     assert out.getvalue().startswith("error: ") and "Traceback" not in out.getvalue()
+
+
+def test_test_golden_parses_a_version():
+    args = build_parser().parse_args(["test-golden", "--version", "v1.0.0"])
+    assert (args.command, args.version) == ("test-golden", "v1.0.0")
