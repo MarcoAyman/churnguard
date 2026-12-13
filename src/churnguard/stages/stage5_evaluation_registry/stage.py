@@ -156,6 +156,9 @@ def run(ctx: StageContext) -> None:
     do_register = False
     with ctx.step("registry_copy") as s:
         final_dir = ctx.paths.registry_dir / version
+        metrics_block = golden_block(version, algorithm, t, val, test, gates)
+        metrics_block["train_auc"] = train_auc
+        _json(ctx, "metrics.json", metrics_block, "artifact")  # every run: the folder always holds its metrics
         if not sec["register"]:
             s.skip("register: false (golden run)")
         else:
@@ -195,9 +198,6 @@ def run(ctx: StageContext) -> None:
             else:
                 do_register = True
                 if passed:
-                    metrics_block = golden_block(version, algorithm, t, val, test, gates)
-                    metrics_block["train_auc"] = train_auc
-                    _json(ctx, "metrics.json", metrics_block, "artifact")
                     sources = {
                         "model.ubj": s4_dir / "model.ubj",
                         "feature_bundle.json": s3_dir / "feature_bundle.json",

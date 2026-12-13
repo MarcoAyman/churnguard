@@ -95,6 +95,8 @@ def test_a_second_run_reports_the_same_model(stage5, settings):
             "SELECT b.run_dir FROM model_versions m JOIN batch_runs b ON b.batch_run_id = m.trained_by_run_id "
             "WHERE m.version = 'v2.0.0'"
         ).fetchone()[0]
+    metrics = json.loads((result.run_dir / "stage5-evaluation_registry" / "metrics.json").read_text())
+    assert metrics["version"] == "v2.0.0" and metrics["test"]["auc_roc"] == pytest.approx(0.914351145038168)
     card = (result.run_dir / "stage5-evaluation_registry" / "model_card.md").read_text()
     assert f"- Trained by run: {run_dir.split('/')[1]}" in card and result.run_id not in card
 
