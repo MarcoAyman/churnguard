@@ -63,3 +63,19 @@ def test_engineered_feature_stats_are_published(stage3, settings, test_db):
             "SELECT count(*) FROM feature_stats WHERE kind = 'engineered' AND decision = 'keep_engineered'"
         ).fetchone()[0]
     assert n == 17
+
+
+def test_the_18_raw_feature_stats_rows_get_their_decision(stage3, settings, test_db):
+    from churnguard.core.db import connect
+
+    with connect(settings, "app", test_db) as conn:
+        rows = dict(
+            conn.execute(
+                "SELECT feature, decision FROM feature_stats WHERE kind IN ('numeric', 'categorical') "
+                "AND decision_reason IS NOT NULL"
+            ).fetchall()
+        )
+    assert len(rows) == 18 and rows["complain"] == "target_encode" and rows["gender"] == "one_hot"
+    assert rows["city_tier"] == "passthrough" and rows["tenure_months"] == "scale"
+    out = next(o for o in read_manifest(stage3 / "manifest.json")["outputs"] if o.get("table") == "feature_stats")
+    assert out["rows_written"] == 35

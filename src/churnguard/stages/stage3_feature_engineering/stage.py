@@ -66,6 +66,21 @@ def _upsert_engineered(conn, dataset_sha256: str, tests: pd.DataFrame, reasons: 
     return len(rows)
 
 
+def _update_raw_decisions(conn, dataset_sha256: str, decisions: pd.DataFrame) -> int:
+    """decision and decision_reason on the stage 2 rows (one per raw input); returns rows updated. Caller commits."""
+    raw = decisions[decisions["kind"] != "engineered"]
+    updated = 0
+    with conn.cursor() as cur:
+        for r in raw.itertuples(index=False):
+            cur.execute(
+                "UPDATE feature_stats SET decision = %s, decision_reason = %s "
+                "WHERE dataset_sha256 = %s AND feature = %s AND kind <> 'engineered'",
+                (r.decision, r.reason, dataset_sha256, r.feature),
+            )
+            updated += cur.rowcount
+    return updated
+
+
 def _parquet(ctx: StageContext, name: str, frame: pd.DataFrame, primary: bool = False) -> None:
     frame.to_parquet(ctx.out(name), index=False)
     ctx.add_output_file(name, role="artifact", rows=len(frame), columns=frame.shape[1], primary=primary)
@@ -194,11 +209,15 @@ def run(ctx: StageContext) -> None:
 
     with ctx.step("publish") as s:
         reasons = dict(zip(decisions["feature"], decisions["reason"], strict=True))
+        n_raw = int((decisions["kind"] != "engineered").sum())
         with ctx.connect() as conn:
+            updated = _update_raw_decisions(conn, ctx.dataset_sha256, decisions)
+            if updated != n_raw:
+                raise StageFailed(f"feature_stats: {updated} of {n_raw} raw rows updated (run stage 2 first)")
             written = _upsert_engineered(conn, ctx.dataset_sha256, tests, reasons)
             conn.commit()
-        ctx.add_output_db("feature_stats", role="copy", rows_written=written)
-        s.detail = f"feature_stats +{written}"
+        ctx.add_output_db("feature_stats", role="copy", rows_written=updated + written)
+        s.detail = f"feature_stats {updated} decisions updated, +{written} engineered"
 
     ctx.metrics(
         inputs=len(names),
