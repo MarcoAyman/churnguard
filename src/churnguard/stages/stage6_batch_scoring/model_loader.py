@@ -39,10 +39,11 @@ class LoadedModel:
 
 def verify_registry(row: Mapping, base: Path) -> dict[str, str]:
     """sha256 of the three files, checked against the DB row and the registry manifest.json."""
-    folder = Path(base) / row["artifact_dir"]
+    shown = str(row["artifact_dir"]).rstrip("/")
+    folder = Path(base) / shown
     manifest_path = folder / "manifest.json"
     if not manifest_path.exists():
-        raise ModelHashMismatch(f"{row['artifact_dir']}/manifest.json is missing")
+        raise ModelHashMismatch(f"{shown}/manifest.json is missing")
     # The registry manifest lists {name: {"sha256", "produced_by"}} (stage5 registry.stage_files).
     listed = {
         name: entry["sha256"] if isinstance(entry, Mapping) else entry
@@ -52,12 +53,12 @@ def verify_registry(row: Mapping, base: Path) -> dict[str, str]:
     for name, column in CHECKED.items():
         path = folder / name
         if not path.exists():
-            raise ModelHashMismatch(f"{row['artifact_dir']}/{name} is missing")
+            raise ModelHashMismatch(f"{shown}/{name} is missing")
         digest = sha256_file(path)
         for label, expected in (("model_versions", row[column]), ("registry manifest", listed.get(name))):
             if digest != expected:
                 raise ModelHashMismatch(
-                    f"{row['artifact_dir']}/{name} sha256 {digest[:8]} differs from {label} ({str(expected)[:8]})"
+                    f"{shown}/{name} sha256 {digest[:8]} differs from {label} ({str(expected)[:8]})"
                 )
         out[name] = digest
     return out

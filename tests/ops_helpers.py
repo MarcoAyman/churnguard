@@ -74,3 +74,49 @@ def insert_customer(
         "2, 3, 150.25, 3, false, %s, %s, %s)",
         (customer_id, tenure, order_count, as_of, run_id, run_id),
     )
+
+
+def split_rows(settings, database: str = "test"):
+    """The 312 test-split rows of the pinned dataset (training_rows must be loaded), ordered by customer_id."""
+    from churnguard.core.db import connect
+    from churnguard.core.training_rows import dataset_in_use, load_frame
+
+    with connect(settings, "app", settings.database(database)) as conn:
+        frame = load_frame(conn, dataset_in_use(conn))
+    train = frame[frame["split"] == "train"]
+    medians = {
+        "tenure_months": float(train["tenure_months"].median()),
+        "order_count": float(train["order_count"].median()),
+    }
+    return frame[frame["split"] == "test"].reset_index(drop=True), medians
+
+
+def landed_customers_file(
+    settings, paths, *, as_of: str, prefix: str, bad_rows: int = 6, drop_column: str | None = None
+):
+    """A customers file in raw source names from the 312 test rows (ids <prefix>-<source id>), null gate fields
+    filled with the train medians (8 and 1), plus bad rows cycling city_tier 4, tenure -1, gender Unknown."""
+    import pandas as pd
+
+    from churnguard.core.config import load_model_config
+
+    mapping = load_model_config().mapping
+    rows, medians = split_rows(settings)
+    rows = rows.fillna(medians)
+    raw = pd.DataFrame({mapping["id"]: [f"{prefix}-{int(c)}" for c in rows["customer_id"]]})
+    for raw_name, canonical in mapping["columns"].items():
+        raw[raw_name] = rows[canonical].tolist()
+    kinds = [("CityTier", 4), ("Tenure", -1.0), ("Gender", "Unknown")]
+    bad = []
+    for j in range(bad_rows):
+        row = raw.iloc[j].to_dict()
+        row[mapping["id"]] = f"{prefix}-BAD{j:03d}"
+        row[kinds[j % 3][0]] = kinds[j % 3][1]
+        bad.append(row)
+    raw = pd.concat([raw, pd.DataFrame(bad)], ignore_index=True)
+    if drop_column:
+        raw = raw.rename(columns={drop_column: drop_column.replace("Count", "_Count")})
+    paths.incoming_dir.mkdir(parents=True, exist_ok=True)
+    path = paths.incoming_dir / f"customers_{as_of}.csv"
+    raw.to_csv(path, index=False)
+    return path

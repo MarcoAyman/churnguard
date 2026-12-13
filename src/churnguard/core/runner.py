@@ -558,7 +558,9 @@ def run_scoring(
 ) -> RunResult:
     """Stages 6 to 8 for a customers file, 7 to 8 for an outcomes file (the kind comes from the file name)."""
     paths = paths or Paths()
-    options = replace(options or RunOptions(command="score"), source_file=str(source_file))
+    options = options or RunOptions(command="score")
+    command = "score" if options.command == RunOptions.command else options.command  # not the training default
+    options = replace(options, source_file=str(source_file), command=command)
     config = load_pipeline_config(paths.pipeline_config, options.config_overrides)
     model_config = load_model_config(paths.model_config)
     return _execute(

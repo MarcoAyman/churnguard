@@ -86,3 +86,26 @@ def training_run_factory(settings, test_db, tmp_path_factory):
         return cache[key]
 
     return run
+
+
+@pytest.fixture(scope="session")
+def promoted_model(training_run_factory, settings, test_db):
+    """v2.0.0 trained (stages 0-5, cached) and in production in the test database. The first stage-5 run of a
+    session registers v2.0.0 and copies models/registry/v2.0.0/ into its work folder; scoring runs use that
+    work folder (work = run_dir.parent.parent)."""
+    from types import SimpleNamespace
+
+    from churnguard.core.db import connect
+    from churnguard.core.registry import production_row, promote
+
+    result, _ = training_run_factory(5)
+    work = result.run_dir.parent.parent
+    assert (work / "models" / "registry" / "v2.0.0" / "model.ubj").exists(), (
+        "models/registry/v2.0.0 is not in the cached stage-5 work folder; run the session from a fresh test DB"
+    )
+    with connect(settings, "app", test_db) as conn:
+        row = production_row(conn)
+        if row is None or row["version"] != "v2.0.0":
+            promote(conn, "v2.0.0", "pytest", "promoted_model fixture")
+            row = production_row(conn)
+    return SimpleNamespace(work=work, version="v2.0.0", model_version_id=row["model_version_id"], training=result)
