@@ -26,7 +26,7 @@ def test_migrations_are_idempotent(settings, test_db):
     assert apply_migrations(settings, test_db, MIGRATIONS) == []
 
 
-def test_p1_tables_exist(settings, test_db):
+def test_the_ten_tables_exist(settings, test_db):
     with connect(settings, "admin", test_db) as conn:
         names = {r[0] for r in conn.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")}
     assert names == {
@@ -35,6 +35,11 @@ def test_p1_tables_exist(settings, test_db):
         "batch_runs",
         "model_versions",
         "pipeline_events",
+        "customers",
+        "quarantine_rows",
+        "predictions",
+        "customer_outcomes",
+        "monitor_results",
         "schema_migrations",
     }
 

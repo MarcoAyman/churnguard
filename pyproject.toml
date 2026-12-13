@@ -39,7 +39,7 @@ extend-exclude = ["data", "runs", "mlartifacts", "models", "landing", "docs"]
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["churnguard", "fakes"]
+known-first-party = ["churnguard", "fakes", "ops_helpers"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

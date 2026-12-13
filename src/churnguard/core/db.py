@@ -18,7 +18,18 @@ from churnguard.core.config import ROLE_APP, ROLE_READ, Settings
 from churnguard.core.hashing import sha256_file
 
 ADVISORY_LOCK_KEY = 7_412_026  # one session lock shared by every ChurnGuard run (RESTRUCTURE_PLAN.md 5.8)
-PROJECT_TABLES = ("pipeline_events", "training_rows", "feature_stats", "model_versions", "batch_runs")
+PROJECT_TABLES = (
+    "pipeline_events",
+    "monitor_results",
+    "customer_outcomes",
+    "predictions",
+    "quarantine_rows",
+    "customers",
+    "training_rows",
+    "feature_stats",
+    "model_versions",
+    "batch_runs",
+)
 SCHEMA_MIGRATIONS_DDL = (
     "CREATE TABLE IF NOT EXISTS schema_migrations (filename text PRIMARY KEY, sha256 char(64) NOT NULL, "
     "applied_at timestamptz NOT NULL DEFAULT now())"
