@@ -1,0 +1,21 @@
+# Retention offers: an ordered rule table, the first match wins (RESTRUCTURE_PLAN.md 7.7). Reason features are the
+# reason groups of stage 6 (source columns, or a multi-source engineered feature). Rules never read gender or
+# marital_status; OfferBook.load refuses such a rule. Offers are chosen at display time and never stored.
+# Costs and texts are placeholders for Marco to set.
+rules:
+  - {id: R01, name: complaint_recovery, when: {tiers: [HIGH, MEDIUM], any_reason: [complain, complaint_satisfaction_interaction]},
+     action: "Service recovery call within 48 h, before any discount", channel: phone, owner: customer service, cost_eur: 0}
+  - {id: R02, name: onboarding, when: {tiers: [ONBOARDING]},
+     action: "Welcome call in week 1 plus a first-order guide", channel: phone or email, owner: sales, cost_eur: 0}
+  - {id: R03, name: win_back, when: {tiers: [HIGH, MEDIUM], first_reason: [day_since_last_order, recency_risk_score]},
+     action: "Win-back email with a 10 % voucher", channel: email, owner: marketing, cost_eur: 15}
+  - {id: R04, name: delivery_distance, when: {tiers: [HIGH, MEDIUM], first_reason: [warehouse_to_home]},
+     action: "Free express shipping on the next order", channel: email, owner: marketing, cost_eur: 8}
+  - {id: R05, name: discount_dependent, when: {tiers: [HIGH, MEDIUM], first_reason: [discount_dependency_ratio]},
+     action: "Loyalty points instead of more coupons", channel: app push, owner: marketing, cost_eur: 5}
+  - {id: R06, name: low_cashback, when: {tiers: [HIGH, MEDIUM], first_reason: [cashback_per_order]},
+     action: "Cashback boost for 30 days", channel: app push, owner: marketing, cost_eur: 10}
+  - {id: R98, name: high_default, when: {tiers: [HIGH]},
+     action: "Personal call by an account manager", channel: phone, owner: sales, cost_eur: 0}
+  - {id: R99, name: medium_default, when: {tiers: [MEDIUM]},
+     action: "Nurture email sequence", channel: email, owner: marketing, cost_eur: 2}
