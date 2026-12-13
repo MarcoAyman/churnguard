@@ -22,7 +22,9 @@ def _cell(block: Mapping, key: str, fmt: str) -> str:
 def render_model_card(
     *,
     version: str,
-    run_id: str,
+    trained_by: str,
+    n_inputs: int,
+    cost: Mapping,
     metrics: Mapping,
     threshold: float,
     medium_floor: float,
@@ -31,15 +33,15 @@ def render_model_card(
     top_features: Sequence[str],
     stage: str,
 ) -> str:
-    """Markdown: title, stage, run, data (attribution + leak), threshold and tiers, val and test tables, top
-    features, limits (cost figures are an assumption: 150 EUR per missed churner, 15 EUR per offer)."""
+    """Markdown: title, stage, the run that trained it, input count, data (attribution + leak), threshold and tiers,
+    val and test tables, top features, limits. cost = {'false_negative', 'false_positive'} in EUR (an assumption)."""
     val, test = metrics.get("val", {}), metrics.get("test", {})
     lines = [
         f"# ChurnGuard model {version}",
         "",
         f"- Registry stage: {stage}",
-        f"- Trained by run: {run_id}",
-        "- Algorithm: XGBoost (gradient boosted trees), 38 inputs from the feature bundle",
+        f"- Trained by run: {trained_by}",
+        f"- Algorithm: XGBoost (gradient boosted trees), {n_inputs} inputs from the feature bundle",
         "",
         "## Data",
         "",
@@ -72,7 +74,8 @@ def render_model_card(
         "",
         "## Limits",
         "",
-        "- Cost figures are an assumption: 150 EUR per missed churner, 15 EUR per retention offer.",
+        f"- Cost figures are an assumption: {cost['false_negative']:g} EUR per missed churner, "
+        f"{cost['false_positive']:g} EUR per retention offer.",
         "- Customers with tenure 0 are not scored (they go to onboarding).",
         "- Trained on one public dataset; the model is not validated on other shops.",
         "",

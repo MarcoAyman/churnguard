@@ -65,10 +65,31 @@ def test_golden_compare(tmp_path):
     assert list(block) == ["version", "algorithm", "threshold", "val", "test", "gates"]
 
 
+CARD = dict(
+    version="v2.0.0",
+    trained_by="r1",
+    metrics={"val": VAL, "test": VAL},
+    threshold=0.26,
+    medium_floor=0.11,
+    leak="3,553 copies removed, 2,077 customers kept",
+    attribution="Dataset: ...",
+    top_features=["tenure_months"],
+    stage="staging",
+)
+
+
+def test_model_card_takes_input_count_and_cost_from_the_caller():
+    text = render_model_card(**{**CARD, "n_inputs": 41, "cost": {"false_negative": 200, "false_positive": 20}})
+    assert "41 inputs" in text and "200 EUR per missed churner, 20 EUR per retention offer" in text
+    assert "38 inputs" not in text and "150 EUR" not in text
+
+
 def test_model_card_has_no_em_dash_and_names_the_leak():
     text = render_model_card(
         version="v2.0.0",
-        run_id="r1",
+        trained_by="r1",
+        n_inputs=38,
+        cost={"false_negative": 150, "false_positive": 15},
         metrics={"val": VAL, "test": VAL},
         threshold=0.26,
         medium_floor=0.11,

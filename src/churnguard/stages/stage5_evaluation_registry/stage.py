@@ -296,7 +296,9 @@ def run(ctx: StageContext) -> None:
         top = [x["feature"] for x in _read(ctx, S4, "shap_summary.json")["top"]]
         card = render_model_card(
             version=version,
-            run_id=ctx.run.run_id,
+            trained_by=ctx.run.run_id,
+            n_inputs=len(names),
+            cost=s4["cost"],
             metrics={"val": val, "test": test},
             threshold=t,
             medium_floor=thresholds["medium_floor"],
