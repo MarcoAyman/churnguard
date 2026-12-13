@@ -63,3 +63,26 @@ def test_db(settings):
     with connect(settings, "admin", settings.test_db, autocommit=True) as conn:
         truncate_all(conn)
     return settings.test_db
+
+
+@pytest.fixture(scope="session")
+def training_run_factory(settings, test_db, tmp_path_factory):
+    """Run stages 0..to_stage once per session (cached) against the test database, without MLflow.
+    Returns (RunResult, terminal text)."""
+    import io
+
+    from churnguard.core.paths import Paths
+    from churnguard.core.runner import RunOptions, run_training
+
+    cache: dict[str, tuple] = {}
+
+    def run(to_stage: int, **options):
+        key = f"{to_stage}:{sorted(options.items())!r}"
+        if key not in cache:
+            out = io.StringIO()
+            work = tmp_path_factory.mktemp(f"run_to_{to_stage}")
+            opts = RunOptions(to_stage=to_stage, database="test", mlflow=False, **options)
+            cache[key] = (run_training(opts, settings=settings, paths=Paths(work=work), out=out), out.getvalue())
+        return cache[key]
+
+    return run
