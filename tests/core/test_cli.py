@@ -131,3 +131,10 @@ def test_cli_scenarios_match_the_simulator():
     from churnguard.simulator.scenarios import SCENARIOS
 
     assert SCENARIO_CHOICES == SCENARIOS
+
+
+def test_serve_api_defaults_to_localhost():
+    from churnguard.cli import build_parser
+
+    args = build_parser().parse_args(["serve-api"])
+    assert (args.host, args.port, args.database) == ("127.0.0.1", 8000, "main")

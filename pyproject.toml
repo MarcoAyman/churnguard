@@ -19,10 +19,16 @@ dependencies = [
     "psycopg[binary]==3.3.5",
     "python-dotenv==1.2.4",
     "pandera==0.36.0",
+    "fastapi==0.163.2",
+    "uvicorn==0.56.0",
 ]
 
 [dependency-groups]
-dev = ["pytest==9.0.2", "ruff==0.17.7"]
+dev = [
+    "httpx==0.28.1",
+    "pytest==9.0.2",
+    "ruff==0.17.7",
+]
 
 [build-system]
 requires = ["hatchling"]

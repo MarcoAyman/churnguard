@@ -1,4 +1,5 @@
-"""Command line: python -m churnguard train|run|score|promote|watch|simulate|status|db|test-golden|pin-golden."""
+"""Command line: python -m churnguard train|run|score|promote|watch|simulate|serve-api|status|db|
+test-golden|pin-golden."""
 
 from __future__ import annotations
 
@@ -68,6 +69,10 @@ def build_parser() -> argparse.ArgumentParser:
     sim.add_argument("--scenario", choices=SCENARIO_CHOICES, default="steady")
     sim.add_argument("--reset", action="store_true", help="delete data/sim/ first (new ids)")
     sim.add_argument("--database", choices=["main", "test"], default="main")
+    api = sub.add_parser("serve-api", help="FastAPI /predict and /health (read role, 127.0.0.1)")
+    api.add_argument("--host", default="127.0.0.1")
+    api.add_argument("--port", type=int, default=8000)
+    api.add_argument("--database", choices=["main", "test"], default="main")
     status = sub.add_parser("status", help="stage table of a run, read from its manifests")
     status.add_argument("run_id", nargs="?")
     golden = sub.add_parser("test-golden", help="golden run: v1.0.0 on all 5,630 rows, bit for bit")
@@ -140,6 +145,15 @@ def _cmd_score(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
 
     options = RunOptions(pace_seconds=args.pace, database=args.database, command=f"score FILE={args.file}")
     return run_scoring(Path(args.file), options, paths=paths, out=out).exit_code
+
+
+def _cmd_serve_api(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
+    import uvicorn
+
+    from churnguard.api.main import create_app
+
+    uvicorn.run(create_app(paths=paths, database=args.database), host=args.host, port=args.port, log_level="info")
+    return 0
 
 
 def _cmd_watch(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
@@ -264,6 +278,8 @@ def main(argv: list[str] | None = None, out: TextIO | None = None, paths: Paths 
             return _cmd_score(args, out, paths)
         if args.command == "watch":
             return _cmd_watch(args, out, paths)
+        if args.command == "serve-api":
+            return _cmd_serve_api(args, out, paths)
         if args.command == "simulate":
             return _cmd_simulate(args, out, paths)
         if args.command == "status":
