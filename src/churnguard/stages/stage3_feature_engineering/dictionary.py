@@ -19,7 +19,7 @@ ENGINEERED_DESCRIPTIONS: dict[str, str] = {
         "0.4 x addresses (capped at the train IQR cap) + 0.6 x registered devices (service dependency)"
     ),
     "is_cod_user": "1 when the preferred payment mode is cash on delivery (service dependency)",
-    "address_per_tenure_ratio": "addresses per month of tenure: addresses / (tenure + 1), uncapped (service)",
+    "address_per_tenure_ratio": "addresses / (tenure + 1), address count uncapped (service dependency)",
     "recency_risk_score": "days since the last order per month of tenure: days / (tenure + 1) (engagement decay)",
     "order_frequency_normalized": "orders per month of tenure: orders / (tenure + 1) (engagement decay)",
     "app_engagement_tier": "hours on the app in tiers: 0 up to 1 h, 1 above 1 to 3 h, 2 above 3 h (engagement decay)",
