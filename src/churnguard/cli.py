@@ -1,4 +1,4 @@
-"""Command line: python -m churnguard train|run|score|promote|status|db|test-golden|pin-golden."""
+"""Command line: python -m churnguard train|run|score|promote|watch|status|db|test-golden|pin-golden."""
 
 from __future__ import annotations
 
@@ -49,6 +49,11 @@ def build_parser() -> argparse.ArgumentParser:
     score.add_argument("file")
     score.add_argument("--pace", type=float, default=0.0, metavar="SECONDS")
     score.add_argument("--database", choices=["main", "test"], default="main")
+    watch = sub.add_parser("watch", help="reap stale runs, then run requests and landed files as they arrive")
+    watch.add_argument("--interval", type=float, default=1.0)
+    watch.add_argument("--once", action="store_true", help="one poll, then exit (tests)")
+    watch.add_argument("--pace", type=float, default=0.0, metavar="SECONDS", help="pace for file-arrival runs")
+    watch.add_argument("--database", choices=["main", "test"], default="main")
     status = sub.add_parser("status", help="stage table of a run, read from its manifests")
     status.add_argument("run_id", nargs="?")
     golden = sub.add_parser("test-golden", help="golden run: v1.0.0 on all 5,630 rows, bit for bit")
@@ -108,6 +113,15 @@ def _cmd_score(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
 
     options = RunOptions(pace_seconds=args.pace, database=args.database, command=f"score FILE={args.file}")
     return run_scoring(Path(args.file), options, paths=paths, out=out).exit_code
+
+
+def _cmd_watch(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
+    from churnguard.core.config import load_settings
+    from churnguard.watch import Watcher
+
+    w = Watcher(paths=paths, settings=load_settings(), database=args.database, out=out, pace_seconds=args.pace)
+    w.run_forever(args.interval, max_polls=1 if args.once else None)
+    return 0
 
 
 def _cmd_status(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
@@ -221,6 +235,8 @@ def main(argv: list[str] | None = None, out: TextIO | None = None, paths: Paths 
             return _cmd_promote(args, out)
         if args.command == "score":
             return _cmd_score(args, out, paths)
+        if args.command == "watch":
+            return _cmd_watch(args, out, paths)
         if args.command == "status":
             return _cmd_status(args, out, paths)
         if args.command == "db":
