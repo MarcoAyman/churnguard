@@ -50,3 +50,25 @@ def test_reference_profile_round_trip(tmp_path):
     data = json.loads(path.read_text())
     assert data["format"] == PROFILE_FORMAT == "churnguard.reference_profile/1"
     assert ReferenceProfile.load(path).to_dict() == prof.to_dict()
+
+
+def test_score_block_holds_n_mean_probability_and_flagged_share():
+    df = pd.DataFrame({"x": np.arange(8, dtype=float)})
+    scores = np.array([0.1, 0.2, 0.3, 0.6])
+    prof = ReferenceProfile.fit(df, numeric=["x"], categorical=[], bins=2, scores=scores, threshold=0.3)
+    score = prof.columns["__score__"]
+    assert (score["n"], score["mean_probability"], score["flagged_share"]) == (4, pytest.approx(0.3), 0.5)
+
+
+def test_no_bin_is_structurally_empty_on_tied_or_discrete_columns():
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame(
+        {
+            "tenure_months": np.r_[np.zeros(300), rng.integers(1, 30, 700)].astype(float),
+            "complain": np.r_[np.zeros(720), np.ones(280)],
+            "city_tier": rng.choice([1, 1, 1, 1, 1, 1, 2, 3, 3, 3], 1000).astype(float),
+        }
+    )
+    prof = ReferenceProfile.fit(df, numeric=list(df.columns), categorical=[], bins=10)
+    for name in df.columns:
+        assert min(prof.columns[name]["shares"]) > 0, name

@@ -169,10 +169,15 @@ def run(ctx: StageContext) -> None:
             categorical=list(mapping["text"]),
             bins=sec["reference"]["bins"],
             scores=p_val[mask],
+            threshold=t,
         )
         profile.save(ctx.out("reference_profile.json"))
         ctx.add_output_file("reference_profile.json", role="artifact")
-        s.detail = f"{len(profile.columns) - 1} columns + __score__ ({fmt_int(int(mask.sum()))} val rows)"
+        score = profile.columns["__score__"]
+        s.detail = (
+            f"{len(profile.columns) - 1} columns + __score__ ({fmt_int(score['n'])} scoreable val rows, "
+            f"mean {score['mean_probability']:.4f}, flagged {score['flagged_share']:.1%})"
+        )
 
     with ctx.step("mlflow_log") as s:
         if not ctx.options.mlflow:

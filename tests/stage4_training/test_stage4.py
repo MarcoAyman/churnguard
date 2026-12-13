@@ -52,6 +52,10 @@ def test_shap_reference_predictions(stage4):
     ]
     ref = json.loads((folder / "reference_profile.json").read_text())
     assert "__score__" in ref["columns"] and ref["n_rows"] == 1453
+    score = ref["columns"]["__score__"]
+    assert score["n"] == 263 and score["flagged_share"] == pytest.approx(0.13307984790874525, abs=1e-15)
+    assert score["mean_probability"] == pytest.approx(0.13002032041549683, abs=1e-12)
+    assert all(min(c["shares"]) > 0 for c in ref["columns"].values() if c["kind"] == "numeric")
     preds = pd.read_parquet(folder / "val_predictions.parquet")
     assert list(preds.columns) == ["customer_id", "churn", "probability", "flagged", "scoreable"]
     assert len(preds) == 312 and int(preds["scoreable"].sum()) == 263

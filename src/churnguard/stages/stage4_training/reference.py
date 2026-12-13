@@ -1,7 +1,10 @@
 """Drift reference profile (port of AGENTIC/drift/psi.py:35-85).
 
 Changed: NaN is dropped before computing edges and shares, each column records its null_share, categorical shares
-are a {level: share} mapping, and the model score is profiled as the column '__score__'.
+are a {level: share} mapping, and the model score is profiled as the column '__score__' with its n, mean probability
+and flagged share at the decision threshold. Edges are observed values (inverted-CDF quantiles) strictly above the
+minimum, and a bin is [edge_k-1, edge_k) (searchsorted side='right'): the first bin holds the minimum and every other
+bin holds its own left edge, so no bin is structurally empty (a PSI never divides by a share of 0 by construction).
 """
 
 from __future__ import annotations
@@ -24,7 +27,8 @@ def _numeric(values: pd.Series, bins: int) -> dict:
     null_share = float(raw.isna().mean()) if len(raw) else 0.0
     if len(kept) == 0:
         return {"kind": "numeric", "edges": [], "shares": [0.0], "null_share": null_share}
-    inner = np.unique(np.quantile(kept, np.linspace(0, 1, bins + 1)[1:-1]))
+    inner = np.unique(np.quantile(kept, np.linspace(0, 1, bins + 1)[1:-1], method="inverted_cdf"))
+    inner = inner[inner > kept.min()]
     idx = np.searchsorted(inner, kept, side="right")
     counts = np.bincount(idx, minlength=len(inner) + 1)
     return {
@@ -51,10 +55,12 @@ class ReferenceProfile:
         categorical: Sequence[str],
         bins: int,
         scores: np.ndarray | None = None,
+        threshold: float | None = None,
     ) -> ReferenceProfile:
         """Numeric: quantile inner edges on non-null values, 'shares' list, 'null_share'.
         Categorical: 'shares' {level as str: share} on non-null values, 'null_share'.
-        scores: the column '__score__' (numeric, same binning)."""
+        scores: the column '__score__' (numeric, same binning) plus 'n', 'mean_probability' and, when threshold is
+        given, 'flagged_share' = share of scores >= threshold."""
         cols: dict = {}
         for col in numeric:
             cols[col] = _numeric(df[col], bins)
@@ -68,7 +74,15 @@ class ReferenceProfile:
                 "null_share": float(series.isna().mean()) if len(series) else 0.0,
             }
         if scores is not None:
-            cols[SCORE_COLUMN] = _numeric(pd.Series(np.asarray(scores, dtype=float)), bins)
+            raw = np.asarray(scores)
+            values = raw.astype(float)
+            block = _numeric(pd.Series(values), bins)
+            block["n"] = int(len(values))
+            # the mean in the model's own dtype (float32 from predict_proba), the value plan 0.4 pins
+            block["mean_probability"] = float(raw.mean()) if len(values) else 0.0
+            if threshold is not None:
+                block["flagged_share"] = float((values >= threshold).mean()) if len(values) else 0.0
+            cols[SCORE_COLUMN] = block
         return cls(cols, len(df))
 
     def to_dict(self) -> dict:
