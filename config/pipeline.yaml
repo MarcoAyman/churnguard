@@ -1,0 +1,47 @@
+# ChurnGuard operations config: one section per operations stage (the key is the stage folder name) plus the
+# simulator. Every monitoring band lives here and nowhere else (RESTRUCTURE_PLAN.md 5.1); the DDL holds none.
+# Reference values are NOT copied here: stage 7 reads them from model_versions.metrics of the production model
+# (flagged share = val_scoreable.flagged / val_scoreable.n_samples; test_scoreable recall and precision).
+# v2.0.0, measured in P1: flagged 35 of 263 = 0.13307984790874525; test_scoreable recall 0.72, precision 0.5.
+stage6-batch_scoring:
+  cooldown_days: 30            # as_of - last_scored_as_of >= 30 (equals the label window, so windows never overlap)
+  chunk_size: 500
+  top_reasons: 3
+stage7-monitoring:
+  label_window_days: 30
+  share_floor: 0.0001
+  min_rows_psi: 300            # fewer rows: insufficient_data, no alert (6.2)
+  psi: {warning: 0.10, critical: 0.20}                      # none < 0.10, warning 0.10 to 0.20, critical > 0.20
+  quarantine_rate: {warning: 0.02, critical: 0.10}          # none < 2 %, warning 2 to 10 %, critical > 10 %
+  unseen_share: {critical: 0.05}                            # none at 0, warning up to 5 %, critical > 5 %
+  missing_rate_increase: {warning: 0.05, critical: 0.20}    # points above the training missing rate
+  flagged_share_ratio: {none: [0.67, 1.5], warning: [0.5, 2.0]}
+  a4_min_warning_features: 3
+  performance:
+    min_churners: 30
+    warning_drop: 0.10         # warning when more than 0.10 below test_scoreable
+    critical_drop: 0.20
+    metrics: [recall, precision]
+  outcome_source: simulated
+stage8-reporting:
+  expected_loss_eur: 150       # expected loss = probability x 150 EUR, an assumption from the v1 spec
+simulator:
+  start_date: "2027-01-19"
+  cadence_days: 30
+  copies: 3                    # the 312 test customers drawn 3 times under new ids (decided 2026-12-13)
+  seed: 42
+  fill: median                 # median | sample: how null tenure_months and order_count are filled (E11 decides)
+  bad_row_share: 0.02
+  hazard: {churner: 1.0, stayer: 0.0, onboarding: 0.0}      # per 30-day window; tuned in E11
+  joiners_per_leaver: 1.0
+  aging:
+    day_since_last_order: [-3, 3]
+    order_count: [0, 1]
+    coupon_used: [0, 1]
+    cashback_amount: [-5.0, 5.0]
+    hour_spend_on_app: [-0.5, 0.5]
+    complain_flip: 0.01
+  scenarios:
+    data_drift: {tenure_halved_share: 0.6, cod_share: 0.3, bnpl_share: 0.03, extra_days_since_last_order: 5}
+    silent_decay: {min_tenure: 10, city_tier: 3, hazard: 0.6}
+    broken_file: {rename: {OrderCount: Order_Count}}

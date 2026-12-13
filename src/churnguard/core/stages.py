@@ -314,3 +314,16 @@ def stages_for(kind: str) -> tuple[StageSpec, ...]:
 
 def all_step_names() -> set[str]:
     return {step for spec in STAGES for step in spec.steps} | set(NO_STAGE_STEPS)
+
+
+# Stages that run in two kinds execute a subset of their steps (STAGE_PIPELINE_PLAN.md 6.2, 5.7, 5.8).
+KIND_STEPS: dict[tuple[str, str], tuple[str, ...]] = {
+    ("stage7-monitoring", "scoring"): ("drift_data", "drift_schema", "drift_prediction", "alert"),
+    ("stage7-monitoring", "labels"): ("land_outcomes", "validate_outcomes", "labels", "performance", "alert"),
+    ("stage8-reporting", "labels"): ("run_report", "finish"),
+}
+
+
+def steps_for(spec: StageSpec, kind: str) -> tuple[str, ...]:
+    """The steps a stage runs in a run kind (the pane's checklist)."""
+    return KIND_STEPS.get((spec.name, kind), spec.steps)

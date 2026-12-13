@@ -9,6 +9,7 @@ runs/
 models/registry/
 mlartifacts/
 landing/
+docs/results/*.tmp
 
 # Secrets
 .env

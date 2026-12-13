@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -50,6 +51,43 @@ class Paths:
     @property
     def mlartifacts_dir(self) -> Path:
         return self.base / "mlartifacts"
+
+    @classmethod
+    def from_env(cls) -> Paths:
+        """Work folder from CHURNGUARD_WORK_DIR (tests, the dashboard and the watcher container), else the repo."""
+        work = os.environ.get("CHURNGUARD_WORK_DIR")
+        return cls(work=Path(work) if work else None)
+
+    @property
+    def pipeline_config(self) -> Path:
+        return self.config_dir / "pipeline.yaml"
+
+    @property
+    def offers_config(self) -> Path:
+        return self.config_dir / "offers.yaml"
+
+    @property
+    def landing_dir(self) -> Path:
+        return self.base / "landing"
+
+    @property
+    def incoming_dir(self) -> Path:
+        return self.landing_dir / "incoming"
+
+    @property
+    def rejected_dir(self) -> Path:
+        return self.landing_dir / "rejected"
+
+    @property
+    def requests_dir(self) -> Path:
+        return self.landing_dir / "requests"
+
+    def processed_dir(self, run_id: str) -> Path:
+        return self.landing_dir / "processed" / run_id
+
+    @property
+    def sim_dir(self) -> Path:
+        return self.base / "data" / "sim"
 
     def run_dir(self, run_id: str) -> Path:
         return self.runs_dir / run_id

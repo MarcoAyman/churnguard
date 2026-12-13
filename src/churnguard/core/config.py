@@ -131,3 +131,18 @@ def load_model_config(path: Path | None = None, overrides: Mapping | None = None
     if missing:
         raise ConfigError(f"{path} lacks sections {missing}")
     return ModelConfig(data=data, path=path)
+
+
+PIPELINE_SECTIONS = ("stage6-batch_scoring", "stage7-monitoring", "stage8-reporting", "simulator")
+
+
+def load_pipeline_config(path: Path | None = None, overrides: Mapping | None = None) -> ModelConfig:
+    """config/pipeline.yaml as a ModelConfig (same section and sha256 helpers); sections are checked."""
+    path = REPO_ROOT / "config" / "pipeline.yaml" if path is None else Path(path)
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if overrides:
+        data = deep_merge(data, overrides)
+    missing = [k for k in PIPELINE_SECTIONS if k not in data]
+    if missing:
+        raise ConfigError(f"{path} lacks sections {missing}")
+    return ModelConfig(data=data, path=path)

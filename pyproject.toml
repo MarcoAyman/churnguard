@@ -43,11 +43,14 @@ known-first-party = ["churnguard", "fakes", "ops_helpers"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests"]
-addopts = "-ra -m 'not golden'"
+pythonpath = ["tests", "."]
+addopts = "-ra -m 'not golden and not scenario and not e2e'"
 markers = [
     "db: needs Postgres from make up and a .env",
     "data: needs data/raw/E_Commerce_Dataset.xlsx",
     "mlflow: needs the MLflow server on 127.0.0.1:5000",
     "golden: the v1.0.0 parity run (make test-golden)",
+    "slow: starts a watcher subprocess (about 40 s)",
+    "scenario: trains, promotes and runs the simulator scenarios in the test DB (make test-scenarios)",
+    "e2e: the full stack from make up on the main DB (make e2e)",
 ]
