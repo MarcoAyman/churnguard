@@ -1,4 +1,4 @@
-"""Command line: python -m churnguard train|run|status|db|test-golden|pin-golden."""
+"""Command line: python -m churnguard train|run|score|promote|status|db|test-golden|pin-golden."""
 
 from __future__ import annotations
 
@@ -40,6 +40,15 @@ def build_parser() -> argparse.ArgumentParser:
                 metavar="N",
                 help="stop after stage N (3, stage3 or stage3-feature_engineering)",
             )
+    promote = sub.add_parser("promote", help="move a staging model to production (archives the current one)")
+    promote.add_argument("version")
+    promote.add_argument("--actor", default="cli")
+    promote.add_argument("--reason", default="promoted from the command line")
+    promote.add_argument("--database", choices=["main", "test"], default="main")
+    score = sub.add_parser("score", help="stages 6 to 8 for a customers file, 7 to 8 for an outcomes file")
+    score.add_argument("file")
+    score.add_argument("--pace", type=float, default=0.0, metavar="SECONDS")
+    score.add_argument("--database", choices=["main", "test"], default="main")
     status = sub.add_parser("status", help="stage table of a run, read from its manifests")
     status.add_argument("run_id", nargs="?")
     golden = sub.add_parser("test-golden", help="golden run: v1.0.0 on all 5,630 rows, bit for bit")
@@ -70,6 +79,35 @@ def _cmd_train(args: argparse.Namespace, out: TextIO, paths: Paths, command: str
     )
     runner = run_project if command == "project" else run_training
     return runner(options, out=out, paths=paths).exit_code
+
+
+def _cmd_promote(args: argparse.Namespace, out: TextIO) -> int:
+    from churnguard.core.config import load_settings
+    from churnguard.core.db import connect
+    from churnguard.core.registry import PromotionError, production_row, promote
+
+    s = load_settings()
+    with connect(s, "app", s.database(args.database)) as conn:
+        current = production_row(conn)
+        if current is not None and current["version"] == args.version:
+            print(f"{args.version} is already in production", file=out)
+            return 0
+        try:
+            promote(conn, args.version, args.actor, args.reason)
+        except PromotionError as exc:
+            print(f"error: {exc}", file=out)
+            return 1
+    print(f"{args.version} is now in production" + (f"; {current['version']} archived" if current else ""), file=out)
+    return 0
+
+
+def _cmd_score(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
+    from pathlib import Path
+
+    from churnguard.core.runner import RunOptions, run_scoring
+
+    options = RunOptions(pace_seconds=args.pace, database=args.database, command=f"score FILE={args.file}")
+    return run_scoring(Path(args.file), options, paths=paths, out=out).exit_code
 
 
 def _cmd_status(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
@@ -169,15 +207,20 @@ def _cmd_db(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
 
 def main(argv: list[str] | None = None, out: TextIO | None = None, paths: Paths | None = None) -> int:
     out = out or sys.stdout
-    paths = paths or Paths()
+    paths = paths or Paths.from_env()
     args = build_parser().parse_args(argv)
     from churnguard.core.db import DatabaseUnavailable, RunLocked
+    from churnguard.core.landing import LandingError
 
     try:
         if args.command == "train":
             return _cmd_train(args, out, paths, "train")
         if args.command == "run":
             return _cmd_train(args, out, paths, "project")
+        if args.command == "promote":
+            return _cmd_promote(args, out)
+        if args.command == "score":
+            return _cmd_score(args, out, paths)
         if args.command == "status":
             return _cmd_status(args, out, paths)
         if args.command == "db":
@@ -188,7 +231,7 @@ def main(argv: list[str] | None = None, out: TextIO | None = None, paths: Paths 
             return run_golden(args.version, out=out, paths=paths).exit_code
         if args.command == "pin-golden":
             return _cmd_pin_golden(args, out, paths)
-    except (SettingsError, DatabaseUnavailable, RunLocked) as exc:
+    except (SettingsError, DatabaseUnavailable, RunLocked, LandingError) as exc:
         print(f"error: {exc}", file=out)
         return 1
     return 1

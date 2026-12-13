@@ -103,3 +103,12 @@ def test_pin_golden_needs_a_finished_run(tmp_path):
     out = StringIO()
     assert main(["pin-golden", "v2.0.0"], out=out, paths=Paths(repo=tmp_path, work=tmp_path)) == 1
     assert "no finished training run" in out.getvalue()
+
+
+def test_promote_and_score_are_commands():
+    from churnguard.cli import build_parser
+
+    args = build_parser().parse_args(["promote", "v2.0.0", "--reason", "demo"])
+    assert args.version == "v2.0.0" and args.actor == "cli" and args.reason == "demo"
+    args = build_parser().parse_args(["score", "landing/incoming/customers_2027-01-19.csv", "--pace", "1"])
+    assert args.file.endswith(".csv") and args.pace == 1.0
