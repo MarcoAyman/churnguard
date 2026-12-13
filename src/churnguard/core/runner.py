@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import contextlib
 import importlib
+import os
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
@@ -19,9 +20,10 @@ from types import ModuleType
 from typing import TYPE_CHECKING, Protocol, TextIO
 
 import churnguard
-from churnguard.core.config import ModelConfig, Settings, load_model_config, load_settings
+from churnguard.core.config import ModelConfig, Settings, load_model_config, load_pipeline_config, load_settings
 from churnguard.core.events import EventSink, EventWriter, PgEventSink
 from churnguard.core.hashing import code_sha256, git_info, sha256_file
+from churnguard.core.landing import kind_of
 from churnguard.core.manifest import (
     Manifest,
     StepRecord,
@@ -77,6 +79,10 @@ class RunOptions:
     mlflow: bool = True
     config_overrides: Mapping | None = None
     command: str = "train"  # header label and the "Fix it, then: make <command>" footer
+    source_file: str | None = None  # scoring and labels runs: the landed file
+    triggered_by: str = "manual"  # manual | file_arrival (run_trigger enum)
+    scenario: str = "steady"  # simulator scenario for run_project and run_next_month
+    request_file: str | None = None  # claimed request; moved to runs/<run_id>/request.json
 
 
 @dataclass(frozen=True)
@@ -144,6 +150,7 @@ class StageContext:
         self.folder = paths.stage_dir(run.run_id, spec.name)
         self.alert = False
         self.model_version_id: int | None = None
+        self.model_config: ModelConfig | None = None  # scoring and labels runs: config/model.yaml (mapping)
 
     @property
     def section(self) -> dict:
@@ -334,6 +341,8 @@ def _run_stage(
     position: int,
     total: int,
     stage_loader: StageLoader,
+    *,
+    model_config: ModelConfig | None = None,
 ) -> tuple[Manifest, StageContext]:
     folder = paths.stage_dir(run.run_id, spec.name)
     folder.mkdir(parents=True)
@@ -363,6 +372,7 @@ def _run_stage(
         renderer=renderer,
         manifest=manifest,
     )
+    ctx.model_config = model_config
     renderer.stage_header(spec, run.run_kind, position, total)
     events.stage_start(spec.name, f"{spec.name} started")
     t0 = time.perf_counter()
@@ -389,23 +399,16 @@ def _run_stage(
     return manifest, ctx
 
 
-def run_training(
-    options: RunOptions | None = None,
-    *,
-    settings: Settings | None = None,
-    paths: Paths | None = None,
-    out: TextIO | None = None,
-    run_store: RunStore | None = None,
-    event_sink: EventSink | None = None,
-    stage_loader: StageLoader = load_stage_module,
-) -> RunResult:
-    options = options or RunOptions()
-    paths = paths or Paths()
-    if options.to_stage is not None and options.to_stage not in RUN_KINDS["training"]:
-        raise ValueError(f"--to {options.to_stage}: a training run has stages 0 to 5")
-    config = load_model_config(paths.model_config, options.config_overrides)
-    renderer = TerminalRenderer(out, options.pace_seconds)
-    specs = [s for s in stages_for("training") if options.to_stage is None or s.number <= options.to_stage]
+@dataclass
+class ProjectResult:
+    training: RunResult | None
+    labels: RunResult | None
+    scoring: RunResult | None
+    exit_code: int
+
+
+def _db_handles(settings, options, run_store, event_sink):
+    """Open one autocommit app connection for the run store and event sink when the caller gave none."""
     conn = None
     if run_store is None or event_sink is None:
         from churnguard.core.db import PgRunStore, connect
@@ -414,24 +417,50 @@ def run_training(
         conn = connect(settings, "app", settings.database(options.database), autocommit=True)
         run_store = run_store or PgRunStore(conn)
         event_sink = event_sink or PgEventSink(conn)
+    return settings, conn, run_store, event_sink
+
+
+def _execute(
+    kind: str,
+    options: RunOptions,
+    *,
+    config: ModelConfig,
+    model_config: ModelConfig | None,
+    settings: Settings | None,
+    paths: Paths,
+    out: TextIO | None,
+    run_store: RunStore | None,
+    event_sink: EventSink | None,
+    stage_loader: StageLoader,
+) -> RunResult:
+    """One run of any kind: lock, reap, open the batch_runs row, run the stages, close the row."""
+    if options.to_stage is not None and options.to_stage not in RUN_KINDS[kind]:
+        raise ValueError(f"--to {options.to_stage}: a {kind} run has stages {RUN_KINDS[kind]}")
+    renderer = TerminalRenderer(out, options.pace_seconds)
+    specs = [s for s in stages_for(kind) if options.to_stage is None or s.number <= options.to_stage]
+    settings, conn, run_store, event_sink = _db_handles(settings, options, run_store, event_sink)
     code = code_info(paths)
     run_store.acquire_lock()
     batch_run_id, current = None, None
     try:
         reaped = run_store.reap_stale()
-        batch_run_id, started_at = run_store.open_run("training", "manual", config.config_sha256, code.get("git_sha"))
-        run_id = make_run_id("training", batch_run_id, started_at)
+        batch_run_id, started_at = run_store.open_run(
+            kind, options.triggered_by, config.config_sha256, code.get("git_sha")
+        )
+        run_id = make_run_id(kind, batch_run_id, started_at)
         run_dir = paths.run_dir(run_id)
         run_dir.mkdir(parents=True)
         run_store.set_run_dir(batch_run_id, f"runs/{run_id}/")
-        run = RunInfo(run_id, batch_run_id, "training", run_dir, options, code)
+        if options.request_file:
+            os.replace(options.request_file, run_dir / "request.json")
+        run = RunInfo(run_id, batch_run_id, kind, run_dir, options, code)
         events = EventWriter(event_sink, batch_run_id)
         for stale in reaped:
             events.reap(stale)
         renderer.lines(
             run_header(
                 HEADER_LABEL.get(options.command, options.command),
-                "training",
+                kind,
                 run_id,
                 config.config_sha256,
                 code.get("git_sha"),
@@ -443,7 +472,17 @@ def run_training(
         for position, spec in enumerate(specs, start=1):
             current = spec.name
             manifest, ctx = _run_stage(
-                spec, run, paths, config, settings, events, renderer, position, len(specs), stage_loader
+                spec,
+                run,
+                paths,
+                config,
+                settings,
+                events,
+                renderer,
+                position,
+                len(specs),
+                stage_loader,
+                model_config=model_config,
             )
             levels[spec.name] = manifest.level
             alert = alert or ctx.alert
@@ -477,13 +516,170 @@ def run_training(
             conn.close()
 
 
-def run_project(options: RunOptions | None = None, **kwargs: object) -> RunResult:
-    """Run project. In P1 it is the training run; stages 6 to 8 arrive in P3 and P4."""
-    result = run_training(replace(options or RunOptions(), command="project"), **kwargs)
-    TerminalRenderer(kwargs.get("out")).lines(
-        ["stages 6 to 8 (scoring) arrive in P3 and P4; until then `make project` runs training only"]
+def run_training(
+    options: RunOptions | None = None,
+    *,
+    settings: Settings | None = None,
+    paths: Paths | None = None,
+    out: TextIO | None = None,
+    run_store: RunStore | None = None,
+    event_sink: EventSink | None = None,
+    stage_loader: StageLoader = load_stage_module,
+) -> RunResult:
+    options = options or RunOptions()
+    paths = paths or Paths()
+    if options.to_stage is not None and options.to_stage not in RUN_KINDS["training"]:
+        raise ValueError(f"--to {options.to_stage}: a training run has stages 0 to 5")
+    config = load_model_config(paths.model_config, options.config_overrides)
+    return _execute(
+        "training",
+        options,
+        config=config,
+        model_config=None,
+        settings=settings,
+        paths=paths,
+        out=out,
+        run_store=run_store,
+        event_sink=event_sink,
+        stage_loader=stage_loader,
     )
-    return result
+
+
+def run_scoring(
+    source_file: Path | str,
+    options: RunOptions | None = None,
+    *,
+    settings: Settings | None = None,
+    paths: Paths | None = None,
+    out: TextIO | None = None,
+    run_store: RunStore | None = None,
+    event_sink: EventSink | None = None,
+    stage_loader: StageLoader = load_stage_module,
+) -> RunResult:
+    """Stages 6 to 8 for a customers file, 7 to 8 for an outcomes file (the kind comes from the file name)."""
+    paths = paths or Paths()
+    options = replace(options or RunOptions(command="score"), source_file=str(source_file))
+    config = load_pipeline_config(paths.pipeline_config, options.config_overrides)
+    model_config = load_model_config(paths.model_config)
+    return _execute(
+        kind_of(source_file),
+        options,
+        config=config,
+        model_config=model_config,
+        settings=settings,
+        paths=paths,
+        out=out,
+        run_store=run_store,
+        event_sink=event_sink,
+        stage_loader=stage_loader,
+    )
+
+
+Simulate = Callable[..., list[Path]]
+
+
+def _default_simulate(scenario: str, *, settings: Settings | None, paths: Paths, database: str) -> list[Path]:
+    from churnguard.simulator.drops import simulate_next_month  # built in Task E10
+
+    return simulate_next_month(scenario, settings=settings, paths=paths, database=database)
+
+
+def _worst_exit(results: Sequence[RunResult | None]) -> int:
+    codes = [r.exit_code for r in results if r is not None]
+    return EXIT_ERROR if EXIT_ERROR in codes else (EXIT_ALERT if EXIT_ALERT in codes else EXIT_OK)
+
+
+def _score_month(options, simulate, settings, paths, out, run_store, event_sink, stage_loader):
+    files = simulate(options.scenario, settings=settings, paths=paths, database=options.database)
+    follow = replace(options, request_file=None, to_stage=None, config_overrides=None)
+    results: dict[str, RunResult] = {}
+    for path in files:
+        results[kind_of(path)] = run_scoring(
+            path,
+            follow,
+            settings=settings,
+            paths=paths,
+            out=out,
+            run_store=run_store,
+            event_sink=event_sink,
+            stage_loader=stage_loader,
+        )
+    return results.get("labels"), results.get("scoring")
+
+
+def run_project(
+    options: RunOptions | None = None,
+    *,
+    promote_when_none: bool = False,
+    simulate: Simulate | None = None,
+    settings: Settings | None = None,
+    paths: Paths | None = None,
+    out: TextIO | None = None,
+    run_store: RunStore | None = None,
+    event_sink: EventSink | None = None,
+    stage_loader: StageLoader = load_stage_module,
+) -> ProjectResult:
+    """Run project (decision 3): a training run, then the simulator drops the next month, then its labels run
+    (when it has an outcomes file) and its scoring run, all under one held run lock. promote_when_none is the
+    CLI's `run --promote-when-none` only; the dashboard never promotes."""
+    options = replace(options or RunOptions(), command="project")
+    paths = paths or Paths()
+    settings, conn, run_store, event_sink = _db_handles(settings, options, run_store, event_sink)
+    run_store.acquire_lock()
+    try:
+        training = run_training(
+            options,
+            settings=settings,
+            paths=paths,
+            out=out,
+            run_store=run_store,
+            event_sink=event_sink,
+            stage_loader=stage_loader,
+        )
+        if training.status == "failed":
+            blocked = blocked_lines([s.name for s in stages_for("scoring")], training.failed_stage)
+            TerminalRenderer(out, 0.0).lines(blocked)
+            return ProjectResult(training, None, None, EXIT_ERROR)
+        if promote_when_none and training.model_version_id is not None:
+            from churnguard.core.registry import promote_if_none
+
+            note = promote_if_none(settings, options.database, training.model_version_id, actor="make project")
+            TerminalRenderer(out, 0.0).lines([note])
+        labels, scoring = _score_month(
+            options, simulate or _default_simulate, settings, paths, out, run_store, event_sink, stage_loader
+        )
+        return ProjectResult(training, labels, scoring, _worst_exit([training, labels, scoring]))
+    finally:
+        run_store.release_lock()
+        if conn is not None:
+            conn.close()
+
+
+def run_next_month(
+    options: RunOptions | None = None,
+    *,
+    simulate: Simulate | None = None,
+    settings: Settings | None = None,
+    paths: Paths | None = None,
+    out: TextIO | None = None,
+    run_store: RunStore | None = None,
+    event_sink: EventSink | None = None,
+    stage_loader: StageLoader = load_stage_module,
+) -> ProjectResult:
+    """The dashboard's "Score next month": simulate, then the labels and scoring runs."""
+    options = replace(options or RunOptions(), command="score")
+    paths = paths or Paths()
+    settings, conn, run_store, event_sink = _db_handles(settings, options, run_store, event_sink)
+    run_store.acquire_lock()
+    try:
+        labels, scoring = _score_month(
+            options, simulate or _default_simulate, settings, paths, out, run_store, event_sink, stage_loader
+        )
+        return ProjectResult(None, labels, scoring, _worst_exit([labels, scoring]))
+    finally:
+        run_store.release_lock()
+        if conn is not None:
+            conn.close()
 
 
 def run_golden(
