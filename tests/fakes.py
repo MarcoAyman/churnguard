@@ -56,3 +56,25 @@ def fake_loader(behaviours: dict):
         return SimpleNamespace(run=behaviours.get(spec.number, default))
 
     return loader
+
+
+CUSTOMER_ROW = {
+    "gender": "Male",
+    "city_tier": 1,
+    "marital_status": "Single",
+    "preferred_payment_mode": "UPI",
+    "preferred_login_device": "Computer",
+    "preferred_order_cat": "Fashion",
+    "tenure_months": 4.0,
+    "order_count": 2.0,
+    "day_since_last_order": 3.0,
+    "hour_spend_on_app": 3.0,
+    "number_of_address": 2,
+    "number_of_device_registered": 3,
+    "coupon_used": 1.0,
+    "cashback_amount": 150.25,
+    "order_amount_hike_from_last_year": 12.0,
+    "warehouse_to_home": 9.0,
+    "satisfaction_score": 3,
+    "complain": 0,
+}
