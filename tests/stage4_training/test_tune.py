@@ -20,3 +20,4 @@ def test_two_trials_are_deterministic_and_inside_the_space():
     for name, spec in tune["space"].items():
         assert spec["low"] <= a["params"][name] <= spec["high"]
     assert a["n_trials"] == 2 and 0.0 <= a["best_value"] <= 1.0
+    assert all(0 <= t["folds_below_floor"] <= tune["n_folds"] for t in a["trials"])

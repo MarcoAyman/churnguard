@@ -21,6 +21,11 @@ def test_threshold_and_params(stage4):
     assert t["decision_threshold"] == pytest.approx(0.25968611240386963, abs=TOL)
     assert t["method"] == "recall_target_and_precision_floor"
     assert t["medium_floor"] == pytest.approx(0.10968611240386963, abs=TOL)
+    assert t["recall_at_threshold"] == 0.8823529411764706
+    assert t["criteria"] == {"recall_target": 0.8, "precision_floor": 0.6}
+    curve = pd.read_csv(folder / "threshold_curve.csv")
+    at = curve.loc[(curve["threshold"] - t["decision_threshold"]).abs().idxmin()]
+    assert (at["flagged"], at["cost_150_15"], at["cost_5_1"]) == (75, 1350, 60)
     p = json.loads((folder / "params.json").read_text())
     assert p["source"] == "frozen" and p["params"]["max_depth"] == 7
     assert p["params"]["scale_pos_weight"] == pytest.approx(5.182978723404255, abs=TOL)

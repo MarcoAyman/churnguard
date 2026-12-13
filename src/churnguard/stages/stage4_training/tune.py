@@ -52,8 +52,9 @@ def tune_hyperparameters(
 ) -> dict:
     """train = the raw train split in split order (customer_id, inputs, churn).
     Returns {'params': best space params + fixed, 'best_value', 'n_trials', 'n_pruned', 'trials':
-    [{'number', 'value', 'state', 'params'}]}. Each fold: FeatureBundle.fit(feature_section, fold_train),
-    X = bundle.transform(...), scale_pos_weight from the fold's labels. Optuna logging set to WARNING."""
+    [{'number', 'value', 'state', 'params', 'folds_below_floor'}]}. Each fold:
+    FeatureBundle.fit(feature_section, fold_train), X = bundle.transform(...), scale_pos_weight from the fold's
+    labels. Optuna logging set to WARNING."""
     import optuna
 
     optuna.logging.set_verbosity(optuna.logging.WARNING)
@@ -64,11 +65,14 @@ def tune_hyperparameters(
     def objective(trial) -> float:
         params = {**_suggest(trial, tune["space"]), **fixed}
         recalls: list[float] = []
+        below = 0
         for fold_idx, (x_fit, y_fit, x_val, y_val, spw) in enumerate(folds):
             model = xgb.XGBClassifier(**params, scale_pos_weight=spw, n_jobs=n_jobs).fit(x_fit, y_fit)
             pred = model.predict(x_val)
             precision = precision_score(y_val, pred, zero_division=0)
             recall = recall_score(y_val, pred, zero_division=0)
+            below += int(precision < floor)
+            trial.set_user_attr("folds_below_floor", below)
             recalls.append(0.0 if precision < floor else float(recall))
             trial.report(float(np.mean(recalls)), fold_idx)
             if trial.should_prune():
@@ -90,6 +94,7 @@ def tune_hyperparameters(
             "value": None if t.value is None else float(t.value),
             "state": t.state.name,
             "params": dict(t.params),
+            "folds_below_floor": int(t.user_attrs.get("folds_below_floor", 0)),
         }
         for t in study.trials
     ]

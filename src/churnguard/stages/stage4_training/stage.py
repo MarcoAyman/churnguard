@@ -75,6 +75,22 @@ def run(ctx: StageContext) -> None:
             s.detail = (
                 f"frozen v1 params (max_depth {params['max_depth']}, {params['n_estimators']} trees), version {version}"
             )
+        if tuning is not None:
+            trials = pd.DataFrame(
+                [
+                    {
+                        "trial": t["number"],
+                        "params": json.dumps(t["params"], sort_keys=True),
+                        "mean_cv_recall": t["value"],
+                        "folds_below_floor": t["folds_below_floor"],
+                        "state": t["state"],
+                    }
+                    for t in tuning["trials"]
+                ],
+                columns=["trial", "params", "mean_cv_recall", "folds_below_floor", "state"],
+            )
+            trials.to_csv(ctx.out("optuna_trials.csv"), index=False)
+            ctx.add_output_file("optuna_trials.csv", role="report", rows=len(trials), columns=trials.shape[1])
         params["scale_pos_weight"] = spw
         _json(ctx, "params.json", {"source": source, "version": version, "params": params, "tuning": tuning})
 
@@ -104,7 +120,7 @@ def run(ctx: StageContext) -> None:
             ctx.warn(f"threshold {t:.4f} meets the precision floor but not the recall target on val")
 
     with ctx.step("threshold_curve") as s:
-        curve = threshold_curve(y_val, p_val)
+        curve = threshold_curve(y_val, p_val, sec["cost"], sec["legacy_cost"])
         curve.to_csv(ctx.out("threshold_curve.csv"), index=False)
         ctx.add_output_file("threshold_curve.csv", role="report", rows=len(curve), columns=curve.shape[1])
         s.detail = f"{len(curve)} thresholds on val"
@@ -118,9 +134,12 @@ def run(ctx: StageContext) -> None:
             {
                 "decision_threshold": t,
                 "method": choice.method,
+                "recall_at_threshold": choice.recall,
                 "medium_floor": floor,
-                "recall_target": sec["threshold"]["recall_target"],
-                "precision_floor": sec["threshold"]["precision_floor"],
+                "criteria": {
+                    "recall_target": sec["threshold"]["recall_target"],
+                    "precision_floor": sec["threshold"]["precision_floor"],
+                },
                 "tiers": {"high": ">= decision_threshold", "medium": ">= medium_floor", "low": "below medium_floor"},
             },
         )

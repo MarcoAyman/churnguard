@@ -53,9 +53,12 @@ def test_metric_set_keys_and_costs():
 
 def test_curve_and_medium_floor():
     y, p = _data()
-    curve = threshold_curve(y, p)
-    assert list(curve.columns) == ["threshold", "precision", "recall", "flagged"]
+    curve = threshold_curve(y, p, COST, LEGACY)
+    assert list(curve.columns) == ["threshold", "precision", "recall", "flagged", "cost_150_15", "cost_5_1"]
     assert curve["threshold"].is_monotonic_increasing
+    for row in curve.iloc[[0, len(curve) // 2, -1]].itertuples(index=False):
+        m = MetricSet.compute("val", y, p, row.threshold, COST, LEGACY)
+        assert (row.flagged, row.cost_150_15, row.cost_5_1) == (m["flagged"], m["cost_eur"], m["business_cost_score"])
     assert medium_floor(0.25968611240386963, 0.15, 0.05) == pytest.approx(0.10968611240386963, abs=1e-15)
     assert medium_floor(0.12, 0.15, 0.05) == 0.05
 

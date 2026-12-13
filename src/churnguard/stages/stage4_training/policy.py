@@ -113,14 +113,25 @@ class MetricSet:
         }
 
 
-def threshold_curve(y: np.ndarray, proba: np.ndarray) -> pd.DataFrame:
-    """precision_recall_curve; one row per threshold, ascending; flagged = count(proba >= threshold)."""
+def threshold_curve(y: np.ndarray, proba: np.ndarray, cost: Mapping, legacy_cost: Mapping) -> pd.DataFrame:
+    """precision_recall_curve; one row per threshold, ascending; flagged = count(proba >= threshold); then the cost
+    at that threshold under each weight pair, named from the weights (cost_150_15 and cost_5_1 for the config's
+    150/15 EUR and the legacy 5/1), computed as MetricSet does (FN x fn weight + FP x fp weight)."""
+    y = np.asarray(y)
+    proba = np.asarray(proba)
     precisions, recalls, thresholds = precision_recall_curve(y, proba)
-    proba_sorted = np.sort(np.asarray(proba))
+    proba_sorted = np.sort(proba)
     flagged = len(proba_sorted) - np.searchsorted(proba_sorted, thresholds, side="left")
-    return pd.DataFrame(
+    positives = np.sort(proba[y == 1])
+    tp = len(positives) - np.searchsorted(positives, thresholds, side="left")
+    fn, fp = len(positives) - tp, flagged - tp
+    frame = pd.DataFrame(
         {"threshold": thresholds, "precision": precisions[:-1], "recall": recalls[:-1], "flagged": flagged}
     )
+    for weights in (cost, legacy_cost):
+        name = f"cost_{weights['false_negative']:g}_{weights['false_positive']:g}"
+        frame[name] = np.round(fn * weights["false_negative"] + fp * weights["false_positive"]).astype(int)
+    return frame
 
 
 def medium_floor(threshold: float, offset: float, minimum: float) -> float:

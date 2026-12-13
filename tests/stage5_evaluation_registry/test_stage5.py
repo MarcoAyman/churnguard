@@ -147,6 +147,9 @@ def test_a_tuned_run_registers_the_next_minor(stage5, settings, tmp_path):
     assert m["model_version"] == "v2.1.0"
     params = json.loads((result.run_dir / "stage4-training" / "params.json").read_text())["params"]
     assert (params["random_state"], params["eval_metric"]) == (7, "auc")
+    trials = pd.read_csv(result.run_dir / "stage4-training" / "optuna_trials.csv")
+    assert list(trials.columns) == ["trial", "params", "mean_cv_recall", "folds_below_floor", "state"]
+    assert len(trials) == 2
     from churnguard.core.db import connect
 
     with connect(settings, "app", settings.test_db) as conn:
