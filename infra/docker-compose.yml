@@ -1,0 +1,58 @@
+# Run with: docker compose --project-directory . --env-file .env -f infra/docker-compose.yml ...
+# (the Makefile's $(COMPOSE)). Both services bind to 127.0.0.1 only.
+name: churnguard
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:${CHURNGUARD_PG_PORT:-54101}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    logging: *logging
+
+  mlflow:
+    build: {context: ./infra/mlflow}
+    image: churnguard-mlflow:3.12.0
+    depends_on:
+      postgres: {condition: service_healthy}
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      HOME: /tmp
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --backend-store-uri=postgresql+psycopg2://churnguard_app:${CHURNGUARD_APP_PASSWORD}@postgres:5432/${POSTGRES_DB}?options=-csearch_path%3Dmlflow
+      - --serve-artifacts
+      - --artifacts-destination=/mlartifacts
+      - --allowed-hosts=127.0.0.1:5000,localhost:5000,mlflow:5000
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - ./mlartifacts:/mlartifacts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=2)"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  pgdata:
