@@ -159,3 +159,22 @@ def test_reaped_runs_get_a_reap_event(tmp_path):
         stage_loader=fake_loader({}),
     )
     assert (sink.events[0].seq, sink.events[0].stage, sink.events[0].step) == (1, None, "reap")
+
+
+def test_an_interrupt_closes_the_run_as_failed_and_reraises(tmp_path):
+    def interrupted(ctx):
+        raise KeyboardInterrupt
+
+    store, sink = MemoryRunStore(), MemoryEventSink()
+    with pytest.raises(KeyboardInterrupt):
+        run_training(
+            RunOptions(to_stage=1),
+            paths=Paths(work=tmp_path),
+            out=StringIO(),
+            run_store=store,
+            event_sink=sink,
+            stage_loader=fake_loader({1: interrupted}),
+        )
+    (run,) = store.runs.values()
+    assert (run["status"], run["failed_stage"]) == ("failed", "stage1-data_cleaning")
+    assert run["error_message"].startswith("KeyboardInterrupt") and not store.locked

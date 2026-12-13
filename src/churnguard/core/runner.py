@@ -8,6 +8,7 @@ still written and every later stage prints BLOCKED.
 
 from __future__ import annotations
 
+import contextlib
 import importlib
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -415,6 +416,7 @@ def run_training(
         event_sink = event_sink or PgEventSink(conn)
     code = code_info(paths)
     run_store.acquire_lock()
+    batch_run_id, current = None, None
     try:
         reaped = run_store.reap_stale()
         batch_run_id, started_at = run_store.open_run("training", "manual", config.config_sha256, code.get("git_sha"))
@@ -439,6 +441,7 @@ def run_training(
         alert = False
         model_version_id = None
         for position, spec in enumerate(specs, start=1):
+            current = spec.name
             manifest, ctx = _run_stage(
                 spec, run, paths, config, settings, events, renderer, position, len(specs), stage_loader
             )
@@ -451,15 +454,23 @@ def run_training(
                     renderer.lines(blocked_lines(remaining, spec.name))
                 err = manifest.error or {}
                 run_store.close_failed(batch_run_id, spec.name, err.get("failed_step"), err.get("message", "failed"))
+                batch_run_id = None  # closed
                 renderer.lines([footer_failed(run_id, spec.name, f"make {options.command}")])
                 return RunResult(
-                    run_id, batch_run_id, run_dir, "failed", EXIT_ERROR, levels, spec.name, model_version_id
+                    run_id, run.batch_run_id, run_dir, "failed", EXIT_ERROR, levels, spec.name, model_version_id
                 )
+        current = None
         run_store.close_completed(batch_run_id, model_version_id)
+        batch_run_id = None  # closed
         exit_code = EXIT_ALERT if alert else EXIT_OK
         worst = max(levels.values(), key=_LEVEL_RANK.__getitem__, default="ok")
         renderer.lines([footer_done(run_id, worst, exit_code)])
-        return RunResult(run_id, batch_run_id, run_dir, "completed", exit_code, levels, None, model_version_id)
+        return RunResult(run_id, run.batch_run_id, run_dir, "completed", exit_code, levels, None, model_version_id)
+    except BaseException as exc:  # Ctrl-C or an error outside _run_stage: never leave the row on 'running'
+        if batch_run_id is not None:
+            with contextlib.suppress(Exception):
+                run_store.close_failed(batch_run_id, current, None, f"{type(exc).__name__}: {exc}")
+        raise
     finally:
         run_store.release_lock()
         if conn is not None:
