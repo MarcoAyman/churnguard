@@ -150,6 +150,7 @@ def run(ctx: StageContext) -> None:
     s3_manifest = ctx.stage_manifest(S3)
     model_sha = _output_sha(s4_manifest, "model.ubj")
     registered_stage = "not registered"
+    trained_by = ctx.run.run_id
     staging = None
     do_register = False
     with ctx.step("registry_copy") as s:
@@ -167,6 +168,8 @@ def run(ctx: StageContext) -> None:
                     )
                 ctx.model_version_id = existing["model_version_id"]
                 registered_stage = existing["stage"]
+                run_dir = existing["trained_by_run_dir"]
+                trained_by = run_dir.strip("/").split("/")[-1] if run_dir else str(existing["trained_by_run_id"])
                 s.skip(f"same sha256 as registered {version}")
             elif final_dir.exists():
                 raise StageFailed(
@@ -296,7 +299,7 @@ def run(ctx: StageContext) -> None:
         top = [x["feature"] for x in _read(ctx, S4, "shap_summary.json")["top"]]
         card = render_model_card(
             version=version,
-            trained_by=ctx.run.run_id,
+            trained_by=trained_by,
             n_inputs=len(names),
             cost=s4["cost"],
             metrics={"val": val, "test": test},

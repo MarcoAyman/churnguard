@@ -77,14 +77,18 @@ def finalize_staging(staging: Path, registry_dir: Path, version: str) -> Path:
 
 
 def find_version(conn, version: str) -> dict | None:
-    """model_versions row (model_version_id, stage, model_sha256, artifact_dir) or None."""
+    """model_versions row (model_version_id, stage, model_sha256, artifact_dir, trained_by_run_id and the
+    trained_by_run_dir of that batch run) or None."""
     row = conn.execute(
-        "SELECT model_version_id, stage::text, model_sha256, artifact_dir FROM model_versions WHERE version = %s",
+        "SELECT m.model_version_id, m.stage::text, m.model_sha256, m.artifact_dir, m.trained_by_run_id::text, "
+        "b.run_dir FROM model_versions m LEFT JOIN batch_runs b ON b.batch_run_id = m.trained_by_run_id "
+        "WHERE m.version = %s",
         (version,),
     ).fetchone()
     if row is None:
         return None
-    return {"model_version_id": row[0], "stage": row[1], "model_sha256": row[2], "artifact_dir": row[3]}
+    keys = ("model_version_id", "stage", "model_sha256", "artifact_dir", "trained_by_run_id", "trained_by_run_dir")
+    return dict(zip(keys, row, strict=True))
 
 
 def register(conn, row: Mapping, *, passed: bool) -> int:

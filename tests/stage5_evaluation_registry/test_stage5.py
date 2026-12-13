@@ -89,6 +89,15 @@ def test_a_second_run_reports_the_same_model(stage5, settings, tmp_path):
     )
     assert result.exit_code == 0
     assert "same sha256 as registered v2.0.0" in out.getvalue()
+    from churnguard.core.db import connect
+
+    with connect(settings, "app", settings.test_db) as conn:
+        run_dir = conn.execute(
+            "SELECT b.run_dir FROM model_versions m JOIN batch_runs b ON b.batch_run_id = m.trained_by_run_id "
+            "WHERE m.version = 'v2.0.0'"
+        ).fetchone()[0]
+    card = (result.run_dir / "stage5-evaluation_registry" / "model_card.md").read_text()
+    assert f"- Trained by run: {run_dir.split('/')[1]}" in card and result.run_id not in card
 
 
 def test_a_tuned_run_registers_the_next_minor(stage5, settings, tmp_path):
