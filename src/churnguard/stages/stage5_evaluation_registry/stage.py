@@ -314,8 +314,12 @@ def run(ctx: StageContext) -> None:
         if report["dedupe"] == "keep_all":
             leak_text = f"copies kept on purpose (dedupe: keep_all), {fmt_int(report['rows_out'])} rows used"
         else:
+            cross = leak["cross_split_pairs"]
             leak_text = (
-                f"{fmt_int(leak['copies_removed'])} copies removed, {fmt_int(report['rows_out'])} customers kept"
+                f"{fmt_int(leak['copies_removed'])} copies removed, {fmt_int(report['rows_out'])} customers kept; "
+                f"{fmt_int(leak['near_pairs_kept'])} near pairs remain among the kept rows ({cross['total']} across "
+                f"splits: {cross['train-val']} train-val, {cross['train-test']} train-test, {cross['val-test']} "
+                f"val-test; {cross['exact']} of them exact)"
             )
         top = [x["feature"] for x in _read(ctx, S4, "shap_summary.json")["top"]]
         card = render_model_card(

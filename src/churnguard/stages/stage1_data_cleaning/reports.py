@@ -62,6 +62,21 @@ def split_summary_frame(parts: dict[str, pd.DataFrame]) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=SPLIT_COLUMNS)
 
 
+def cross_split_pairs(pairs: pd.DataFrame, frame: pd.DataFrame) -> dict:
+    """Near pairs whose two rows sit in different splits: {'total', 'train-val', 'train-test', 'val-test',
+    'exact'} (exact = how many of the cross-split pairs are exact copies)."""
+    split = dict(zip(frame["customer_id"], frame["split"], strict=True))
+    order = {"train": 0, "val": 1, "test": 2}
+    out = {"total": 0, "train-val": 0, "train-test": 0, "val-test": 0, "exact": 0}
+    for r in pairs.itertuples(index=False):
+        a, b = sorted((split[r.customer_id_a], split[r.customer_id_b]), key=order.__getitem__)
+        if a != b:
+            out["total"] += 1
+            out[f"{a}-{b}"] += 1
+            out["exact"] += int(r.exact)
+    return out
+
+
 def cleaning_report(
     *,
     inspect: dict,

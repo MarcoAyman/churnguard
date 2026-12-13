@@ -80,6 +80,11 @@ def test_registered_as_staging_with_a_warn(stage5, settings, test_db):
             ]
         )
     assert "  status  WARN" in text and "model_versions" in text
+    card = (folder / "model_card.md").read_text()
+    assert (
+        "12 near pairs remain among the kept rows (4 across splits: 2 train-val, 1 train-test, 1 val-test; "
+        "1 of them exact)" in card
+    )
 
 
 def test_a_second_run_reports_the_same_model(stage5, settings):

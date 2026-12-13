@@ -77,3 +77,32 @@ def find_families(frame: pd.DataFrame, cfg: Mapping) -> FamilyResult:
         }
     )
     return FamilyResult(family_id, kept_mask, links_copy, links_near, sizes, removed)
+
+
+def near_pairs(frame: pd.DataFrame, cfg: Mapping) -> pd.DataFrame:
+    """Every pair of rows, at any distance, that passes the near-link rule: all cfg categoricals equal, at least
+    min_shared_numeric numerics non-null in both and at least min_equal_share of those equal. Used on the kept
+    rows to report the leak that the fixed-offset family rule cannot see. Columns customer_id_a < customer_id_b
+    (sorted), exact (equal on every column except customer_id, NaN equals NaN)."""
+    frame = frame.reset_index(drop=True)
+    codes = pd.factorize(frame[list(cfg["categorical"])].astype(str).agg("|".join, axis=1))[0]
+    num = frame[list(cfg["numeric"])].to_numpy(dtype=float)
+    ids = frame["customer_id"].to_numpy()
+    values = frame.drop(columns=["customer_id"])
+    rows = []
+    for group in pd.Series(np.arange(len(frame))).groupby(codes).apply(list):
+        if len(group) < 2:
+            continue
+        g = np.asarray(group)
+        a, b = num[g][:, None, :], num[g][None, :, :]
+        both = ~np.isnan(a) & ~np.isnan(b)
+        shared = both.sum(axis=2)
+        equal = ((a == b) & both).sum(axis=2)
+        share = np.divide(equal, shared, out=np.zeros(shared.shape), where=shared > 0)  # same test as find_families
+        ok = (shared >= cfg["min_shared_numeric"]) & (share >= cfg["min_equal_share"])
+        for i, j in zip(*np.nonzero(np.triu(ok, k=1)), strict=True):
+            p, q = int(g[i]), int(g[j])
+            exact = bool(values.iloc[[p, q]].duplicated().iloc[1])
+            rows.append((min(ids[p], ids[q]), max(ids[p], ids[q]), exact))
+    pairs = pd.DataFrame(sorted(rows), columns=["customer_id_a", "customer_id_b", "exact"])
+    return pairs.astype({"exact": bool})

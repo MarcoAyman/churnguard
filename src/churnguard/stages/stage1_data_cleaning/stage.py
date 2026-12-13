@@ -11,7 +11,7 @@ from churnguard.core.render import fmt_int
 from churnguard.core.runner import StageContext, StageFailed
 from churnguard.core.training_rows import FRAME_COLUMNS, assign_split, content_sha256, insert_or_verify
 from churnguard.stages.stage1_data_cleaning import cleaning, reports
-from churnguard.stages.stage1_data_cleaning.families import find_families
+from churnguard.stages.stage1_data_cleaning.families import find_families, near_pairs
 
 
 def run(ctx: StageContext) -> None:
@@ -84,6 +84,7 @@ def run(ctx: StageContext) -> None:
             )
         else:
             raise StageFailed(f"unknown dedupe mode {mode!r}")
+        pairs = near_pairs(frame, sec["families"])  # before the split column exists: exact = all 19 non-ID columns
         pinned = sec["pinned"][mode]
         if len(frame) != pinned["rows"]:
             raise StageFailed(f"{len(frame)} rows after dedupe, pinned {pinned['rows']} for this dataset")
@@ -101,6 +102,7 @@ def run(ctx: StageContext) -> None:
             raise StageFailed(f"split sizes {sizes} differ from pinned {pinned['split']}")
         ctx.check("split_sizes", "pass", sizes, pinned["split"])
         parts = {n: frame[frame["split"] == n] for n in ("train", "val", "test")}
+        cross = reports.cross_split_pairs(pairs, frame)
         summary = reports.split_summary_frame(parts)
         summary.to_csv(ctx.out("split_summary.csv"), index=False)
         ctx.add_output_file("split_summary.csv", role="report", rows=3, columns=summary.shape[1])
@@ -150,7 +152,12 @@ def run(ctx: StageContext) -> None:
             split_counts=counts,
             rows_out=len(frame),
         )
-        report["leak"].update(copies_removed=removed, exact_copies_removed=exact_removed)
+        report["leak"].update(
+            copies_removed=removed,
+            exact_copies_removed=exact_removed,
+            near_pairs_kept=len(pairs),
+            cross_split_pairs=cross,
+        )
         ctx.out("cleaning_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         ctx.add_output_file("cleaning_report.json", role="report")
     ctx.metrics(
@@ -162,6 +169,8 @@ def run(ctx: StageContext) -> None:
         exact_copies_removed=exact_removed,
         exact_pairs_all=exact_all,
         exact_pairs_kept=exact_kept,
+        near_pairs_kept=len(pairs),
+        cross_split_pairs=cross["total"],
         rows_out=len(frame),
         train_rows=sizes[0],
         val_rows=sizes[1],

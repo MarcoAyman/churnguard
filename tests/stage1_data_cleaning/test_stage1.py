@@ -73,6 +73,14 @@ def test_stage1_outputs(training_run_factory):
     ].values.tolist() == [[1453, 235, 272, 1181, 94], [312, 51, 49, 263, 25], [312, 50, 50, 262, 25]]
     report = json.loads((folder / "cleaning_report.json").read_text())
     assert report["leak"]["copies_removed"] == 3553 and report["dedupe"] == "one_per_family"
+    assert report["leak"]["near_pairs_kept"] == 12
+    assert report["leak"]["cross_split_pairs"] == {
+        "total": 4,
+        "train-val": 2,
+        "train-test": 1,
+        "val-test": 1,
+        "exact": 1,
+    }
     db = next(o for o in m["outputs"] if o["kind"] == "db")
     assert db["table"] == "training_rows" and db["verified_rows"] == 2077 and len(db["content_sha256"]) == 64
     assert "  status  WARN" in text and "training_rows" in text

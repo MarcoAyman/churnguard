@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 
 from churnguard.core.config import load_model_config
-from churnguard.stages.stage1_data_cleaning.families import find_families
+from churnguard.stages.stage1_data_cleaning.families import find_families, near_pairs
 from fakes import CUSTOMER_ROW
 
 FAM = load_model_config().section("stage1-data_cleaning")["families"]
@@ -64,3 +64,18 @@ def test_the_real_file_gives_2077_families():
     assert r.removed["link"].value_counts().to_dict() == {"+2815": 2815, "1470": 738}
     kept = frame[r.kept_mask]
     assert int(kept["churn"].sum()) == 336 and int(kept["customer_id"].max()) == 52776
+
+
+def test_near_pairs_at_any_distance_with_the_family_rule():
+    pairs = near_pairs(_frame(), SMALL)  # all categoricals equal and at least 80 % of shared numerics equal
+    assert list(pairs.columns) == ["customer_id_a", "customer_id_b", "exact"]
+    assert pairs.values.tolist() == [
+        [1, 3, False],
+        [1, 5, True],
+        [1, 7, False],
+        [2, 6, False],
+        [3, 5, False],
+        [3, 7, True],
+        [4, 8, True],
+        [5, 7, False],
+    ]
