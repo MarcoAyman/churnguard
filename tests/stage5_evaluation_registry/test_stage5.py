@@ -30,8 +30,16 @@ def test_test_metrics_once(stage5):
     s = json.loads((folder / "test_metrics.json").read_text())["test_scoreable"]
     assert (s["n_samples"], s["n_churned"], s["flagged"], s["recall"], s["precision"]) == (262, 25, 36, 0.72, 0.5)
     assert s["auc_roc"] == pytest.approx(0.9083544303797468, abs=TOL)
-    cost = pd.read_csv(folder / "cost_report.csv").set_index("split")
-    assert cost.loc["test", "nobody_flagged_eur"] == 7500
+    cost = pd.read_csv(folder / "cost_report.csv", dtype={"weights": str}).set_index(["split", "subset", "weights"])
+    assert cost.loc[("test", "all", "150/15"), ["model_cost", "nobody_churns_cost"]].tolist() == [1995, 7500]
+    metrics = json.loads((folder / "test_metrics.json").read_text())
+    floors = metrics["floors_on_test"]
+    assert floors["precision"]["met"] is False and floors["precision"]["diff"] == pytest.approx(0.6 - 0.547945205479452)
+    assert floors["recall"]["met"] is True and floors["confusion"] == {"tp": 40, "fp": 33, "fn": 10, "tn": 229}
+    legacy = metrics["legacy_test_gates"]
+    assert legacy["passed"] is False and legacy["confusion"] == floors["confusion"]
+    preds = pd.read_parquet(folder / "test_predictions.parquet")
+    assert list(preds.columns) == ["customer_id", "churn", "probability", "tenure_months", "scoreable", "flagged"]
 
 
 def test_fairness(stage5):
@@ -68,6 +76,8 @@ def test_registered_as_staging_with_a_warn(stage5, settings, test_db):
     assert row[:3] == ("staging", True, "models/registry/v2.0.0/") and row[4] == pytest.approx(0.25968611240386963)
     assert events >= 1
     if final.exists():  # the first stage-5 run of the session copied the files
+        files = json.loads((final / "manifest.json").read_text())["files"]
+        assert files["feature_bundle.json"]["produced_by"] == "stage3-feature_engineering"
         assert sorted(p.name for p in final.iterdir()) == sorted(
             [
                 "model.ubj",
@@ -81,6 +91,16 @@ def test_registered_as_staging_with_a_warn(stage5, settings, test_db):
         )
     assert "  status  WARN" in text and "model_versions" in text
     card = (folder / "model_card.md").read_text()
+    for text in (
+        "5 exact pairs remain",
+        "Small test split: 312 rows, 50 churners: one churner moves recall by 0.02",
+        "Test precision 0.548 is below the 0.60 floor met on validation",
+        "Tenure-0 customers hold 192 of the 336 churners and are never scored",
+        "Constant input kept for v1 parity: order_value_declining_flag",
+        "mean of the complain rates (0.2129)",
+        "passthrough city_tier is still standard scaled",
+    ):
+        assert text in card, text
     assert (
         "12 near pairs remain among the kept rows (4 across splits: 2 train-val, 1 train-test, 1 val-test; "
         "1 of them exact)" in card

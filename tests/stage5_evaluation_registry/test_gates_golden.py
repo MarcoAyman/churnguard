@@ -9,6 +9,7 @@ from churnguard.stages.stage5_evaluation_registry.golden import GoldenMismatch, 
 from churnguard.stages.stage5_evaluation_registry.model_card import render_model_card
 
 GATES = {"auc_roc_gte": 0.85, "recall_gte": 0.80, "precision_gte": 0.60}
+LEGACY = {"false_negative": 5, "false_positive": 1}
 VAL = {"auc_roc": 0.9355420329051161, "recall": 0.8823529411764706, "precision": 0.6}
 
 
@@ -32,10 +33,16 @@ def test_gates_pass_and_the_gap_is_only_a_warning():
 def test_cost_and_fairness():
     blocks = {
         "val": {"cost_eur": 1350, "business_cost_score": 60, "n_churned": 51},
+        "val_scoreable": {"cost_eur": 1000, "business_cost_score": 40, "n_churned": 25},
         "test": {"cost_eur": 1995, "business_cost_score": 83, "n_churned": 50},
+        "test_scoreable": {"cost_eur": 1200, "business_cost_score": 50, "n_churned": 25},
     }
-    c = cost_report(blocks, false_negative_eur=150)
-    assert c.set_index("split").loc["test", ["cost_eur", "nobody_flagged_eur"]].tolist() == [1995, 7500]
+    c = cost_report(blocks, cost={"false_negative": 150, "false_positive": 15}, legacy_cost=LEGACY)
+    assert list(c.columns) == ["split", "subset", "weights", "model_cost", "nobody_churns_cost", "reduction_pct"]
+    assert len(c) == 8
+    row = c.set_index(["split", "subset", "weights"]).loc[("test", "all", "150/15")]
+    assert (row["model_cost"], row["nobody_churns_cost"], row["reduction_pct"]) == (1995, 7500, 73.4)
+    assert c.set_index(["split", "subset", "weights"]).loc[("val", "scoreable", "5/1"), "nobody_churns_cost"] == 125
     frame = pd.DataFrame(
         {"gender": ["Male", "Male", "Female", "Female"], "churn": [1, 0, 1, 0], "flagged": [True, True, False, True]}
     )
@@ -80,6 +87,13 @@ CARD = dict(
     top_features=["tenure_months"],
     stage="staging",
 )
+
+
+def test_model_card_lists_the_computed_limits():
+    text = render_model_card(
+        **{**CARD, "n_inputs": 38, "cost": {"false_negative": 150, "false_positive": 15}, "limits": ["limit A"]}
+    )
+    assert "- limit A" in text.split("## Limits")[1]
 
 
 def test_model_card_takes_input_count_and_cost_from_the_caller():

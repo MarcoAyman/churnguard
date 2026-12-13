@@ -11,6 +11,7 @@ from churnguard.stages.stage5_evaluation_registry.registry import (
 )
 
 REGISTRY_FILES = tuple(load_model_config().section("stage5-evaluation_registry")["registry_files"])
+PRODUCED_BY = {name: "stage4-training" for name in REGISTRY_FILES[:-1]}
 
 
 def test_the_registry_file_list_lives_only_in_config():
@@ -30,10 +31,14 @@ def _sources(tmp_path):
 
 
 def test_stage_files_copies_and_writes_the_registry_manifest(tmp_path):
-    staging = stage_files(_sources(tmp_path), tmp_path / "registry", "v2.0.0", "abcd1234", {"run_id": "r1"})
+    staging = stage_files(
+        _sources(tmp_path), tmp_path / "registry", "v2.0.0", "abcd1234", {"run_id": "r1"}, produced_by=PRODUCED_BY
+    )
     assert sorted(p.name for p in staging.iterdir()) == sorted(REGISTRY_FILES)
     manifest = json.loads((staging / "manifest.json").read_text())
     assert manifest["format"] == "churnguard.registry_manifest/1" and len(manifest["files"]) == 6
+    assert manifest["files"]["model.ubj"]["produced_by"] == "stage4-training"
+    assert len(manifest["files"]["model.ubj"]["sha256"]) == 64
 
 
 def test_finalize_renames_and_refuses_an_existing_folder(tmp_path):

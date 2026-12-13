@@ -46,6 +46,26 @@ def _output_sha(manifest: dict, filename: str) -> str:
     return entry["sha256"]
 
 
+def _confusion(block: dict) -> dict:
+    keys = {"tp": "true_positives", "fp": "false_positives", "fn": "false_negatives", "tn": "true_negatives"}
+    return {k: block[v] for k, v in keys.items()}
+
+
+def floors_on_test(test: dict, criteria: dict) -> dict:
+    """The val threshold criteria (recall target, precision floor) measured on test: reported, never a gate."""
+    out = {}
+    for name, bound_key in (("recall", "recall_target"), ("precision", "precision_floor")):
+        bound = float(criteria[bound_key])
+        out[name] = {"value": test[name], "bound": bound, "met": bool(test[name] >= bound), "diff": bound - test[name]}
+    return {**out, "confusion": _confusion(test)}
+
+
+def legacy_test_gates(test: dict, train_auc: float, sec: dict) -> dict:
+    """v1 computed its gates on test (G5): the same gates on the test block, for comparison only."""
+    gates = evaluate_gates(test, train_auc=train_auc, gates=sec["gates"], warn_checks=sec["warn_checks"])
+    return {**gates, "note": "v1 gated on test; reported only, the decision is on val", "confusion": _confusion(test)}
+
+
 def run(ctx: StageContext) -> None:
     sec = ctx.section
     s4 = ctx.config.section(S4)
@@ -96,8 +116,9 @@ def run(ctx: StageContext) -> None:
                 "customer_id": test_df["customer_id"].to_numpy(),
                 "churn": y_test,
                 "probability": p_test,
-                "flagged": p_test >= t,
+                "tenure_months": raw_test["tenure_months"].to_numpy(),
                 "scoreable": mask,
+                "flagged": p_test >= t,
             }
         )
         preds.to_parquet(ctx.out("test_predictions.parquet"), index=False)
@@ -114,7 +135,13 @@ def run(ctx: StageContext) -> None:
         _json(
             ctx,
             "test_metrics.json",
-            {"test": test, "test_scoreable": test_s, "test_looks": test_looks},
+            {
+                "test": test,
+                "test_scoreable": test_s,
+                "floors_on_test": floors_on_test(test, s4["threshold"]),
+                "legacy_test_gates": legacy_test_gates(test, train_auc, sec),
+                "test_looks": test_looks,
+            },
             "artifact",
         )
         s.detail = (
@@ -122,12 +149,13 @@ def run(ctx: StageContext) -> None:
         )
 
     with ctx.step("cost") as s:
-        cost = cost_report({"val": val, "test": test}, false_negative_eur=s4["cost"]["false_negative"])
+        blocks = {"val": val, "val_scoreable": tv["val_scoreable"], "test": test, "test_scoreable": test_s}
+        cost = cost_report(blocks, cost=s4["cost"], legacy_cost=s4["legacy_cost"])
         cost.to_csv(ctx.out("cost_report.csv"), index=False)
         ctx.add_output_file("cost_report.csv", role="report", rows=len(cost), columns=cost.shape[1])
-        row = cost.set_index("split").loc["test"]
+        row = cost.iloc[cost.index[(cost["split"] == "test") & (cost["subset"] == "all")][0]]
         s.detail = (
-            f"test {fmt_int(row['cost_eur'])} EUR vs {fmt_int(row['nobody_flagged_eur'])} EUR if nobody is flagged"
+            f"test {fmt_int(row['model_cost'])} EUR vs {fmt_int(row['nobody_churns_cost'])} EUR if nobody is flagged"
         )
 
     with ctx.step("fairness") as s:
@@ -238,6 +266,8 @@ def run(ctx: StageContext) -> None:
                         "trained_at": s4_manifest["finished_at"],
                         "dataset_sha256": ctx.dataset_sha256,
                     }
+                    produced_by = {name: S4 for name in sources}
+                    produced_by.update({"feature_bundle.json": S3, "metrics.json": ctx.spec.name})
                     staging = stage_files(
                         sources,
                         ctx.paths.registry_dir,
@@ -245,6 +275,7 @@ def run(ctx: StageContext) -> None:
                         ctx.run.batch_run_id[:8],
                         meta,
                         expected_sha256=expected,
+                        produced_by=produced_by,
                     )
                     s.detail = f"{len(sources) + 1} files staged, sha256 checked"
                 else:
@@ -336,6 +367,36 @@ def run(ctx: StageContext) -> None:
                 f"val-test; {cross['exact']} of them exact)"
             )
         top = [x["feature"] for x in _read(ctx, S4, "shap_summary.json")["top"]]
+        limits = []
+        if report["dedupe"] != "keep_all":
+            limits.append(
+                f"{leak['exact_pairs_kept']} exact pairs remain among the kept rows (section 9.2 of the plan)"
+            )
+        n, churned = test["n_samples"], test["n_churned"]
+        limits.append(
+            f"Small test split: {fmt_int(n)} rows, {fmt_int(churned)} churners: one churner moves recall by "
+            f"{1 / churned:.2f}"
+        )
+        floor = float(s4["threshold"]["precision_floor"])
+        relation = "is below" if test["precision"] < floor else "meets"
+        limits.append(f"Test precision {test['precision']:.3f} {relation} the {floor:.2f} floor met on validation")
+        everyone = pd.concat(ctx.training_rows().values())
+        zero_churn = int(everyone.loc[everyone["tenure_months"] == 0, "churn"].sum())
+        limits.append(
+            f"Tenure-0 customers hold {fmt_int(zero_churn)} of the {fmt_int(int(everyone['churn'].sum()))} "
+            "churners and are never scored (they go to onboarding)"
+        )
+        feature_tests = pd.read_csv(ctx.input_file(S3, "engineered_feature_tests.csv"))
+        constants = feature_tests.loc[feature_tests["constant"], "feature"].tolist()
+        if constants:
+            limits.append(f"Constant input kept for v1 parity: {', '.join(constants)}")
+        rates = _read(ctx, S3, "fitted_transforms.json")["complain_rates"]
+        limits.append(
+            "Unseen levels of a target-encoded column get the mean of the complain rates "
+            f"({sum(rates.values()) / len(rates):.4f}), kept for v1 parity"
+        )
+        passthrough = ctx.config.section(S3)["passthrough"]
+        limits.append(f"The passthrough {', '.join(passthrough)} is still standard scaled")
         card = render_model_card(
             version=version,
             trained_by=trained_by,
@@ -349,6 +410,7 @@ def run(ctx: StageContext) -> None:
             top_features=top,
             stage=registered_stage,
             test_looks=test_looks,
+            limits=limits,
         )
         ctx.out("model_card.md").write_text(card, encoding="utf-8")
         ctx.add_output_file("model_card.md", role="report")

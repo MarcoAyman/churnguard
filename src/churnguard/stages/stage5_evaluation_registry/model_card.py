@@ -33,9 +33,11 @@ def render_model_card(
     top_features: Sequence[str],
     stage: str,
     test_looks: int | None = None,
+    limits: Sequence[str] = (),
 ) -> str:
     """Markdown: title, stage, the run that trained it, input count, data (attribution + leak), threshold and tiers,
-    val and test tables, top features, limits. cost = {'false_negative', 'false_positive'} in EUR (an assumption)."""
+    val and test tables, the test-look count, top features, limits (the computed `limits` lines, then cost and
+    scope). cost = {'false_negative', 'false_positive'} in EUR (an assumption)."""
     val, test = metrics.get("val", {}), metrics.get("test", {})
     lines = [
         f"# ChurnGuard model {version}",
@@ -81,9 +83,9 @@ def render_model_card(
         "",
         "## Limits",
         "",
+        *(f"- {line}" for line in limits),
         f"- Cost figures are an assumption: {cost['false_negative']:g} EUR per missed churner, "
         f"{cost['false_positive']:g} EUR per retention offer.",
-        "- Customers with tenure 0 are not scored (they go to onboarding).",
         "- Trained on one public dataset; the model is not validated on other shops.",
         "",
     ]

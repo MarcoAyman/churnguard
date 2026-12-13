@@ -28,10 +28,12 @@ def stage_files(
     meta: Mapping,
     *,
     expected_sha256: Mapping[str, str] | None = None,
+    produced_by: Mapping[str, str] | None = None,
 ) -> Path:
     """Copy the 6 source files to registry_dir/.staging-<version>-<id8>/, check each copy's sha256 against
     expected_sha256 (the producing stage manifests) and against the source, then write manifest.json =
-    {'format': 'churnguard.registry_manifest/1', 'version', 'files': {name: sha256}, **meta}. RegistryError on
+    {'format': 'churnguard.registry_manifest/1', 'version', 'files': {name: {'sha256', 'produced_by'}}, **meta}
+    (produced_by: the stage that wrote the file). RegistryError on
     any mismatch (message names the file and both sha256 prefixes)."""
     staging = Path(registry_dir) / f".staging-{version}-{id8}"
     if staging.exists():
@@ -49,7 +51,7 @@ def stage_files(
             copy_sha = sha256_file(target)
             if copy_sha != source_sha:
                 raise RegistryError(f"{name}: copy sha256 {copy_sha[:8]} differs from the source ({source_sha[:8]})")
-            files[name] = copy_sha
+            files[name] = {"sha256": copy_sha, "produced_by": (produced_by or {}).get(name)}
         manifest = {"format": REGISTRY_FORMAT, "version": version, "files": files, **meta}
         (staging / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     except Exception:
