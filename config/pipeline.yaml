@@ -26,20 +26,30 @@ stage7-monitoring:
 stage8-reporting:
   expected_loss_eur: 150       # expected loss = probability x 150 EUR, an assumption from the v1 spec
 simulator:
+  # Measured 2026-12-14 (make test-scenarios, v2.0.0 on churnguard_test; the README reads its numbers from runs):
+  # steady: max PSI per drop 0.039 tenure_months, 0.043 cashback_amount, 0.051 number_of_address (all none); score
+  #   PSI 0.025, 0.022, 0.053; quarantine 1.9 %; flagged share 0.127, 0.101, 0.082 (drop 2: ratio 0.61, warning);
+  #   cohort 0 recall 0.722 precision 0.525 (72 churners of 778, none); cohort 1 recall 0.513 (78 of 864, critical).
+  # data_drift: tenure_months PSI 0.232 critical (day_since_last_order 4.79, preferred_payment_mode 0.49); BNPL
+  #   unseen 2.9 % warning; quarantine 4.8 % warning; flagged share 0.114 vs 0.133 (down, not up); exit 2.
+  # silent_decay: drop 0 all none; cohort 0 recall 0.444 critical (117 churners of 778), A7; drop 1 max PSI 0.050.
+  # broken_file: rejected "missing column OrderCount", A2, exit 1.
+  # Before tuning: median fill gave steady drop 0 tenure PSI 0.1007 (warning); the plan's aging steps gave drop 2
+  #   PSI order_count 0.97, hour_spend_on_app 0.81, coupon_used 0.65, day_since_last_order 0.34 (halved: 0.18, 0.86).
   start_date: "2027-01-19"
   cadence_days: 30
   copies: 3                    # the 312 test customers drawn 3 times under new ids (decided 2026-12-13)
   seed: 42
-  fill: median                 # median | sample: how null tenure_months and order_count are filled (E11 decides)
+  fill: sample                 # median | sample (E11: median put every null tenure on 8, steady month 0 PSI 0.1007)
   bad_row_share: 0.02
   hazard: {churner: 1.0, stayer: 0.0, onboarding: 0.0}      # per 30-day window; tuned in E11
   joiners_per_leaver: 1.0
-  aging:
-    day_since_last_order: [-3, 3]
-    order_count: [0, 1]
-    coupon_used: [0, 1]
-    cashback_amount: [-5.0, 5.0]
-    hour_spend_on_app: [-0.5, 0.5]
+  aging:                       # E11: independent monthly steps drift PSI by themselves (see measured below)
+    day_since_last_order: [0, 0]
+    order_count: [0, 0]
+    coupon_used: [0, 0]
+    cashback_amount: [-2.5, 2.5]
+    hour_spend_on_app: [0, 0]
     complain_flip: 0.01
   scenarios:
     data_drift: {tenure_halved_share: 0.6, cod_share: 0.3, bnpl_share: 0.03, extra_days_since_last_order: 5}
