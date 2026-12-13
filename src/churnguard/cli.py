@@ -1,4 +1,4 @@
-"""Command line: python -m churnguard train|run|status|db|test-golden (pin-golden comes in C12)."""
+"""Command line: python -m churnguard train|run|status|db|test-golden|pin-golden."""
 
 from __future__ import annotations
 
@@ -44,6 +44,10 @@ def build_parser() -> argparse.ArgumentParser:
     status.add_argument("run_id", nargs="?")
     golden = sub.add_parser("test-golden", help="golden run: v1.0.0 on all 5,630 rows, bit for bit")
     golden.add_argument("--version", default="v1.0.0")
+    pin = sub.add_parser("pin-golden", help="write tests/golden/<version>/metrics.json from a finished run")
+    pin.add_argument("version")
+    pin.add_argument("--run", dest="run_id", default=None, help="run id (default: newest run with stage 5)")
+    pin.add_argument("--force", action="store_true", help="overwrite an existing golden file")
     db = sub.add_parser("db", help="database maintenance")
     dbsub = db.add_subparsers(dest="db_command", required=True)
     migrate = dbsub.add_parser("migrate", help="create the databases if needed and apply new migrations")
@@ -96,6 +100,47 @@ def _cmd_status(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
     return 0
 
 
+def _cmd_pin_golden(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
+    import json
+
+    from churnguard.stages.stage5_evaluation_registry.golden import golden_block
+
+    runs = (
+        sorted(
+            p
+            for p in paths.runs_dir.glob("*_training_*")
+            if (p / "stage5-evaluation_registry" / "test_metrics.json").exists()
+        )
+        if paths.runs_dir.exists()
+        else []
+    )
+    if args.run_id:
+        runs = [paths.runs_dir / args.run_id] if (paths.runs_dir / args.run_id).exists() else []
+    if not runs:
+        print("no finished training run with stage5-evaluation_registry: run `make train` first", file=out)
+        return 1
+    run = runs[-1]
+    target = paths.golden_dir / args.version / "metrics.json"
+    if target.exists() and not args.force:
+        print(f"{paths.rel(target)} exists; pass --force to overwrite", file=out)
+        return 1
+    s4, s5 = run / "stage4-training", run / "stage5-evaluation_registry"
+    tv = json.loads((s4 / "train_val_metrics.json").read_text())
+    block = golden_block(
+        args.version,
+        "xgboost",
+        json.loads((s4 / "thresholds.json").read_text())["decision_threshold"],
+        tv["val"],
+        json.loads((s5 / "test_metrics.json").read_text())["test"],
+        json.loads((s5 / "gate_results.json").read_text()),
+    )
+    block.update(train_auc=tv["train_auc"], pinned_from=run.name)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(block, indent=2) + "\n", encoding="utf-8")
+    print(f"pinned {paths.rel(target)} from run {run.name}", file=out)
+    return 0
+
+
 def _cmd_db(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
     if args.db_command == "reset-training-data" and not args.yes:
         print("refusing without --yes: this empties training_rows and feature_stats (development only)", file=out)
@@ -141,6 +186,8 @@ def main(argv: list[str] | None = None, out: TextIO | None = None, paths: Paths 
             from churnguard.core.runner import run_golden
 
             return run_golden(args.version, out=out, paths=paths).exit_code
+        if args.command == "pin-golden":
+            return _cmd_pin_golden(args, out, paths)
     except (SettingsError, DatabaseUnavailable, RunLocked) as exc:
         print(f"error: {exc}", file=out)
         return 1

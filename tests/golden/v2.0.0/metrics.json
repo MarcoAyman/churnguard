@@ -1,0 +1,76 @@
+{
+  "version": "v2.0.0",
+  "algorithm": "xgboost",
+  "threshold": 0.25968611240386963,
+  "val": {
+    "set": "val",
+    "n_samples": 312,
+    "n_churned": 51,
+    "auc_roc": 0.9355420329051161,
+    "pr_auc": 0.7980414745875145,
+    "brier_score": 0.0675040136981669,
+    "threshold": 0.25968611240386963,
+    "recall": 0.8823529411764706,
+    "precision": 0.6,
+    "f1": 0.7142857142857143,
+    "true_positives": 45,
+    "false_positives": 30,
+    "true_negatives": 231,
+    "false_negatives": 6,
+    "cost_eur": 1350,
+    "business_cost_score": 60,
+    "flagged": 75
+  },
+  "test": {
+    "set": "test",
+    "n_samples": 312,
+    "n_churned": 50,
+    "auc_roc": 0.914351145038168,
+    "pr_auc": 0.7456866383725225,
+    "brier_score": 0.07099301030835858,
+    "threshold": 0.25968611240386963,
+    "recall": 0.8,
+    "precision": 0.547945205479452,
+    "f1": 0.6504065040650406,
+    "true_positives": 40,
+    "false_positives": 33,
+    "true_negatives": 229,
+    "false_negatives": 10,
+    "cost_eur": 1995,
+    "business_cost_score": 83,
+    "flagged": 73
+  },
+  "gates": {
+    "passed": true,
+    "gates": [
+      {
+        "name": "auc_roc",
+        "value": 0.9355420329051161,
+        "limit": 0.85,
+        "passed": true
+      },
+      {
+        "name": "recall",
+        "value": 0.8823529411764706,
+        "limit": 0.8,
+        "passed": true
+      },
+      {
+        "name": "precision",
+        "value": 0.6,
+        "limit": 0.6,
+        "passed": true
+      }
+    ],
+    "warnings": [
+      {
+        "name": "train_val_auc_gap",
+        "value": 0.06346575803224208,
+        "limit": 0.05,
+        "message": "train-val AUC gap 0.063 >= 0.05 (a WARN, not a gate)"
+      }
+    ]
+  },
+  "train_auc": 0.9990077909373581,
+  "pinned_from": "20261213-220654_training_9da9bc8e"
+}

@@ -1,3 +1,4 @@
+import json as _json
 from io import StringIO
 
 import pytest
@@ -68,3 +69,37 @@ def test_database_problems_are_one_line_errors(monkeypatch):
 def test_test_golden_parses_a_version():
     args = build_parser().parse_args(["test-golden", "--version", "v1.0.0"])
     assert (args.command, args.version) == ("test-golden", "v1.0.0")
+
+
+def _fake_run(tmp_path):
+    run = tmp_path / "runs" / "20261220-101500_training_3f9a2c1d"
+    (run / "stage4-training").mkdir(parents=True)
+    (run / "stage5-evaluation_registry").mkdir(parents=True)
+    (run / "stage4-training" / "thresholds.json").write_text(_json.dumps({"decision_threshold": 0.26}))
+    (run / "stage4-training" / "train_val_metrics.json").write_text(
+        _json.dumps({"train_auc": 0.999, "val": {"auc_roc": 0.93}})
+    )
+    (run / "stage5-evaluation_registry" / "test_metrics.json").write_text(_json.dumps({"test": {"auc_roc": 0.91}}))
+    (run / "stage5-evaluation_registry" / "gate_results.json").write_text(_json.dumps({"passed": True}))
+    return run
+
+
+def test_pin_golden_writes_the_file_once(tmp_path):
+    from churnguard.core.paths import Paths
+
+    _fake_run(tmp_path)
+    paths = Paths(repo=tmp_path, work=tmp_path)
+    out = StringIO()
+    assert main(["pin-golden", "v2.0.0"], out=out, paths=paths) == 0
+    pinned = _json.loads((tmp_path / "tests/golden/v2.0.0/metrics.json").read_text())
+    assert list(pinned) == ["version", "algorithm", "threshold", "val", "test", "gates", "train_auc", "pinned_from"]
+    assert pinned["threshold"] == 0.26 and pinned["pinned_from"] == "20261220-101500_training_3f9a2c1d"
+    assert main(["pin-golden", "v2.0.0"], out=StringIO(), paths=paths) == 1
+
+
+def test_pin_golden_needs_a_finished_run(tmp_path):
+    from churnguard.core.paths import Paths
+
+    out = StringIO()
+    assert main(["pin-golden", "v2.0.0"], out=out, paths=Paths(repo=tmp_path, work=tmp_path)) == 1
+    assert "no finished training run" in out.getvalue()

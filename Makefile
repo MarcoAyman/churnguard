@@ -5,12 +5,12 @@ UV ?= uv
 CG = $(UV) run python -m churnguard
 COMPOSE = docker compose --project-directory . --env-file .env -f infra/docker-compose.yml
 
-.PHONY: help env sync up down migrate train data eda project status test test-golden lint fmt reset-training-data
+.PHONY: help env sync up down migrate train data eda project status test test-golden pin-golden lint fmt reset-training-data
 
 help:
 	@echo "setup:    make env | sync | up | down | migrate"
 	@echo "pipeline: make train [TUNE=1] | data | eda | project | status [RUN=<run_id>]"
-	@echo "checks:   make test | test-golden | lint | fmt"
+	@echo "checks:   make test | test-golden | pin-golden VERSION=v2.0.0 | lint | fmt"
 	@echo "danger:   make reset-training-data (empties training_rows and feature_stats)"
 
 env:
@@ -53,6 +53,9 @@ test:
 
 test-golden:
 	$(UV) run pytest -m golden tests/golden -v
+
+pin-golden:
+	$(CG) pin-golden $(VERSION)
 
 lint:
 	$(UV) run ruff check .

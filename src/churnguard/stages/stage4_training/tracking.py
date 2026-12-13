@@ -6,6 +6,7 @@ The server's backend store is schema `mlflow` in the project Postgres; artifacts
 
 from __future__ import annotations
 
+import logging
 import os
 import urllib.request
 from collections.abc import Mapping, Sequence
@@ -28,6 +29,9 @@ class MlflowTracker:
     def _mlflow(self):
         os.environ["MLFLOW_HTTP_REQUEST_MAX_RETRIES"] = "0"
         os.environ["MLFLOW_HTTP_REQUEST_TIMEOUT"] = str(int(max(1, self.timeout_s)))
+        # Keep the stage blocks clean: no "View run ..." URL lines and no INFO logs from the client.
+        os.environ["MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT"] = "true"
+        logging.getLogger("mlflow").setLevel(logging.WARNING)
         import mlflow
 
         mlflow.set_tracking_uri(self.uri)
