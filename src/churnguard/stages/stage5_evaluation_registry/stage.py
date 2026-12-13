@@ -140,7 +140,7 @@ def run(ctx: StageContext) -> None:
                 _json(
                     ctx,
                     "golden_check.json",
-                    {"status": "mismatch", "golden": ctx.paths.rel(golden), "diffs": exc.diffs},
+                    {"status": "mismatch", "golden": ctx.paths.rel(golden), "rows": exc.rows, "diffs": exc.diffs},
                 )
                 raise StageFailed(str(exc), error_type="GoldenMismatch") from exc
             _json(ctx, "golden_check.json", check)

@@ -31,14 +31,16 @@ def test_v1_metrics_bit_for_bit(golden_run):
     result, text = golden_run
     assert result.exit_code == 0, text
     run = result.run_dir
-    assert json.loads((run / "stage5-evaluation_registry/golden_check.json").read_text())["status"] == "match"
+    check = json.loads((run / "stage5-evaluation_registry/golden_check.json").read_text())
+    assert (check["status"], check["compared"], len(check["rows"])) == ("match", 29, 29)
+    assert all(r["actual"] == r["expected"] and r["diff"] == 0 for r in check["rows"])  # bit for bit, no tolerance
     t = json.loads((run / "stage4-training/thresholds.json").read_text())["decision_threshold"]
-    assert t == pytest.approx(0.20968244969844818, abs=1e-15)
+    assert t == 0.20968244969844818
     tv = json.loads((run / "stage4-training/train_val_metrics.json").read_text())
-    assert tv["train_auc"] == pytest.approx(0.9989780550774527, abs=1e-12)
+    assert tv["train_auc"] == 0.9989780550774527
     assert tv["val"]["cost_eur"] == 1965
     test = json.loads((run / "stage5-evaluation_registry/test_metrics.json").read_text())["test"]
-    assert test["cost_eur"] == 1575 and test["auc_roc"] == pytest.approx(0.9901027788351732, abs=1e-8)
+    assert test["cost_eur"] == 1575 and test["auc_roc"] == 0.9901027788351732
     s1 = json.loads((run / "stage1-data_cleaning/manifest.json").read_text())["metrics"]
     assert (s1["train_rows"], s1["val_rows"], s1["test_rows"]) == (3940, 845, 845)
 

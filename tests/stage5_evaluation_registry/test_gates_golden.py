@@ -58,7 +58,11 @@ def test_golden_compare(tmp_path):
         "val": {"auc_roc": 0.9, "recall": 0.8, "precision": 0.6, "flagged": 3},
         "test": {"auc_roc": 0.91 + 1e-12, "recall": 0.8, "precision": 0.55},
     }
-    assert compare_golden(ours, path, abs_tol=1e-8)["compared"] == 7
+    check = compare_golden(ours, path, abs_tol=1e-8)
+    assert check["compared"] == len(check["rows"]) == 7
+    assert check["rows"][0] == {"metric": "threshold", "expected": 0.25, "actual": 0.25, "diff": 0.0, "pass": True}
+    with pytest.raises(GoldenMismatch, match="test.precision missing"):
+        compare_golden({**ours, "test": {"auc_roc": 0.91, "recall": 0.8}}, path, abs_tol=1e-8)
     with pytest.raises(GoldenMismatch, match="2 metrics differ from"):
         compare_golden({**ours, "threshold": 0.3, "test": {**ours["test"], "recall": 0.7}}, path, abs_tol=1e-8)
     block = golden_block("v9.0.0", "xgboost", 0.25, ours["val"], ours["test"], {"passed": True})
