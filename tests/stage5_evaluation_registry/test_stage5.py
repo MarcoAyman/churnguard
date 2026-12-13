@@ -1,0 +1,109 @@
+import io
+import json
+
+import pandas as pd
+import pytest
+
+from churnguard.core.manifest import read_manifest
+from churnguard.core.paths import Paths
+from churnguard.core.runner import RunOptions, run_training
+
+pytestmark = [pytest.mark.db, pytest.mark.data]
+TOL = 1e-10
+
+
+@pytest.fixture(scope="module")
+def stage5(training_run_factory):
+    result, text = training_run_factory(5)
+    return result, result.run_dir / "stage5-evaluation_registry", text
+
+
+def test_test_metrics_once(stage5):
+    result, folder, _ = stage5
+    t = json.loads((folder / "test_metrics.json").read_text())["test"]
+    assert t["auc_roc"] == pytest.approx(0.914351145038168, abs=TOL)
+    assert (t["recall"], t["precision"]) == (pytest.approx(0.8), pytest.approx(0.547945205479452, abs=1e-12))
+    assert t["pr_auc"] == pytest.approx(0.7456866383725225, abs=TOL)
+    assert t["brier_score"] == pytest.approx(0.07099301030835858, abs=TOL)
+    assert (t["true_positives"], t["false_positives"], t["false_negatives"], t["true_negatives"]) == (40, 33, 10, 229)
+    assert (t["flagged"], t["cost_eur"], t["business_cost_score"]) == (73, 1995, 83)
+    s = json.loads((folder / "test_metrics.json").read_text())["test_scoreable"]
+    assert (s["n_samples"], s["n_churned"], s["flagged"], s["recall"], s["precision"]) == (262, 25, 36, 0.72, 0.5)
+    assert s["auc_roc"] == pytest.approx(0.9083544303797468, abs=TOL)
+    cost = pd.read_csv(folder / "cost_report.csv").set_index("split")
+    assert cost.loc["test", "nobody_flagged_eur"] == 7500
+
+
+def test_fairness(stage5):
+    f = pd.read_csv(stage5[1] / "fairness.csv").set_index("level")
+    expected = {
+        "Female": (128, 0.75, 0.5172),
+        "Male": (184, 0.8333, 0.5682),
+        "Divorced": (64, 0.7692, 0.625),
+        "Married": (169, 0.8421, 0.4848),
+        "Single": (79, 0.7778, 0.5833),
+    }
+    for level, (n, recall, precision) in expected.items():
+        assert f.loc[level, "n"] == n
+        assert round(f.loc[level, "recall"], 4) == recall and round(f.loc[level, "precision"], 4) == precision
+
+
+def test_registered_as_staging_with_a_warn(stage5, settings, test_db):
+    result, folder, text = stage5
+    m = read_manifest(folder / "manifest.json")
+    assert (result.exit_code, m["level"]) == (0, "warn")
+    assert m["warnings"][0].startswith("train-val AUC gap 0.063")
+    gates = json.loads((folder / "gate_results.json").read_text())
+    assert gates["passed"] is True
+    assert json.loads((folder / "golden_check.json").read_text())["status"] in ("match", "no_golden")
+    final = result.run_dir.parents[1] / "models" / "registry" / "v2.0.0"
+    from churnguard.core.db import connect
+
+    with connect(settings, "app", test_db) as conn:
+        row = conn.execute(
+            "SELECT stage::text, gates_passed, artifact_dir, trained_by_run_id::text, "
+            "decision_threshold FROM model_versions WHERE version = 'v2.0.0'"
+        ).fetchone()
+        events = conn.execute("SELECT count(*) FROM pipeline_events WHERE step = 'registry'").fetchone()[0]
+    assert row[:3] == ("staging", True, "models/registry/v2.0.0/") and row[4] == pytest.approx(0.25968611240386963)
+    assert events >= 1
+    if final.exists():  # the first stage-5 run of the session copied the files
+        assert sorted(p.name for p in final.iterdir()) == sorted(
+            [
+                "model.ubj",
+                "feature_bundle.json",
+                "reference_profile.json",
+                "thresholds.json",
+                "metrics.json",
+                "shap_summary.json",
+                "manifest.json",
+            ]
+        )
+    assert "  status  WARN" in text and "model_versions" in text
+
+
+def test_a_second_run_reports_the_same_model(stage5, settings, tmp_path):
+    out = io.StringIO()
+    result = run_training(
+        RunOptions(database="test", mlflow=False), settings=settings, paths=Paths(work=tmp_path), out=out
+    )
+    assert result.exit_code == 0
+    assert "same sha256 as registered v2.0.0" in out.getvalue()
+
+
+def test_a_tuned_run_registers_the_next_minor(stage5, settings, tmp_path):
+    overrides = {"stage4-training": {"tune": {"n_trials": 2, "n_folds": 2}}}
+    result = run_training(
+        RunOptions(tune=True, database="test", mlflow=False, config_overrides=overrides),
+        settings=settings,
+        paths=Paths(work=tmp_path),
+        out=io.StringIO(),
+    )
+    assert result.exit_code in (0, 2)  # 2 when the 2-trial model misses a gate (registered as rejected)
+    m = read_manifest(result.run_dir / "stage4-training" / "manifest.json")
+    assert m["model_version"] == "v2.1.0"
+    from churnguard.core.db import connect
+
+    with connect(settings, "app", settings.test_db) as conn:
+        stage = conn.execute("SELECT stage::text FROM model_versions WHERE version = 'v2.1.0'").fetchone()[0]
+    assert stage == ("staging" if result.exit_code == 0 else "rejected")

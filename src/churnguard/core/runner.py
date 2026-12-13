@@ -455,7 +455,7 @@ def run_training(
                 return RunResult(
                     run_id, batch_run_id, run_dir, "failed", EXIT_ERROR, levels, spec.name, model_version_id
                 )
-        run_store.close_completed(batch_run_id)
+        run_store.close_completed(batch_run_id, model_version_id)
         exit_code = EXIT_ALERT if alert else EXIT_OK
         worst = max(levels.values(), key=_LEVEL_RANK.__getitem__, default="ok")
         renderer.lines([footer_done(run_id, worst, exit_code)])

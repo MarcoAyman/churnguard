@@ -11,7 +11,11 @@ from churnguard.core.paths import REPO_ROOT
 
 
 class GoldenMismatch(AssertionError):
-    """Our metrics differ from the pinned golden file."""
+    """Our metrics differ from the pinned golden file; `diffs` lists them."""
+
+    def __init__(self, message: str, diffs: list[dict] | None = None) -> None:
+        super().__init__(message)
+        self.diffs = list(diffs or [])
 
 
 def golden_block(version: str, algorithm: str, threshold: float, val: Mapping, test: Mapping, gates: Mapping) -> dict:
@@ -51,5 +55,5 @@ def compare_golden(ours: Mapping, golden_path: Path, *, abs_tol: float) -> dict:
     diffs = [{"key": key, "ours": a, "golden": b} for key, a, b in pairs if abs(float(a) - float(b)) > abs_tol]
     if diffs:
         listed = ", ".join(f"{d['key']} {d['ours']} != {d['golden']}" for d in diffs)
-        raise GoldenMismatch(f"{len(diffs)} metrics differ from {_rel(Path(golden_path).parent)}: {listed}")
+        raise GoldenMismatch(f"{len(diffs)} metrics differ from {_rel(Path(golden_path).parent)}: {listed}", diffs)
     return {"status": "match", "golden": _rel(golden_path), "compared": len(pairs), "diffs": []}
