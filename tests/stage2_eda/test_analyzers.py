@@ -56,17 +56,29 @@ def test_numeric_test_matches_scipy():
     )
     assert r["n"] == 250 and r["cohens_d"] == pytest.approx((churned.mean() - retained.mean()) / pooled)
     assert r["p_value"] == mannwhitneyu(churned, retained, alternative="two-sided").pvalue
-    assert set(r) >= {
-        "statistic",
-        "churn_mean",
-        "stay_mean",
-        "skew",
+    assert list(r)[:17] == [  # design 5.2 numeric_tests.csv order (feature is added by the stage)
+        "n",
+        "n_missing",
+        "mean_churn",
+        "mean_stay",
+        "median",
+        "std",
+        "skewness",
+        "kurtosis",
+        "mann_whitney_u",
+        "p_value",
+        "cohens_d",
+        "d_band",
+        "iqr_low",
+        "iqr_high",
         "outlier_pct",
-        "effect_band",
-        "signal",
-        "transform",
+        "transform_suggestion",
         "narrative",
-    }
+    ]
+    kept = x.dropna()
+    q1, q3 = kept.quantile(0.25), kept.quantile(0.75)
+    assert (r["n_missing"], r["median"], r["std"], r["kurtosis"]) == (5, kept.median(), kept.std(), kept.kurt())
+    assert (r["iqr_low"], r["iqr_high"]) == (q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1))
 
 
 def test_categorical_test_uses_yates_on_2x2():
@@ -76,6 +88,16 @@ def test_categorical_test_uses_yates_on_2x2():
     y = pd.Series([1] * 20 + [0] * 40 + [1] * 5 + [0] * 35)
     r = categorical_test(x, y, alpha=0.05, v_bands=V_BANDS, hotspot_lift=1.5, min_expected=5)
     chi2 = chi2_contingency(pd.crosstab(x, y))[0]
-    assert r["statistic"] == chi2 and r["cramers_v"] == pytest.approx(np.sqrt(chi2 / 100))
+    assert r["chi2"] == chi2 and r["cramers_v"] == pytest.approx(np.sqrt(chi2 / 100))
+    expected = chi2_contingency(pd.crosstab(x, y))[3]
+    assert (r["n_levels"], r["min_expected"], r["v_band"]) == (2, float(expected.min()), "moderate")
+    assert r["hotspot_levels"] == "" and list(r["levels"][0])[:6] == [
+        "level",
+        "count",
+        "churned",
+        "churn_rate",
+        "lift",
+        "hotspot",
+    ]
     assert [lv["level"] for lv in r["levels"]] == ["a", "b"]
     assert r["levels"][0]["churn_rate"] == pytest.approx(1 / 3)

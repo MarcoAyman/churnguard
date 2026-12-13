@@ -94,8 +94,8 @@ def test_v1_eda_on_all_rows(golden_run):
     for f, v in want["vif"].items():
         assert corr["vif"][f] == pytest.approx(v, abs=1e-9)
     tenure = cohort_table(df, {"tenure": s2["cohorts"]["tenure"]}, hotspot_lift=2.0)
-    got = tenure[tenure["cohort"] == "tenure"].set_index("level")
+    got = tenure[tenure["cohort"] == "tenure"].set_index("bucket")
     for level, w in want["cohorts_tenure"].items():
-        assert got.loc[level, "rows"] == w["count"]
+        assert got.loc[level, "count"] == w["count"]
         assert got.loc[level, "churn_rate"] == pytest.approx(w["churn_rate"], abs=1e-12)
     assert np.isclose(round(corr["pairs"][0]["pearson_r"], 4), 0.6155)

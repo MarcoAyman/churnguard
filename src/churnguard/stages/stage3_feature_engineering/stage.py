@@ -50,12 +50,12 @@ def _upsert_engineered(conn, dataset_sha256: str, tests: pd.DataFrame, reasons: 
         (
             dataset_sha256,
             r["feature"],
-            float(r["statistic"]),
+            float(r["mann_whitney_u"]),
             float(r["p_value"]),
             float(r["cohens_d"]),
-            r["effect_band"],
-            float(r["churn_mean"]),
-            float(r["stay_mean"]),
+            r["d_band"],
+            float(r["mean_churn"]),
+            float(r["mean_stay"]),
             reasons.get(r["feature"]),
             Jsonb({"n": int(r["n"]), "signal": r["signal"]}),
         )

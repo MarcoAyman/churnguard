@@ -69,37 +69,54 @@ def test_class_balance_and_manifest(stage2):
 
 def test_categorical_tests(stage2):
     cat = pd.read_csv(stage2[1] / "categorical_tests.csv").set_index("feature")
+    assert list(cat.columns) == [
+        *("n_levels", "chi2", "dof", "p_value", "min_expected", "cramers_v", "v_band", "hotspot_levels", "narrative"),
+        *("n", "low_expected"),
+    ]
+    rates = pd.read_csv(stage2[1] / "category_churn_rates.csv")
+    assert list(rates.columns) == ["feature", "level", "count", "churned", "churn_rate", "lift", "hotspot"]
     for feature, (v, p, chi2) in CAT.items():
         assert cat.loc[feature, "cramers_v"] == pytest.approx(v, abs=TOL)
         assert cat.loc[feature, "p_value"] == pytest.approx(p, rel=1e-9)
-        assert cat.loc[feature, "statistic"] == pytest.approx(chi2, abs=1e-7)
+        assert cat.loc[feature, "chi2"] == pytest.approx(chi2, abs=1e-7)
 
 
 def test_numeric_tests(stage2):
     num = pd.read_csv(stage2[1] / "numeric_tests.csv").set_index("feature")
+    assert list(num.columns) == [
+        *("n", "n_missing", "mean_churn", "mean_stay", "median", "std", "skewness", "kurtosis", "mann_whitney_u"),
+        *("p_value", "cohens_d", "d_band", "iqr_low", "iqr_high", "outlier_pct", "transform_suggestion", "narrative"),
+        "signal",
+    ]
+    assert (num.loc["tenure_months", "n_missing"], num.loc["tenure_months", "median"]) == (132, 8.0)
     for feature, (d, p, skew, n, transform, signal) in NUM.items():
         row = num.loc[feature]
         assert row["cohens_d"] == pytest.approx(d, abs=TOL) and row["p_value"] == pytest.approx(p, rel=1e-9)
-        assert row["skew"] == pytest.approx(skew, abs=TOL)
-        assert (row["n"], row["transform"], row["signal"]) == (n, transform, signal)
+        assert row["skewness"] == pytest.approx(skew, abs=TOL)
+        assert (row["n"], row["transform_suggestion"], row["signal"]) == (n, transform, signal)
 
 
 def test_correlation_cohorts_drops(stage2):
     folder = stage2[1]
-    vif = pd.read_csv(folder / "vif.csv").set_index("feature")["vif"]
+    vif_csv = pd.read_csv(folder / "vif.csv")
+    assert list(vif_csv.columns) == ["feature", "vif", "flag"] and not vif_csv["flag"].any()
+    vif = vif_csv.set_index("feature")["vif"]
     assert vif.idxmax() == "order_count" and vif.max() == pytest.approx(2.535146216731291, abs=TOL)
     m = read_manifest(folder / "manifest.json")
     assert m["metrics"]["correlation_sample_size"] == 825
     assert m["metrics"]["strongest_pair_r"] == pytest.approx(0.7428, abs=5e-5)
-    cohorts = pd.read_csv(folder / "cohorts.csv", dtype={"level": str})
-    tenure = cohorts[cohorts["cohort"] == "tenure"].set_index("level")
-    assert tenure["rows"].to_dict() == {"0-6": 556, "6-24": 667, "24+": 98}
+    cohorts = pd.read_csv(folder / "cohorts.csv", dtype={"bucket": str})
+    assert list(cohorts.columns) == ["cohort", "bucket", "count", "churned", "churn_rate", "lift", "hotspot"]
+    tenure = cohorts[cohorts["cohort"] == "tenure"].set_index("bucket")
+    assert tenure["count"].to_dict() == {"0-6": 556, "6-24": 667, "24+": 98}
     assert tenure.loc["0-6", "churn_rate"] == pytest.approx(0.2841726618705036, abs=TOL)
     zero = cohorts[cohorts["cohort"] == "tenure_zero"].iloc[0]
-    assert (zero["rows"], round(zero["churn_rate"], 12)) == (272, round(0.5183823529411765, 12))
-    cod = cohorts[(cohorts["cohort"] == "preferred_payment_mode") & (cohorts["level"] == "COD")].iloc[0]
-    assert (cod["rows"], cod["churn_rate"]) == (128, 0.25)
+    assert (zero["count"], round(zero["churn_rate"], 12)) == (272, round(0.5183823529411765, 12))
+    cod = cohorts[(cohorts["cohort"] == "preferred_payment_mode") & (cohorts["bucket"] == "COD")].iloc[0]
+    assert (cod["count"], cod["churn_rate"]) == (128, 0.25)
     drops = pd.read_csv(folder / "drop_candidates.csv")
+    assert list(drops.columns) == ["feature", "reasons", "rule", "kind", "p_value", "effect_size"]
+    assert drops.loc[0, "reasons"] == "p 0.35 >= 0.05 and |d| 0.059 < 0.2"
     assert drops["feature"].tolist() == [
         "order_count",
         "hour_spend_on_app",

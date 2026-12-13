@@ -28,9 +28,10 @@ def _level(value: object) -> str:
 def categorical_test(
     x: pd.Series, y: pd.Series, *, alpha: float, v_bands: Sequence[float], hotspot_lift: float, min_expected: float
 ) -> dict:
-    """{'n', 'statistic' (chi2), 'p_value', 'dof', 'cramers_v', 'effect_band', 'low_expected' (bool),
-    'levels': [{'level', 'rows', 'churned', 'churn_rate', 'lift', 'hotspot'}] sorted by level as text,
-    'narrative'}. Levels are formatted with str(); ints stay '1', '2'."""
+    """Design 5.2 categorical_tests.csv keys, in order: 'n_levels', 'chi2', 'dof', 'p_value', 'min_expected' (the
+    smallest expected cell count), 'cramers_v', 'v_band', 'hotspot_levels' (levels with lift >= hotspot_lift, joined
+    by ', '), 'narrative', then 'n', 'low_expected' (bool) and 'levels': [{'level', 'count', 'churned',
+    'churn_rate', 'lift', 'hotspot'}] sorted by level as text. Levels are formatted with str(); ints stay '1', '2'."""
     cats = x.astype(object)
     contingency = pd.crosstab(cats, y)
     chi2, p_value, dof, expected = chi2_contingency(contingency)
@@ -46,7 +47,7 @@ def categorical_test(
         levels.append(
             {
                 "level": _level(value),
-                "rows": int(row["count"]),
+                "count": int(row["count"]),
                 "churned": int(row["sum"]),
                 "churn_rate": rate,
                 "lift": lift,
@@ -56,15 +57,18 @@ def categorical_test(
     levels.sort(key=lambda lv: lv["level"])
     effect_band = band(v, v_bands, V_LABELS)
     return {
-        "n": n,
-        "statistic": float(chi2),
-        "p_value": float(p_value),
+        "n_levels": int(len(levels)),
+        "chi2": float(chi2),
         "dof": int(dof),
+        "p_value": float(p_value),
+        "min_expected": float(expected.min()),
         "cramers_v": v,
-        "effect_band": effect_band,
-        "low_expected": bool((expected < min_expected).any()),
-        "levels": levels,
+        "v_band": effect_band,
+        "hotspot_levels": ", ".join(lv["level"] for lv in levels if lv["hotspot"]),
         "narrative": categorical_sentence(
             str(x.name) if x.name is not None else "feature", v, float(p_value), effect_band
         ),
+        "n": n,
+        "low_expected": bool((expected < min_expected).any()),
+        "levels": levels,
     }

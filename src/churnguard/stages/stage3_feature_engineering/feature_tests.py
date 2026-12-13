@@ -10,14 +10,14 @@ import pandas as pd
 from churnguard.stages.stage2_eda.numeric import numeric_test
 from churnguard.stages.stage3_feature_engineering.engineer import ENGINEERED_FEATURES
 
-KEYS = ("n", "churn_mean", "stay_mean", "statistic", "p_value", "cohens_d", "effect_band", "signal")
+KEYS = ("n", "mean_churn", "mean_stay", "mann_whitney_u", "p_value", "cohens_d", "d_band", "signal")
 
 
 def engineered_feature_tests(
     engineered: pd.DataFrame, y: pd.Series, *, alpha: float, d_bands: Sequence[float]
 ) -> pd.DataFrame:
-    """For each ENGINEERED_FEATURES column: feature, n, churn_mean, stay_mean, statistic, p_value, cohens_d,
-    effect_band, signal (skew and transform are not used here)."""
+    """For each ENGINEERED_FEATURES column: feature, n, mean_churn, mean_stay, mann_whitney_u, p_value, cohens_d,
+    d_band, signal (skewness and transform_suggestion are not used here)."""
     labels = pd.Series(np.asarray(y), index=engineered.index)
     rows = []
     for f in ENGINEERED_FEATURES:

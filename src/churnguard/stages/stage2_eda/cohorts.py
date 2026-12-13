@@ -10,7 +10,7 @@ from collections.abc import Mapping
 import numpy as np
 import pandas as pd
 
-COLUMNS = ["cohort", "level", "rows", "churned", "churn_rate", "lift", "hotspot"]
+COLUMNS = ["cohort", "bucket", "count", "churned", "churn_rate", "lift", "hotspot"]
 
 
 def _level(value: object) -> str:
@@ -33,7 +33,7 @@ def _rows(name: str, groups, overall: float, hotspot_lift: float) -> list[tuple]
 
 
 def cohort_table(df: pd.DataFrame, spec: Mapping, *, hotspot_lift: float) -> pd.DataFrame:
-    """Rows per cohort level, in spec order then level order; a 'tenure_zero' cohort (level '0') follows the tenure
+    """Rows per cohort level, in spec order then level order; a 'tenure_zero' cohort (bucket '0') follows the tenure
     cohort when spec has 'tenure'. lift = churn_rate / overall churn rate of df; hotspot = lift >= hotspot_lift.
     Rows with a null cohort column are left out of that cohort."""
     overall = float(df["churn"].mean())

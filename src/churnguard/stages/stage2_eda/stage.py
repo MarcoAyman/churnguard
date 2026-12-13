@@ -84,7 +84,9 @@ def run(ctx: StageContext) -> None:
         ctx.add_output_file(
             "correlation_matrix.csv", role="report", rows=len(sec["numeric"]), columns=len(sec["numeric"]) + 1
         )
-        _csv(ctx, "vif.csv", pd.DataFrame({"feature": list(corr["vif"]), "vif": list(corr["vif"].values())}))
+        vif = pd.DataFrame({"feature": list(corr["vif"]), "vif": list(corr["vif"].values())})
+        vif["flag"] = vif["vif"] > sec["vif_limit"]
+        _csv(ctx, "vif.csv", vif)
         best = corr["pairs"][0] if corr["pairs"] else None
         s.detail = (
             f"listwise sample {fmt_int(corr['sample_size'])}, max VIF {corr['max_vif'][0]} {corr['max_vif'][1]:.2f}"
@@ -96,7 +98,21 @@ def run(ctx: StageContext) -> None:
         _csv(ctx, "cohorts.csv", cohorts)
         s.detail = f"{len(cohorts)} cohort levels, {int(cohorts['hotspot'].sum())} hotspots"
     with ctx.step("drop_candidates") as s:
-        drops = drop_candidates(num, cat, alpha=sec["alpha"], d_small=sec["d_bands"][0], v_weak=sec["v_bands"][0])
+        columns = list(sec["numeric"]) + list(sec["categorical"])
+        variances = {c: float(train[c].astype("category").cat.codes.var()) for c in sec["categorical"]}
+        variances.update({c: float(train[c].var()) for c in sec["numeric"]})
+        drops = drop_candidates(
+            num,
+            cat,
+            alpha=sec["alpha"],
+            d_small=sec["d_bands"][0],
+            v_weak=sec["v_bands"][0],
+            pairs=corr["pairs"],
+            corr_strong=sec["corr_strong"],
+            vif=corr["vif"],
+            vif_limit=sec["vif_limit"],
+            variances={c: variances[c] for c in columns},
+        )
         _csv(ctx, "drop_candidates.csv", drops)
         s.detail = f"{len(drops)} candidates (kept for the model; stage 3 records the decision)"
     with ctx.step("publish") as s:
