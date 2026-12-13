@@ -6,8 +6,8 @@ import pandas as pd
 
 from churnguard.core.contract.customers import scoreable_mask
 
-STEP_COLUMNS = ["step", "column", "action", "rows_affected", "detail"]
-SPLIT_COLUMNS = ["split", "rows", "churned", "churn_rate", "tenure_zero", "scoreable", "scoreable_churned"]
+STEP_COLUMNS = ["step", "column", "rule", "rows_affected", "detail"]
+SPLIT_COLUMNS = ["split", "rows", "churned", "churn_rate", "tenure0_rows", "scoreable_rows", "scoreable_churned"]
 LEAK_NOTE = (
     "the file stores most customers 2 or 4 times; a random row split puts copies of one customer in train and test"
 )
@@ -43,7 +43,7 @@ def cleaning_steps_frame(
 
 def split_summary_frame(parts: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """One row per split in train, val, test order (SPLIT_COLUMNS); scoreable uses
-    core.contract.customers.scoreable_mask; tenure_zero counts tenure_months == 0."""
+    core.contract.customers.scoreable_mask; tenure0_rows counts tenure_months == 0."""
     rows = []
     for name in ("train", "val", "test"):
         part = parts[name]

@@ -59,6 +59,7 @@ def test_stage1_outputs(training_run_factory):
     )
     assert pd.read_parquet(folder / "clean.parquet").shape == (2077, 21)
     steps = pd.read_csv(folder / "cleaning_steps.csv")
+    assert list(steps.columns) == ["step", "column", "rule", "rows_affected", "detail"]  # design 5.1 names first
     assert steps["step"].value_counts().to_dict() == {
         "clip": 12,
         "aliases": 4,
@@ -69,7 +70,7 @@ def test_stage1_outputs(training_run_factory):
     assert len(pd.read_csv(folder / "duplicate_families.csv")) == 3553
     split = pd.read_csv(folder / "split_summary.csv").set_index("split")
     assert split.loc[
-        ["train", "val", "test"], ["rows", "churned", "tenure_zero", "scoreable", "scoreable_churned"]
+        ["train", "val", "test"], ["rows", "churned", "tenure0_rows", "scoreable_rows", "scoreable_churned"]
     ].values.tolist() == [[1453, 235, 272, 1181, 94], [312, 51, 49, 263, 25], [312, 50, 50, 262, 25]]
     report = json.loads((folder / "cleaning_report.json").read_text())
     assert report["leak"]["copies_removed"] == 3553 and report["dedupe"] == "one_per_family"
