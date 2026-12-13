@@ -104,6 +104,9 @@ def test_a_second_run_reports_the_same_model(stage5, settings):
     assert metrics["version"] == "v2.0.0" and metrics["test"]["auc_roc"] == pytest.approx(0.914351145038168)
     card = (result.run_dir / "stage5-evaluation_registry" / "model_card.md").read_text()
     assert f"- Trained by run: {run_dir.split('/')[1]}" in card and result.run_id not in card
+    first = json.loads((stage5[1] / "test_metrics.json").read_text())["test_looks"]
+    looks = json.loads((result.run_dir / "stage5-evaluation_registry" / "test_metrics.json").read_text())["test_looks"]
+    assert first >= 1 and looks > first and f"read {looks} times by stage 5" in card
 
 
 def test_a_rerun_fails_when_the_registered_row_differs(stage5, settings):

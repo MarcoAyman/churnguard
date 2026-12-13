@@ -32,6 +32,7 @@ def render_model_card(
     attribution: str,
     top_features: Sequence[str],
     stage: str,
+    test_looks: int | None = None,
 ) -> str:
     """Markdown: title, stage, the run that trained it, input count, data (attribution + leak), threshold and tiers,
     val and test tables, top features, limits. cost = {'false_negative', 'false_positive'} in EUR (an assumption)."""
@@ -64,11 +65,17 @@ def render_model_card(
     lines += [f"| {label} | {_cell(val, key, fmt)} | {_cell(test, key, fmt)} |" for label, key, fmt in ROWS]
     lines += [
         "",
-        "The gates are decided on validation; the test split is looked at once, after the decision.",
-        "",
-        "## Top features (mean absolute SHAP on train)",
+        "The gates are decided on validation; the test split is looked at once per run, after the decision.",
         "",
     ]
+    if test_looks is not None:
+        lines += [
+            f"Test once is a convention, not a lock: this dataset's test split has been read {test_looks} times by "
+            "stage 5 (every rerun and every --tune version reads it again; its numbers never choose a model or a "
+            "threshold).",
+            "",
+        ]
+    lines += ["## Top features (mean absolute SHAP on train)", ""]
     lines += [f"{i}. {name}" for i, name in enumerate(top_features, start=1)]
     lines += [
         "",

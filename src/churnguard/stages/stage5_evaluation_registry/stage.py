@@ -102,7 +102,21 @@ def run(ctx: StageContext) -> None:
         )
         preds.to_parquet(ctx.out("test_predictions.parquet"), index=False)
         ctx.add_output_file("test_predictions.parquet", role="artifact", rows=len(preds), columns=preds.shape[1])
-        _json(ctx, "test_metrics.json", {"test": test, "test_scoreable": test_s}, "artifact")
+        s.payload = {"dataset_sha256": ctx.dataset_sha256, "test_rows": int(len(y_test))}
+        with ctx.connect() as conn:  # earlier completed looks at this dataset's test split, plus this one
+            test_looks = 1 + int(
+                conn.execute(
+                    "SELECT count(*) FROM pipeline_events WHERE stage = %s AND kind = 'step' AND step = 'test_once' "
+                    "AND level <> 'error' AND payload->>'dataset_sha256' = %s",
+                    (ctx.spec.name, ctx.dataset_sha256),
+                ).fetchone()[0]
+            )
+        _json(
+            ctx,
+            "test_metrics.json",
+            {"test": test, "test_scoreable": test_s, "test_looks": test_looks},
+            "artifact",
+        )
         s.detail = (
             f"test AUC {test['auc_roc']:.3f}, recall {test['recall']:.3f}, precision {test['precision']:.3f} (one look)"
         )
@@ -334,6 +348,7 @@ def run(ctx: StageContext) -> None:
             attribution=ctx.config.section("stage0-ingest")["attribution"],
             top_features=top,
             stage=registered_stage,
+            test_looks=test_looks,
         )
         ctx.out("model_card.md").write_text(card, encoding="utf-8")
         ctx.add_output_file("model_card.md", role="report")
@@ -364,6 +379,7 @@ def run(ctx: StageContext) -> None:
         test_recall=test["recall"],
         test_precision=test["precision"],
         test_cost_eur=test["cost_eur"],
+        test_looks=test_looks,
         gates_passed=passed,
         registered_stage=registered_stage,
     )
