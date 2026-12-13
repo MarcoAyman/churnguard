@@ -1,0 +1,39 @@
+{
+  "source": "v1.0-cloud src/ml/eda/reports summary.json, correlation.json, cohorts.json (all 5,630 rows, imputed)",
+  "rows": 5630,
+  "class_balance": {"churn_rate": 0.16838365896980462, "imbalance_ratio": 4.938818565400844,
+                    "severity": "moderate", "strategy": "algorithmic_weights"},
+  "categorical": {
+    "gender": {"cramers_v": 0.028778903905673597, "p_value": 0.030820940334890086},
+    "city_tier": {"cramers_v": 0.08531875687625065, "p_value": 1.2612000812079956e-09},
+    "marital_status": {"cramers_v": 0.1830620931826161, "p_value": 1.073011277910542e-41},
+    "preferred_payment_mode": {"cramers_v": 0.09594714329533893, "p_value": 1.4978570960706217e-10},
+    "preferred_login_device": {"cramers_v": 0.05057616989336401, "p_value": 0.00014770402399479684},
+    "preferred_order_cat": {"cramers_v": 0.22640827733718627, "p_value": 3.119243404287749e-61},
+    "complain": {"cramers_v": 0.24966245605686588, "p_value": 2.6644609654641377e-78}
+  },
+  "numeric": {
+    "tenure_months": {"cohens_d": -0.9590154193240189, "p_value": 1.3097213567891966e-181},
+    "order_count": {"cohens_d": -0.06424312499111684, "p_value": 0.03050037481644772},
+    "day_since_last_order": {"cohens_d": -0.4216162489354482, "p_value": 1.0705551696225017e-41},
+    "hour_spend_on_app": {"cohens_d": 0.050281754430674404, "p_value": 0.20945943456720229},
+    "number_of_address": {"cohens_d": 0.11749032209244314, "p_value": 0.03049724563723119},
+    "number_of_device_registered": {"cohens_d": 0.29008996779840834, "p_value": 3.0541891238508676e-14},
+    "coupon_used": {"cohens_d": 0.01983886967288302, "p_value": 0.44912884863515357},
+    "cashback_amount": {"cohens_d": -0.4167592899448218, "p_value": 2.518463732518876e-38},
+    "order_amount_hike_from_last_year": {"cohens_d": -0.01890357254145189, "p_value": 0.1043907990290318},
+    "warehouse_to_home": {"cohens_d": 0.1862610316122834, "p_value": 2.040863948002307e-09},
+    "satisfaction_score": {"cohens_d": 0.28341040652572924, "p_value": 3.752038636946386e-15}
+  },
+  "correlation": {"sample_size": 5630, "strong_pairs": [],
+                  "moderate_pairs": [["order_count", "coupon_used", 0.6155]]},
+  "vif": {"tenure_months": 1.3489958494558774, "order_count": 1.9008353690566069,
+          "day_since_last_order": 1.3029614375707477, "hour_spend_on_app": 1.1691035765973188,
+          "number_of_address": 1.1224372712946185, "number_of_device_registered": 1.1409423154325118,
+          "coupon_used": 1.677824014623109, "cashback_amount": 1.5024928589725157,
+          "order_amount_hike_from_last_year": 1.0141241631994737, "warehouse_to_home": 1.006095498505809,
+          "satisfaction_score": 1.0077707743058637},
+  "cohorts_tenure": {"0-6": {"count": 2150, "churn_rate": 0.3241860465116279},
+                     "6-24": {"count": 3051, "churn_rate": 0.08226810881678139},
+                     "24+": {"count": 429, "churn_rate": 0.0}}
+}
