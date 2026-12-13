@@ -78,3 +78,20 @@ CUSTOMER_ROW = {
     "satisfaction_score": 3,
     "complain": 0,
 }
+
+
+def synthetic_customers(n: int = 1000, churners: int = 160, seed: int = 0):
+    """customer_id, the 18 inputs and churn; valid per the contract; ids 50001.. in order."""
+    import numpy as np
+    import pandas as pd
+
+    rng = np.random.default_rng(seed)
+    frame = pd.DataFrame([CUSTOMER_ROW] * n)
+    frame.insert(0, "customer_id", np.arange(50001, 50001 + n))
+    frame["tenure_months"] = rng.integers(0, 30, n).astype(float)
+    frame.loc[rng.choice(n, n // 10, replace=False), "tenure_months"] = np.nan
+    frame["cashback_amount"] = np.round(rng.uniform(100, 300, n), 2)
+    frame["gender"] = rng.choice(["Male", "Female"], n)
+    frame["churn"] = 0
+    frame.loc[rng.choice(n, churners, replace=False), "churn"] = 1
+    return frame
