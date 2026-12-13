@@ -59,11 +59,14 @@ def test_live_scores_equal_the_stage5_test_predictions(training_run_factory):
     expected = pd.read_parquet(stage5 / "test_predictions.parquet")  # customer_id, churn, probability, ...
     from churnguard.core.config import load_settings
     from churnguard.core.db import connect
-    from churnguard.core.training_rows import dataset_in_use, load_frame
+    from churnguard.core.manifest import read_manifest
+    from churnguard.core.training_rows import load_frame
 
     s = load_settings()
     with connect(s, "app", s.test_db) as conn:
-        frame = load_frame(conn, dataset_in_use(conn))
+        # The dataset this run trained on (other tests load synthetic datasets into the same test DB).
+        dataset = read_manifest(result.run_dir / "stage0-ingest" / "manifest.json")["inputs"][0]["sha256"]
+        frame = load_frame(conn, dataset)
     test = frame[frame["split"] == "test"].drop(columns=["churn", "split"]).reset_index(drop=True)
     scored = score_frame(bundle, booster, live_frame(test), k=3)
     got = pd.Series(scored.probability, index=[int(c) for c in scored.customer_ids])
