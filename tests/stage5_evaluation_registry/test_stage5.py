@@ -56,7 +56,7 @@ def test_fairness(stage5):
         assert round(f.loc[level, "recall"], 4) == recall and round(f.loc[level, "precision"], 4) == precision
 
 
-def test_registered_as_staging_with_a_warn(stage5, settings, test_db):
+def test_registered_as_staging_with_a_warn(stage5, training_run_factory):
     result, folder, text = stage5
     m = read_manifest(folder / "manifest.json")
     assert (result.exit_code, m["level"]) == (0, "warn")
@@ -65,14 +65,9 @@ def test_registered_as_staging_with_a_warn(stage5, settings, test_db):
     assert gates["passed"] is True
     assert json.loads((folder / "golden_check.json").read_text())["status"] in ("match", "no_golden")
     final = result.run_dir.parents[1] / "models" / "registry" / "v2.0.0"
-    from churnguard.core.db import connect
-
-    with connect(settings, "app", test_db) as conn:
-        row = conn.execute(
-            "SELECT stage::text, gates_passed, artifact_dir, trained_by_run_id::text, "
-            "decision_threshold FROM model_versions WHERE version = 'v2.0.0'"
-        ).fetchone()
-        events = conn.execute("SELECT count(*) FROM pipeline_events WHERE step = 'registry'").fetchone()[0]
+    # state at registration time: the shared test DB row is promoted later by promoted_model (tests/api etc.)
+    registered = training_run_factory.registrations[result.model_version_id]
+    row, events = registered["row"], registered["registry_events"]
     assert row[:3] == ("staging", True, "models/registry/v2.0.0/") and row[4] == pytest.approx(0.25968611240386963)
     assert events >= 1
     if final.exists():  # the first stage-5 run of the session copied the files

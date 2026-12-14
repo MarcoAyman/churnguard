@@ -68,13 +68,20 @@ def test_db(settings):
 @pytest.fixture(scope="session")
 def training_run_factory(settings, test_db, tmp_path_factory):
     """Run stages 0..to_stage once per session (cached) against the test database, without MLflow.
-    Returns (RunResult, terminal text)."""
+    Returns (RunResult, terminal text).
+
+    A run that registers a model also snapshots, right after the run, its model_versions row and the registry
+    event count into run.registrations[model_version_id]. The test DB is shared by the session and
+    promoted_model later promotes that same v2.0.0, so a test of what stage 5 registered must read the
+    snapshot, not the live row (which depends on test order)."""
     import io
 
+    from churnguard.core.db import connect
     from churnguard.core.paths import Paths
     from churnguard.core.runner import RunOptions, run_training
 
     cache: dict[str, tuple] = {}
+    registrations: dict[int, dict] = {}
 
     def run(to_stage: int, **options):
         key = f"{to_stage}:{sorted(options.items())!r}"
@@ -82,9 +89,20 @@ def training_run_factory(settings, test_db, tmp_path_factory):
             out = io.StringIO()
             work = tmp_path_factory.mktemp(f"run_to_{to_stage}")
             opts = RunOptions(to_stage=to_stage, database="test", mlflow=False, **options)
-            cache[key] = (run_training(opts, settings=settings, paths=Paths(work=work), out=out), out.getvalue())
+            result = run_training(opts, settings=settings, paths=Paths(work=work), out=out)
+            cache[key] = (result, out.getvalue())
+            if result.model_version_id is not None:
+                with connect(settings, "app", test_db) as conn:
+                    row = conn.execute(
+                        "SELECT stage::text, gates_passed, artifact_dir, trained_by_run_id::text, "
+                        "decision_threshold FROM model_versions WHERE model_version_id = %s",
+                        (result.model_version_id,),
+                    ).fetchone()
+                    events = conn.execute("SELECT count(*) FROM pipeline_events WHERE step = 'registry'").fetchone()[0]
+                registrations[result.model_version_id] = {"row": row, "registry_events": events}
         return cache[key]
 
+    run.registrations = registrations
     return run
 
 
