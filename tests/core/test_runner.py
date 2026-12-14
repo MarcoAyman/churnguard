@@ -1,3 +1,4 @@
+from dataclasses import replace
 from io import StringIO
 
 import pytest
@@ -143,8 +144,10 @@ def test_input_file_checks_the_producing_manifest(tmp_path):
 
 
 def test_a_missing_stage_module_fails_cleanly():
+    # every real stage is built now, so point a real spec at a package that does not exist
+    unbuilt = replace(get_stage(8), number=99, name="stage99-not-built")
     with pytest.raises(StageFailed, match="not built yet"):
-        load_stage_module(get_stage(8))
+        load_stage_module(unbuilt)
 
 
 def test_reaped_runs_get_a_reap_event(tmp_path):
