@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import contextlib
 import importlib
+import json
 import os
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -609,6 +610,24 @@ def _score_month(options, simulate, settings, paths, out, run_store, event_sink,
     return results.get("labels"), results.get("scoring")
 
 
+def _write_project(training: RunResult, **fields: object) -> None:
+    """runs/<training run>/project.json links a Run project's runs for the Pipeline run page: the training run,
+    the labels and scoring runs of the simulated month, the status and the stage that blocked the rest."""
+    path = training.run_dir / "project.json"
+    data = {
+        "format": "churnguard.project/1",
+        "training": training.run_id,
+        "labels": None,
+        "scoring": None,
+        "status": "running",
+        "blocked_by": None,
+    }
+    if path.exists():
+        data.update(json.loads(path.read_text(encoding="utf-8")))
+    data.update(fields)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
 def run_project(
     options: RunOptions | None = None,
     *,
@@ -639,16 +658,28 @@ def run_project(
             stage_loader=stage_loader,
         )
         if training.status == "failed":
+            _write_project(training, status="failed", blocked_by=training.failed_stage)
             blocked = blocked_lines([s.name for s in stages_for("scoring")], training.failed_stage)
             TerminalRenderer(out, 0.0).lines(blocked)
             return ProjectResult(training, None, None, EXIT_ERROR)
+        _write_project(training)
         if promote_when_none and training.model_version_id is not None:
             from churnguard.core.registry import promote_if_none
 
             note = promote_if_none(settings, options.database, training.model_version_id, actor="make project")
             TerminalRenderer(out, 0.0).lines([note])
-        labels, scoring = _score_month(
-            options, simulate or _default_simulate, settings, paths, out, run_store, event_sink, stage_loader
+        try:
+            labels, scoring = _score_month(
+                options, simulate or _default_simulate, settings, paths, out, run_store, event_sink, stage_loader
+            )
+        except BaseException:
+            _write_project(training, status="failed")
+            raise
+        _write_project(
+            training,
+            status="completed" if scoring and scoring.status == "completed" else "failed",
+            labels=labels.run_id if labels else None,
+            scoring=scoring.run_id if scoring else None,
         )
         return ProjectResult(training, labels, scoring, _worst_exit([training, labels, scoring]))
     finally:

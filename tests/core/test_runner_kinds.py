@@ -160,3 +160,29 @@ def test_a_failed_training_blocks_the_scoring_stages(tmp_path):
     text = out.getvalue()
     assert result.exit_code == 1 and result.scoring is None and len(store.rows) == 1
     assert "--- stage6-batch_scoring" in text and "BLOCKED (stage5-evaluation_registry failed)" in text
+
+
+def test_project_json_links_the_runs(tmp_path):
+    store, paths = StoreStub(), Paths(work=tmp_path)
+    result = run_project(
+        RunOptions(mlflow=False),
+        simulate=lambda *a, **k: [_landed(paths)],
+        paths=paths,
+        out=io.StringIO(),
+        run_store=store,
+        event_sink=MemoryEventSink(),
+        stage_loader=_loader(),
+    )
+    project = json.loads((result.training.run_dir / "project.json").read_text())
+    assert project["status"] == "completed" and project["scoring"] == result.scoring.run_id
+    failed = run_project(
+        RunOptions(mlflow=False),
+        simulate=lambda *a, **k: [],
+        paths=paths,
+        out=io.StringIO(),
+        run_store=store,
+        event_sink=MemoryEventSink(),
+        stage_loader=_loader(fail="stage5-evaluation_registry"),
+    )
+    project = json.loads((failed.training.run_dir / "project.json").read_text())
+    assert project["status"] == "failed" and project["blocked_by"] == "stage5-evaluation_registry"
