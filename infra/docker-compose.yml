@@ -1,6 +1,8 @@
 # Run with: docker compose --project-directory . --env-file .env -f infra/docker-compose.yml ...
-# (the Makefile's $(COMPOSE)). Both services bind to 127.0.0.1 only. Project name churnguard-local: the
-# agentic_rebuild compose already owns the name churnguard (and its volume churnguard_pgdata).
+# (the Makefile's $(COMPOSE)). Every published port binds to 127.0.0.1 only. Project name churnguard-local: the
+# agentic_rebuild compose already owns the name churnguard and its volumes; this stack names only its own pgdata.
+# watcher, dashboard and api share one image (infra/app.Dockerfile) and run as the host user, so run folders,
+# landing files and registry copies stay owned by you.
 name: churnguard-local
 
 x-logging: &logging
@@ -52,6 +54,65 @@ services:
       interval: 3s
       timeout: 5s
       retries: 40
+    restart: unless-stopped
+    logging: *logging
+
+  watcher:
+    build: {context: ., dockerfile: infra/app.Dockerfile}
+    image: churnguard-local-app:local
+    command: ["python", "-m", "churnguard", "watch"]
+    user: "${HOST_UID}:${HOST_GID}"
+    env_file: [.env]
+    environment:
+      CHURNGUARD_PG_HOST: postgres
+      CHURNGUARD_PG_PORT: "5432"
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    volumes:
+      - ./runs:/app/runs
+      - ./landing:/app/landing
+      - ./models:/app/models
+      - ./data/sim:/app/data/sim
+      - ./data/raw:/app/data/raw:ro
+      - ./config:/app/config:ro
+      - ./tests/golden:/app/tests/golden:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+      mlflow: {condition: service_healthy}
+    restart: unless-stopped
+    logging: *logging
+
+  dashboard:
+    image: churnguard-local-app:local
+    command: ["streamlit", "run", "dashboard/app.py", "--server.address", "0.0.0.0", "--server.port", "8501",
+              "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+    user: "${HOST_UID}:${HOST_GID}"
+    env_file: [.env]
+    environment:
+      CHURNGUARD_PG_HOST: postgres
+      CHURNGUARD_PG_PORT: "5432"
+    volumes:
+      - ./runs:/app/runs:ro
+      - ./landing:/app/landing
+      - ./models:/app/models:ro
+      - ./config:/app/config:ro
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on: [watcher]
+    restart: unless-stopped
+    logging: *logging
+
+  api:
+    image: churnguard-local-app:local
+    command: ["python", "-m", "churnguard", "serve-api", "--host", "0.0.0.0", "--port", "8000"]
+    user: "${HOST_UID}:${HOST_GID}"
+    env_file: [.env]
+    environment:
+      CHURNGUARD_PG_HOST: postgres
+      CHURNGUARD_PG_PORT: "5432"
+    volumes:
+      - ./models:/app/models:ro
+      - ./config:/app/config:ro
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: [watcher]
     restart: unless-stopped
     logging: *logging
 

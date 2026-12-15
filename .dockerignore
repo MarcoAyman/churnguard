@@ -1,0 +1,14 @@
+.env
+.env.*
+.git
+.venv
+runs
+landing
+models
+data
+mlartifacts
+docs
+tests
+**/__pycache__
+.pytest_cache
+.ruff_cache

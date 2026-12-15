@@ -1,16 +1,20 @@
-# ChurnGuard P0/P1 targets. Every Python command runs in the uv venv.
+# ChurnGuard targets. Every Python command runs in the uv venv; the stack is compose project churnguard-local.
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 UV ?= uv
 CG = $(UV) run python -m churnguard
 COMPOSE = docker compose --project-directory . --env-file .env -f infra/docker-compose.yml
+SCENARIO ?= steady
 
-.PHONY: help env sync up down migrate train data eda project status test test-golden test-scenarios pin-golden lint fmt reset-training-data
+.PHONY: help env sync up down migrate train data eda project status test test-golden test-scenarios pin-golden lint fmt \
+	reset-training-data watch dashboard api score promote simulate bootstrap e2e readme
 
 help:
-	@echo "setup:    make env | sync | up | down | migrate"
-	@echo "pipeline: make train [TUNE=1] | data | eda | project | status [RUN=<run_id>]"
-	@echo "checks:   make test | test-golden | test-scenarios | pin-golden VERSION=v2.0.0 | lint | fmt"
+	@echo "setup:    make env | sync | up | down | migrate | bootstrap"
+	@echo "pipeline: make train [TUNE=1] | data | eda | project [SCENARIO=steady] | status [RUN=<run_id>]"
+	@echo "ops:      make simulate [SCENARIO=data_drift] | score FILE=<landed file> | promote VERSION=<version>"
+	@echo "services: make watch | dashboard | api (from this checkout; make up runs them in containers)"
+	@echo "checks:   make test | test-golden | test-scenarios | e2e | readme | pin-golden VERSION=v2.0.0 | lint | fmt"
 	@echo "danger:   make reset-training-data (empties training_rows and feature_stats)"
 
 env:
@@ -19,13 +23,14 @@ env:
 sync:
 	$(UV) sync --frozen
 
-up:
+up: ## start postgres, mlflow, watcher, dashboard, api (127.0.0.1 only)
 	@test -f .env || (echo "no .env: run make env first" && exit 1)
-	mkdir -p mlartifacts
+	mkdir -p runs landing/incoming landing/requests landing/rejected landing/processed models/registry data/sim \
+		data/raw mlartifacts
 	$(COMPOSE) up -d --wait postgres
 	$(CG) db migrate --database all
-	$(COMPOSE) up -d --build --wait mlflow
-	@echo "Postgres on 127.0.0.1:54101, MLflow on http://127.0.0.1:5000"
+	$(COMPOSE) up -d --build --wait
+	@echo "Postgres 127.0.0.1:54101, MLflow http://127.0.0.1:5000, dashboard http://127.0.0.1:8501, API :8000"
 
 down:
 	$(COMPOSE) down
@@ -42,8 +47,35 @@ data:
 eda:
 	$(CG) train --to 2
 
-project:
-	$(CG) run
+project: ## train, promote if none in production, simulate a month, score, monitor, report
+	$(CG) run --promote-when-none --scenario $(SCENARIO)
+
+watch: ## run the watcher in this terminal (instead of the container)
+	$(CG) watch
+
+dashboard: ## Streamlit on 127.0.0.1:8501 from this checkout
+	$(UV) run streamlit run dashboard/app.py --server.address 127.0.0.1
+
+api: ## FastAPI on 127.0.0.1:8000 from this checkout
+	$(CG) serve-api
+
+score: ## score one landed file: make score FILE=landing/incoming/customers_2027-01-19.csv
+	$(CG) score $(FILE)
+
+promote: ## make promote VERSION=v2.0.0
+	$(CG) promote $(VERSION)
+
+simulate: ## next simulated month into landing/incoming: make simulate SCENARIO=data_drift
+	$(CG) simulate --scenario $(SCENARIO)
+
+bootstrap: ## first start: stack, migrations, data, Run project
+	$(MAKE) up migrate data project
+
+e2e: ## end-to-end test on the running stack (main DB)
+	$(UV) run pytest -m e2e -s -v tests/e2e
+
+readme: ## regenerate docs/results/latest.json and the README numbers block from real runs
+	$(CG) report-numbers --write
 
 status:
 	$(CG) status $(RUN)
