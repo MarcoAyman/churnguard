@@ -1,0 +1,46 @@
+"""Last training panel: the production model's row in model_versions plus its registry files."""
+
+from __future__ import annotations
+
+import pandas as pd
+import streamlit as st
+
+from dashboard import layout, queries
+
+MODEL_SQL = (
+    "SELECT version, stage::text, trained_at, decision_threshold, threshold_method, medium_floor, metrics, "
+    "gate_results, gates_passed, cost_fn_eur, cost_fp_eur, train_rows, val_rows, test_rows, mlflow_run_id, "
+    "artifact_dir, model_sha256 FROM model_versions WHERE stage = 'production'"
+)
+
+
+def render(db) -> None:
+    model = db.one(MODEL_SQL)
+    if model is None:
+        st.info("No production model. Promote one: make promote VERSION=<version>.")
+        return
+    scoreable = model["metrics"].get("test_scoreable", {})
+    version_col, threshold_col, recall_col, precision_col = st.columns(layout.MODEL_CARDS)
+    version_col.metric("Production model", model["version"])
+    threshold_col.metric("Threshold", f"{model['decision_threshold']:.4f}")
+    recall_col.metric("Test scoreable recall", f"{scoreable['recall']:.3f}" if "recall" in scoreable else "n/a")
+    precision_col.metric(
+        "Test scoreable precision", f"{scoreable['precision']:.3f}" if "precision" in scoreable else "n/a"
+    )
+    st.caption(
+        f"{model['threshold_method']}; medium floor {model['medium_floor']:.4f}; rows "
+        f"{int(model['train_rows']):,} / {int(model['val_rows']):,} / {int(model['test_rows']):,}; cost "
+        f"{float(model['cost_fn_eur']):g} / {float(model['cost_fp_eur']):g} EUR; trained {model['trained_at']}"
+    )
+    blocks = {k: v for k, v in model["metrics"].items() if isinstance(v, dict)}
+    table = pd.DataFrame(blocks).T.drop(columns=["set"], errors="ignore").apply(pd.to_numeric, errors="coerce")
+    st.dataframe(table, width="stretch")
+    st.json(model["gate_results"], expanded=False)
+    shap = queries.paths().base / model["artifact_dir"] / "shap_summary.json"
+    if shap.exists():
+        top = pd.DataFrame(queries.read_json(shap)["top"]).head(layout.SHAP_TOP)
+        st.bar_chart(top, x="feature", y="mean_abs_shap", height=layout.CHART_HEIGHT)
+    else:
+        st.caption(f"No shap_summary.json under {model['artifact_dir']}.")
+    if model["mlflow_run_id"]:
+        st.markdown(f"MLflow run `{model['mlflow_run_id']}`")
