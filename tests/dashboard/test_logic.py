@@ -38,6 +38,9 @@ def test_pick_run():
     assert pick_run({}, RUNS, running=None) == "r3"
     assert pick_run({"run": "nope"}, RUNS, running=None) == "r3"
     assert pick_run({}, RUNS.iloc[0:0], running=None) is None
+    assert pick_run({}, RUNS, running=None, latest_project="r2") == "r2"  # the latest Run project first
+    assert pick_run({}, RUNS, running="r9", latest_project="r2") == "r9"  # a running run wins
+    assert pick_run({"scoring": "r3"}, RUNS, running=None, latest_project="r2") == "r3"
 
 
 def test_follow_stage():

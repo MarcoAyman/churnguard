@@ -51,14 +51,6 @@ if runs.empty:
     st.info("No run yet. Press Run project to start the first one.")
     st.stop()
 
-query = dict(st.query_params)
-selected = logic.pick_run(query, runs, running=running)
-run_ids = list(runs["run_id"])
-choice = st.selectbox(
-    "Run to show", run_ids, index=run_ids.index(selected) if selected in set(run_ids) else 0, key="run_choice"
-)
-row = runs[runs["run_id"] == choice].iloc[0]
-
 
 def _project(run_row) -> dict | None:
     """runs/<training run>/project.json when this training run is a Run project, else None."""
@@ -73,6 +65,17 @@ def _is_project(run_row) -> bool:
         return False
     request = paths.base / run_row["run_dir"] / "request.json"
     return _project(run_row) is not None or (request.exists() and queries.read_json(request).get("kind") == "project")
+
+
+query = dict(st.query_params)
+trainings = runs[runs["run_type"] == "training"]
+latest_project = next((r["run_id"] for _, r in trainings.iterrows() if _is_project(r)), None)
+selected = logic.pick_run(query, runs, running=running, latest_project=latest_project)
+run_ids = list(runs["run_id"])
+choice = st.selectbox(
+    "Run to show", run_ids, index=run_ids.index(selected) if selected in set(run_ids) else 0, key="run_choice"
+)
+row = runs[runs["run_id"] == choice].iloc[0]
 
 
 def _ref(run_row) -> dict:

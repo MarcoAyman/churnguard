@@ -48,7 +48,7 @@ M7 = _manifest(
 def test_finished_pane_has_input_steps_measures_output_and_handoff():
     view = build_view(S6, "scoring", M6, [], run_id="r1")
     text = pane_text(view)
-    assert view.state == "OK" and text.startswith("--- stage6-batch_scoring")
+    assert view.state == "OK" and text.splitlines()[0] == "stage6-batch_scoring · OK · 1.5 s"  # no dash ruler
     for block in ("INPUT", "STEPS", "MEASURES", "OUTPUT"):
         assert f"\n{block}\n" in text
     assert "landing/incoming/customers_2027-01-19.csv" in text and "predictions +262" in text

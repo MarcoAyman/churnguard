@@ -30,15 +30,19 @@ def request_notice(pending_age: float | None, *, running: bool) -> str | None:
     return "Request queued behind the running run" if running else "Watcher not responding. Start it: make up"
 
 
-def pick_run(query: Mapping[str, str], runs: pd.DataFrame, *, running: str | None) -> str | None:
+def pick_run(
+    query: Mapping[str, str], runs: pd.DataFrame, *, running: str | None, latest_project: str | None = None
+) -> str | None:
     """The run to open: a known run from ?training= / ?scoring= / ?labels= / ?run=, else the running run, else
-    the latest run, else None (no run yet)."""
+    the latest Run project (its training run: all nine stage panes), else the latest run, else None."""
     known = set(runs["run_id"]) if len(runs) else set()
     for key in RUN_KEYS:
         if query.get(key) in known or (query.get(key) and query.get(key) == running):
             return query[key]
     if running is not None:
         return running
+    if latest_project in known:
+        return latest_project
     return None if runs.empty else runs.iloc[0]["run_id"]
 
 

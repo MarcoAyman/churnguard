@@ -36,7 +36,7 @@ def render_pane(view: StageView) -> bool:
     """One bordered terminal pane named like the stage's output folder. Returns True when Open was clicked."""
     with st.container(border=True, height=layout.PANE_HEIGHT):
         st.markdown(f"**{view.name}** {badge(view.state)}")
-        st.code(pane_text(view), language=None, wrap_lines=True)
+        st.code(pane_text(view), language=None, wrap_lines=False)  # long paths scroll inside the pane
         return st.button("Open", key=f"open_{view.run_id}_{view.name}")
 
 

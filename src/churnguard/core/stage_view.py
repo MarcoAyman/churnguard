@@ -12,7 +12,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
-from churnguard.core.render import STATE_LABEL, _db_text, _file_text, fmt_duration, fmt_int, header_line, summary_lines
+from churnguard.core.render import STATE_LABEL, _db_text, _file_text, fmt_duration, fmt_int, summary_lines
 from churnguard.core.stages import STAGES, StageSpec, get_stage, stages_for, steps_for
 
 RUN_FILE = re.compile(r"^stage[0-8]-[a-z_]+/[^/]+$")
@@ -231,19 +231,25 @@ def project_views(training: Mapping, scoring: Mapping | None, project: Mapping |
     return views + run_views("scoring", {}, [], run_id=None, blocked_by=failed)
 
 
+def pane_header(name: str, *parts: str) -> str:
+    """A pane's first line, compact for a narrow pane: `stage6-batch_scoring · OK · 8.5 s`. The terminal keeps
+    core.render.header_line, whose fixed-width dash ruler wraps badly in a three-column grid."""
+    return " · ".join((name, *parts))
+
+
 def pane_text(view: StageView) -> str:
     """The terminal pane: header, INPUT (with producers), STEPS, MEASURES, DECISIONS, WARNINGS, ERROR, OUTPUT
     (with run paths) and the next: handoff lines. A stage without a manifest shows its contract instead."""
     if view.state == "BLOCKED":
         return "\n".join(
-            [header_line(view.name, f"BLOCKED ({view.blocked_by} failed)"), "  did not start: nothing read or written"]
+            [pane_header(view.name, f"BLOCKED ({view.blocked_by} failed)"), "  did not start: nothing read or written"]
         )
     if view.state == NOT_IN_RUN:
         return "\n".join(
-            [header_line(view.name, "not in this run"), "  the run ended without starting it: nothing read or written"]
+            [pane_header(view.name, "not in this run"), "  the run ended without starting it: nothing read or written"]
         )
-    right = view.state if view.duration_ms is None else f"{view.state}   {fmt_duration(view.duration_ms)}"
-    lines = [header_line(view.name, right)]
+    timing = () if view.duration_ms is None else (fmt_duration(view.duration_ms),)
+    lines = [pane_header(view.name, view.state, *timing)]
     if view.inputs:
         lines += ["INPUT", *[f"  {line}" for line in view.inputs]]
     if view.will_read:
