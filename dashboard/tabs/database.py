@@ -8,7 +8,8 @@ import streamlit as st
 from psycopg import sql
 
 from churnguard.core.db import PROJECT_TABLES
-from dashboard import layout, logic
+from dashboard import layout
+from dashboard.components import tables
 
 VIEWS = (
     "v_customer_ml_features",
@@ -52,5 +53,5 @@ def render(db) -> None:
     total = db.one(sql.SQL("SELECT count(*) AS n FROM {}{}").format(table, where), filters or None)["n"]
     st.caption(f"{int(total):,} rows; showing up to {limit:,}")
     rows = db.frame(sql.SQL("SELECT * FROM {}{} LIMIT %s").format(table, where), (*filters, limit))
-    st.dataframe(logic.table(displayable(rows, columns)), width="stretch")
-    st.dataframe(columns, width="stretch", hide_index=True)
+    tables.show(displayable(rows, columns), width="stretch")
+    tables.show(columns, styled=False, width="stretch", hide_index=True)

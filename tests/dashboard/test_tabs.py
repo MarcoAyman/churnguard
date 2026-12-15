@@ -18,6 +18,13 @@ def test_page_renders_four_tabs_without_errors(at):
     assert [t.label for t in at.tabs] == ["Sales and marketing", "ML engineer", "EDA and features", "Database"]
 
 
+def test_every_table_prints_missing_values_as_an_em_dash(at):
+    from dashboard import layout
+
+    assert at.dataframe
+    assert [t.proto.placeholder for t in at.dataframe] == [layout.MISSING] * len(at.dataframe)
+
+
 def test_sales_numbers_equal_the_views(at, settings, test_db):
     kpi = {m.label: m.value for m in at.metric}
     with connect(settings, "read", test_db) as conn:

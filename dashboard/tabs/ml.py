@@ -6,7 +6,7 @@ import streamlit as st
 
 from churnguard.core.config import load_pipeline_config
 from dashboard import layout, logic
-from dashboard.components import last_training
+from dashboard.components import last_training, tables
 
 STEADY_NOTE = (
     "Steady keeps behaviour and acquisition constant, but the simulated base is a closed cohort that gains a month "
@@ -26,7 +26,7 @@ def render(db) -> None:
         "ORDER BY started_at DESC LIMIT %s",
         (layout.HEARTBEAT_RUNS,),
     )
-    st.dataframe(logic.table(runs), width="stretch", hide_index=True)
+    tables.show(runs, width="stretch", hide_index=True)
 
     st.subheader("Data drift")
     drift = db.frame(
@@ -36,7 +36,7 @@ def render(db) -> None:
     if drift.empty:
         st.info("No monitoring results yet.")
     else:
-        st.dataframe(logic.table(logic.drift_table(drift)), width="stretch")
+        tables.show(logic.drift_table(drift), width="stretch")
         psi = load_pipeline_config().section("stage7-monitoring")["psi"]
         warning, critical = psi["warning"], psi["critical"]
         st.caption(
@@ -46,14 +46,12 @@ def render(db) -> None:
         st.caption(STEADY_NOTE)
 
     st.subheader("Schema and prediction drift")
-    st.dataframe(
-        logic.table(
-            db.frame(
-                "SELECT r.run_dir, m.monitor::text, m.subject, m.metric, m.value, m.reference_value, m.status::text "
-                "FROM monitor_results m JOIN batch_runs r USING (batch_run_id) "
-                "WHERE m.monitor IN ('schema_drift', 'prediction_drift') AND m.status <> 'none' "
-                "ORDER BY r.started_at DESC"
-            )
+    tables.show(
+        db.frame(
+            "SELECT r.run_dir, m.monitor::text, m.subject, m.metric, m.value, m.reference_value, m.status::text "
+            "FROM monitor_results m JOIN batch_runs r USING (batch_run_id) "
+            "WHERE m.monitor IN ('schema_drift', 'prediction_drift') AND m.status <> 'none' "
+            "ORDER BY r.started_at DESC"
         ),
         width="stretch",
         hide_index=True,
@@ -70,36 +68,30 @@ def render(db) -> None:
     if perf.empty:
         st.info("Waiting for labels: a cohort is graded once its outcome window has closed.")
     else:
-        st.dataframe(logic.table(perf), width="stretch", hide_index=True)
+        tables.show(perf, width="stretch", hide_index=True)
         st.caption("Cohorts of completed scoring runs only.")
 
     st.subheader("Registry")
-    st.dataframe(
-        logic.table(
-            db.frame(
-                "SELECT version, stage::text, registered_at, promoted_at, archived_at, model_sha256 "
-                "FROM model_versions ORDER BY registered_at"
-            )
+    tables.show(
+        db.frame(
+            "SELECT version, stage::text, registered_at, promoted_at, archived_at, model_sha256 "
+            "FROM model_versions ORDER BY registered_at"
         ),
         width="stretch",
         hide_index=True,
     )
-    st.dataframe(
-        logic.table(
-            db.frame("SELECT created_at, message FROM pipeline_events WHERE step = 'registry' ORDER BY event_id DESC")
-        ),
+    tables.show(
+        db.frame("SELECT created_at, message FROM pipeline_events WHERE step = 'registry' ORDER BY event_id DESC"),
         width="stretch",
         hide_index=True,
     )
 
     st.subheader("Quarantine")
-    st.dataframe(
-        logic.table(
-            db.frame(
-                "SELECT batch_run_id::text, row_number, customer_id, failed_checks FROM quarantine_rows "
-                "ORDER BY quarantine_id DESC LIMIT %s",
-                (layout.ROW_LIMIT,),
-            )
+    tables.show(
+        db.frame(
+            "SELECT batch_run_id::text, row_number, customer_id, failed_checks FROM quarantine_rows "
+            "ORDER BY quarantine_id DESC LIMIT %s",
+            (layout.ROW_LIMIT,),
         ),
         width="stretch",
     )

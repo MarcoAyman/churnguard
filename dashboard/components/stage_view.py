@@ -9,7 +9,8 @@ import pandas as pd
 import streamlit as st
 
 from churnguard.core.stage_view import NOT_IN_RUN, StageView, fmt_value, pane_text
-from dashboard import layout, logic, queries
+from dashboard import layout, queries
+from dashboard.components import tables
 
 STATE_COLOR = {
     "OK": "green",
@@ -58,9 +59,9 @@ def _preview(run_dir, view: StageView, manifest: dict) -> None:
         return
     st.markdown(f"**{view.name}/{primary['path']}**")
     if path.suffix == ".csv":
-        st.dataframe(logic.table(pd.read_csv(path).head(layout.ROW_LIMIT)))
+        tables.show(pd.read_csv(path).head(layout.ROW_LIMIT))
     elif path.suffix == ".parquet":
-        st.dataframe(logic.table(pd.read_parquet(path).head(layout.ROW_LIMIT)))
+        tables.show(pd.read_parquet(path).head(layout.ROW_LIMIT))
     elif path.suffix == ".json":
         st.json(queries.read_json(path))
     elif path.suffix == ".md":
@@ -102,17 +103,17 @@ def render_drawer(view: StageView, run_dir) -> None:
     left, middle, right = st.columns(layout.DRAWER_COLUMNS)
     _lines(left, "INPUT", view.inputs)
     middle.markdown("**WHAT IT DID AND MEASURED**")
-    middle.dataframe(logic.table(pd.DataFrame(view.steps)), hide_index=True)
+    tables.show(pd.DataFrame(view.steps), middle, hide_index=True)
     if view.measures:
         measures = pd.DataFrame(
             {"measure": [k for k, _ in view.measures], "value": [_shown(v) for _, v in view.measures]}
         )
-        middle.dataframe(measures, hide_index=True)
+        tables.show(measures, middle, styled=False, hide_index=True)
     if manifest.get("decisions"):
-        middle.dataframe(logic.table(pd.DataFrame(manifest["decisions"])), hide_index=True)
+        tables.show(pd.DataFrame(manifest["decisions"]), middle, hide_index=True)
     if manifest.get("checks"):
         checks = pd.DataFrame(manifest["checks"]).map(_shown)
-        middle.dataframe(checks, hide_index=True)
+        tables.show(checks, middle, styled=False, hide_index=True)
     _lines(right, "OUTPUT", view.outputs + [f"next: {h}" for h in view.handoff])
     if view.name == "stage7-monitoring":
         _drift_chart(run_dir, view, manifest)

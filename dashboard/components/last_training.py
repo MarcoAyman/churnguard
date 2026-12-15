@@ -7,6 +7,7 @@ import pandas as pd
 import streamlit as st
 
 from dashboard import layout, logic, queries
+from dashboard.components import tables
 
 MODEL_SQL = (
     "SELECT version, stage::text, trained_at, decision_threshold, threshold_method, medium_floor, metrics, "
@@ -36,7 +37,7 @@ def render(db) -> None:
     )
     blocks = {k: v for k, v in model["metrics"].items() if isinstance(v, dict)}
     metrics_table = pd.DataFrame(blocks).T.drop(columns=["set"], errors="ignore").apply(pd.to_numeric, errors="coerce")
-    st.dataframe(logic.table(metrics_table), width="stretch")
+    tables.show(metrics_table, width="stretch")
     with st.expander("Promotion gate results (model_versions.gate_results)"):
         st.json(model["gate_results"])
     shap = queries.paths().base / model["artifact_dir"] / "shap_summary.json"
