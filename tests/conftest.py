@@ -44,6 +44,9 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(pytest.mark.skip(reason="data/raw/E_Commerce_Dataset.xlsx missing (git-ignored)"))
         if "mlflow" in item.keywords and not mlflow_up():
             item.add_marker(pytest.mark.skip(reason="MLflow not reachable on 127.0.0.1:5000: run `make up`"))
+    # project_runs scores a simulated month into the shared test DB (customers, predictions referencing v2.0.0);
+    # tests that use it run last, so the tests that expect an empty operations schema still find it empty.
+    items.sort(key=lambda item: "project_runs" in getattr(item, "fixturenames", ()))
 
 
 @pytest.fixture(scope="session")
@@ -127,3 +130,45 @@ def promoted_model(training_run_factory, settings, test_db):
             promote(conn, "v2.0.0", "pytest", "promoted_model fixture")
             row = production_row(conn)
     return SimpleNamespace(work=work, version="v2.0.0", model_version_id=row["model_version_id"], training=result)
+
+
+@pytest.fixture(scope="session")
+def project_runs(promoted_model, settings):
+    """Real runs in the test DB: one completed Run project (training + simulated month scored) and one Run project
+    whose training fails at the stage 5 golden check (tolerance -1 always fails). Nothing is invented."""
+    import io
+    from types import SimpleNamespace
+
+    from churnguard.core.paths import Paths
+    from churnguard.core.runner import RunOptions, run_project
+    from churnguard.simulator.drops import reset
+
+    paths = Paths(work=promoted_model.work)
+    reset(paths)
+    done = run_project(
+        RunOptions(database="test", mlflow=False, scenario="steady"), settings=settings, paths=paths, out=io.StringIO()
+    )
+    failed = run_project(
+        RunOptions(
+            database="test", mlflow=False, config_overrides={"stage5-evaluation_registry": {"golden_abs_tol": -1.0}}
+        ),
+        settings=settings,
+        paths=paths,
+        out=io.StringIO(),
+    )
+    assert done.training.status == "completed" and done.scoring is not None
+    assert failed.training.failed_stage == "stage5-evaluation_registry"
+    return SimpleNamespace(paths=paths, done=done, failed=failed)
+
+
+@pytest.fixture
+def page_env(project_runs, monkeypatch):
+    """The dashboard reads the test DB and the project runs' work folder; a request left by a test is removed."""
+    monkeypatch.setenv("CHURNGUARD_DATABASE", "test")
+    monkeypatch.setenv("CHURNGUARD_WORK_DIR", str(project_runs.paths.base))
+    from dashboard import queries
+
+    queries.get_db.cache_clear()
+    yield project_runs
+    pending = project_runs.paths.requests_dir / "pending.json"
+    pending.unlink(missing_ok=True)
