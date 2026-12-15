@@ -84,9 +84,10 @@ Note: steady keeps behaviour and acquisition constant, but the simulated base is
 - v1.0.0 was trained on all 5,630 rows, so its test scores were inflated by the copies. Its golden run
   (`make test-golden`) is kept for reproducibility only: it proves the port reproduces v1 bit for bit. It is
   not the production model.
-- The monitoring months are simulated: the test customers are redrawn under new ids and age month by month, and
-  their outcomes come from the simulator. Simulated performance shows that drift and decay are detected, not
-  real-world accuracy.
+- The monitoring months are simulated: the test customers are redrawn under new ids and age month by month.
+  Their simulated outcomes are their held-out test labels (hazard 1.0 for churners, 0.0 for stayers in
+  `config/pipeline.yaml`), so a graded cohort's recall reproduces test_scoreable recall by construction.
+  Simulated performance shows that drift and decay are detected, not real-world accuracy.
 - Expected loss is the churn probability times a fixed EUR amount from `config/pipeline.yaml`: an assumption,
   not a measured value.
 
