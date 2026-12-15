@@ -1,9 +1,10 @@
 import json
+import re
 
 import pytest
 
 from churnguard.core.paths import REPO_ROOT
-from churnguard.core.results import BEGIN, END, collect, render, replace_block
+from churnguard.core.results import BEGIN, END, STEADY_NOTE, collect, render, replace_block
 
 LATEST = REPO_ROOT / "docs" / "results" / "latest.json"
 
@@ -24,6 +25,29 @@ def test_readme_block_equals_the_committed_results():
     readme = (REPO_ROOT / "README.md").read_text()
     block = readme.split(BEGIN, 1)[1].split(END, 1)[0].strip("\n")
     assert block == render(results), "run make readme after a new run"
+
+
+def test_render_lists_the_scoring_runs_with_the_steady_note():
+    results = json.loads(LATEST.read_text())
+    results["scoring_runs"] = [
+        {
+            "as_of_date": "2027-01-19",
+            "customers_scored": 800,
+            "share_high": 0.11,
+            "max_psi": 0.04,
+            "max_psi_feature": "tenure_months",
+            "alerts_raised": 0,
+        }
+    ]
+    text = render(results)
+    assert "| Scoring runs (v_churn_trend) | Scored | Share HIGH | Max PSI (feature) | Alerts |" in text
+    assert "| 2027-01-19 | 800 | 0.1100 | 0.0400 (tenure_months) | 0 |" in text
+    assert STEADY_NOTE in text and not re.search(r"\b\d+\b", STEADY_NOTE)  # A4 is a rule name, not a number
+    assert "closed cohort" in STEADY_NOTE
+
+
+def test_render_states_the_split_once():
+    assert render(json.loads(LATEST.read_text())).count("train / val / test") == 1
 
 
 def test_readme_states_the_duplicates_and_the_v1_golden_honestly():
@@ -56,11 +80,13 @@ def test_collect_reads_runs_not_literals(project_runs, settings, test_db):
                 "SELECT status::text FROM batch_runs WHERE run_dir = %s", (results["last_cohort"]["run_dir"],)
             ).fetchone()[0]
         )
+        trend = [r[0] for r in conn.execute("SELECT as_of_date::text FROM v_churn_trend ORDER BY completed_at")]
         customers = conn.execute(
             "SELECT count(*) FROM training_rows WHERE dataset_sha256 = "
             "(SELECT data_source_sha256 FROM model_versions WHERE stage = 'production')"
         ).fetchone()[0]
     assert results["last_scoring"]["customers_scored"] == scored
+    assert [r["as_of_date"] for r in results["scoring_runs"]] == trend
     assert results["model"]["test_scoreable"]["recall"] == float(recall)
     assert results["dataset"]["customers"] == customers
     assert results["dataset"]["raw_rows"] > results["dataset"]["customers"]

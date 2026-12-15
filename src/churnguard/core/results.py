@@ -1,5 +1,6 @@
 """README numbers from real runs only: collect() reads the production model, the dataset its training run saw
-(stage 0 and stage 1 manifests), the last scoring run and the last graded cohort; render() turns that into the
+(stage 0 and stage 1 manifests), the last scoring run, the scoring runs of v_churn_trend and the last graded
+cohort; render() turns that into the
 README block; `report-numbers --write` saves docs/results/latest.json and replaces the block between the
 markers. Nothing here is typed by hand: a missing source shows as n/a."""
 
@@ -16,6 +17,11 @@ FORMAT = "churnguard.results/1"
 METRIC_KEYS = ("auc_roc", "recall", "precision", "n_samples", "n_churned", "flagged")
 METRIC_BLOCKS = ("val_scoreable", "test", "test_scoreable")
 INGEST, CLEANING = "stage0-ingest", "stage1-data_cleaning"
+# Shown under the scoring-runs table and on the dashboard's ML tab; it must stay free of numbers.
+STEADY_NOTE = (
+    "steady keeps behaviour and acquisition constant, but the simulated base is a closed cohort that gains a month "
+    "of tenure per drop, so tenure PSI rises until A4 fires; score drift and graded performance stay in band"
+)
 
 
 def _one(conn, sql: str, params: tuple | None = None) -> dict | None:
@@ -81,6 +87,18 @@ def collect(conn, paths: Paths | None = None) -> dict:
         "FROM v_cohort_performance v JOIN batch_runs b ON b.batch_run_id = v.cohort_batch_run_id "
         "WHERE b.status = 'completed' ORDER BY v.as_of_date DESC LIMIT 1",
     )
+    trend = conn.execute(
+        "SELECT as_of_date::text, customers_scored, share_high, max_psi, max_psi_feature, alerts_raised "
+        "FROM v_churn_trend ORDER BY completed_at"
+    )
+    names = [d.name for d in trend.description]
+    scoring_runs = [
+        {
+            k: (float(v) if k in ("share_high", "max_psi") and v is not None else v)
+            for k, v in zip(names, row, strict=True)
+        }
+        for row in trend.fetchall()
+    ]
     metrics = model["metrics"]
     return {
         "format": FORMAT,
@@ -100,6 +118,7 @@ def collect(conn, paths: Paths | None = None) -> dict:
         "last_scoring": None
         if scoring is None
         else {k: (float(v) if k == "max_psi" and v is not None else v) for k, v in scoring.items()},
+        "scoring_runs": scoring_runs,
         "last_cohort": None
         if cohort is None
         else {k: (float(v) if k == "business_cost_eur" and v is not None else v) for k, v in cohort.items()},
@@ -137,8 +156,6 @@ def render(results: Mapping) -> str:
         "|---|---|",
         f"| Production version | {m['version']} |",
         f"| Decision threshold | {_fmt(m['threshold'])} ({m['threshold_method']}) |",
-        f"| Rows train / val / test | {_fmt(m['rows']['train'])} / {_fmt(m['rows']['val'])} / "
-        f"{_fmt(m['rows']['test'])} |",
     ]
     for block in METRIC_BLOCKS:
         if block in m:
@@ -160,6 +177,19 @@ def render(results: Mapping) -> str:
             f"| Max PSI | {_fmt(s['max_psi'])} ({s['max_psi_feature']}) |",
             f"| Alerts | {_fmt(s['alerts_raised'])} |",
         ]
+    runs = results.get("scoring_runs")
+    if runs:
+        lines += [
+            "",
+            "| Scoring runs (v_churn_trend) | Scored | Share HIGH | Max PSI (feature) | Alerts |",
+            "|---|---|---|---|---|",
+        ]
+        lines += [
+            f"| {r['as_of_date']} | {_fmt(r['customers_scored'])} | {_fmt(r['share_high'])} | "
+            f"{_fmt(r['max_psi'])} ({r['max_psi_feature']}) | {_fmt(r['alerts_raised'])} |"
+            for r in runs
+        ]
+        lines += ["", f"Note: {STEADY_NOTE}."]
     c = results["last_cohort"]
     if c:
         lines += [

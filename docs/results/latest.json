@@ -67,5 +67,47 @@
       "recall": 0.76
     },
     "version": "v2.0.0"
-  }
+  },
+  "scoring_runs": [
+    {
+      "alerts_raised": 0,
+      "as_of_date": "2027-01-19",
+      "customers_scored": 778,
+      "max_psi": 0.039410249316324,
+      "max_psi_feature": "tenure_months",
+      "share_high": 0.12724935732647816
+    },
+    {
+      "alerts_raised": 0,
+      "as_of_date": "2027-02-18",
+      "customers_scored": 858,
+      "max_psi": 0.06898101471914143,
+      "max_psi_feature": "tenure_months",
+      "share_high": 0.10722610722610723
+    },
+    {
+      "alerts_raised": 1,
+      "as_of_date": "2027-04-19",
+      "customers_scored": 858,
+      "max_psi": 0.24569447758109025,
+      "max_psi_feature": "tenure_months",
+      "share_high": 0.10955710955710955
+    },
+    {
+      "alerts_raised": 3,
+      "as_of_date": "2027-05-19",
+      "customers_scored": 835,
+      "max_psi": 0.4853371555736016,
+      "max_psi_feature": "preferred_payment_mode",
+      "share_high": 0.1473053892215569
+    },
+    {
+      "alerts_raised": 1,
+      "as_of_date": "2027-06-18",
+      "customers_scored": 858,
+      "max_psi": 0.3092083575783243,
+      "max_psi_feature": "tenure_months",
+      "share_high": 0.10839160839160839
+    }
+  ]
 }
