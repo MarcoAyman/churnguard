@@ -116,11 +116,25 @@ def simulate_next_month(
         pop.loc[churned[churned].index, "active"] = False
         month = state["month"] + 1
         survivors = age(pop[pop["active"]], rng, sim["aging"])
-        pool = pd.read_parquet(paths.sim_dir / "pool.parquet").rename(columns={"churn": "source_churn"})
-        pool.insert(1, "source_id", pool["customer_id"].astype(int))
-        pool["order_count"] = pool["order_count"].fillna(state["medians"]["order_count"])
-        n_new = round(sim["joiners_per_leaver"] * int(churned.sum()))
-        new = joiners(pool, n_new, tag=state["tag"], month=month, rng=rng)
+        # joiner profiles with the gate fields filled exactly like the start population (simulator.fill), so a
+        # source without a tenure still has a scoreable/onboarding status and stays in the like-for-like draw
+        pool = start_population(
+            pd.read_parquet(paths.sim_dir / "pool.parquet"),
+            state["medians"],
+            copies=1,
+            tag=state["tag"],
+            rng=rng,
+            fill=sim["fill"],
+        )
+        new = joiners(
+            pool,
+            active[churned],
+            mix=sim["joiner_mix"],
+            per_leaver=sim["joiners_per_leaver"],
+            tag=state["tag"],
+            month=month,
+            rng=rng,
+        )
         pop = pd.concat([pop[~pop["active"]], survivors, new[pop.columns]], ignore_index=True)
         state.update(month=month, as_of=as_of.isoformat(), scenarios=[*state["scenarios"], scenario])
     active = pop[pop["active"]].reset_index(drop=True)

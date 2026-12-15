@@ -6,6 +6,7 @@ import pytest
 from churnguard.core.config import load_pipeline_config
 from churnguard.core.paths import Paths
 from churnguard.simulator.drops import reset, simulate_next_month
+from churnguard.simulator.population import is_scoreable
 
 pytestmark = [pytest.mark.db, pytest.mark.data]
 SIM = load_pipeline_config().section("simulator")
@@ -34,6 +35,11 @@ def test_first_drop_then_a_month_with_outcomes(settings, test_db, training_run_f
     nxt = pd.read_csv(second[1], dtype={"CustomerID": str})
     assert not churned & set(nxt["CustomerID"])
     assert nxt["CustomerID"].str.contains(f"{tag}-J1-").sum() == round(SIM["joiners_per_leaver"] * len(churned))
+    pop = pd.read_parquet(paths.sim_dir / "population.parquet")
+    left, new = pop[pop["customer_id"].isin(churned)], pop[pop["joined_month"] == 1]
+    status = lambda f: list(zip(f["source_churn"], is_scoreable(f), strict=True))  # noqa: E731
+    assert sorted(status(new)) == sorted(status(left))  # like for like: same label and scoreable/onboarding mix
+    assert new[["tenure_months", "order_count"]].notna().all().all()  # gate fields filled like the start population
     assert not list(paths.incoming_dir.glob("*.tmp"))
     assert json.loads((paths.sim_dir / "state.json").read_text())["scenarios"] == ["steady", "steady"]
     reset(paths)

@@ -26,12 +26,14 @@ stage7-monitoring:
 stage8-reporting:
   expected_loss_eur: 150       # expected loss = probability x 150 EUR, an assumption from the v1 spec
 simulator:
-  # Measured 2026-12-14 (make test-scenarios, v2.0.0 on churnguard_test; the README reads its numbers from runs):
-  # steady: max PSI per drop 0.039 tenure_months, 0.043 cashback_amount, 0.051 number_of_address (all none); score
-  #   PSI 0.025, 0.022, 0.053; quarantine 1.9 %; flagged share 0.127, 0.101, 0.082 (drop 2: ratio 0.61, warning);
-  #   cohort 0 recall 0.722 precision 0.525 (72 churners of 778, none); cohort 1 recall 0.513 (78 of 864, critical).
-  # data_drift: tenure_months PSI 0.232 critical (day_since_last_order 4.79, preferred_payment_mode 0.49); BNPL
-  #   unseen 2.9 % warning; quarantine 4.8 % warning; flagged share 0.114 vs 0.133 (down, not up); exit 2.
+  # Measured 2026-12-15 (make test-scenarios, v2.0.0 on churnguard_test, joiner_mix like_for_like; the README reads
+  # its numbers from runs):
+  # steady: max PSI per drop 0.039, 0.069, 0.084 (tenure_months each time, all none); score PSI 0.025, 0.020, 0.023;
+  #   quarantine 1.9 %; flagged share 0.127, 0.107, 0.119 vs 0.133 reference (none); cohort 0 recall 0.722
+  #   precision 0.525 (72 churners of 778), cohort 1 recall 0.625 precision 0.489 (72 of 858), both none; exit 0.
+  # data_drift (acquisition mix): tenure_months PSI 0.232 critical, day_since_last_order 0.028 none,
+  #   preferred_payment_mode 0.494 critical; BNPL unseen 2.9 % warning; quarantine 4.8 % warning; score PSI 0.122
+  #   warning; flagged share 0.176 vs 0.133 (up); exit 2.
   # silent_decay: drop 0 all none; cohort 0 recall 0.444 critical (117 churners of 778), A7; drop 1 max PSI 0.050.
   # broken_file: rejected "missing column OrderCount", A2, exit 1.
   # Before tuning: median fill gave steady drop 0 tenure PSI 0.1007 (warning); the plan's aging steps gave drop 2
@@ -42,9 +44,13 @@ simulator:
   seed: 42
   fill: sample                 # median | sample (E11: median put every null tenure on 8, steady month 0 PSI 0.1007)
   bad_row_share: 0.02
-  hazard: {churner: 1.0, stayer: 0.0, onboarding: 0.0}      # per 30-day window; tuned in E11
+  hazard: {churner: 1.0, stayer: 0.0}  # per 30-day window, by the source label for everyone (onboarding too)
   joiners_per_leaver: 1.0
-  aging:                       # E11: independent monthly steps drift PSI by themselves (see measured below)
+  # like_for_like: each leaver is replaced by a comparable new customer (a fresh test-pool draw with the same
+  # source label and the same scoreable/onboarding status, source profile and tenure kept, null gate fields filled
+  # per fill) | onboarding: random pool profiles at tenure 0
+  joiner_mix: like_for_like
+  aging:                       # E11: independent monthly steps drift PSI by themselves (see measured above)
     day_since_last_order: [0, 0]
     order_count: [0, 0]
     coupon_used: [0, 0]
@@ -52,6 +58,6 @@ simulator:
     hour_spend_on_app: [0, 0]
     complain_flip: 0.01
   scenarios:
-    data_drift: {tenure_halved_share: 0.6, cod_share: 0.3, bnpl_share: 0.03, extra_days_since_last_order: 5}
+    data_drift: {tenure_halved_share: 0.6, cod_share: 0.3, bnpl_share: 0.03, extra_days_since_last_order: 0}
     silent_decay: {min_tenure: 10, city_tier: 3, hazard: 0.6}
     broken_file: {rename: {OrderCount: Order_Count}}

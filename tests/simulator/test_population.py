@@ -3,7 +3,7 @@ import pandas as pd
 
 from churnguard.core.config import load_pipeline_config
 from churnguard.core.contract.customers import INPUT_COLUMNS
-from churnguard.simulator.population import age, draw_churn, joiners, start_population
+from churnguard.simulator.population import age, draw_churn, is_scoreable, joiners, start_population
 from churnguard.simulator.scenarios import apply_drop_scenario, hazard, rename_for
 from fakes import CUSTOMER_ROW
 
@@ -45,22 +45,47 @@ def test_age_keeps_values_valid():
     assert (older["order_count"] == older["order_count"].round()).all()
 
 
-def test_churn_follows_the_hazard():
+def test_churn_follows_the_source_label_for_everyone():
     pop = _pop()
+    assert ((pop["tenure_months"] == 0) & (pop["source_churn"] == 1)).any()  # an onboarding churner
     h = hazard("steady", pop, SIM)
+    expected = np.where(pop["source_churn"] == 1, SIM["hazard"]["churner"], SIM["hazard"]["stayer"])
+    assert (h == expected).all()  # no onboarding override: tenure-0 churners leave during onboarding
     churned = draw_churn(pop, h, np.random.default_rng(3))
-    scoreable = (pop["tenure_months"] >= 1) & (pop["order_count"] >= 1)
     if SIM["hazard"]["churner"] == 1.0:
-        assert churned[scoreable & (pop["source_churn"] == 1)].all()
+        assert churned[pop["source_churn"] == 1].all()
     if SIM["hazard"]["stayer"] == 0.0:
         assert not churned[pop["source_churn"] == 0].any()
-    assert (h[~scoreable.to_numpy()] == SIM["hazard"]["onboarding"]).all()
 
 
-def test_joiners_are_onboarding_with_new_ids():
-    new = joiners(_pop(), 4, tag="t", month=2, rng=np.random.default_rng(4))
+def _pool(n=40):
+    pool = _test_rows(n).rename(columns={"churn": "source_churn"})
+    pool.insert(1, "source_id", pool["customer_id"].astype(int))
+    pool.loc[[4, 5], "tenure_months"] = 0.0  # onboarding rows with both labels (row 1 is one too)
+    pool.loc[7, "tenure_months"] = 30.0
+    return pool
+
+
+def test_like_for_like_joiners_replace_each_leaver_with_a_comparable_customer():
+    pool, leavers = _pool(), _pop(10).iloc[[1, 2, 3, 4]]
+    assert SIM["joiner_mix"] == "like_for_like"
+    new = joiners(pool, leavers, mix="like_for_like", per_leaver=1.0, tag="t", month=2, rng=np.random.default_rng(4))
     assert new["customer_id"].tolist() == ["t-J2-0", "t-J2-1", "t-J2-2", "t-J2-3"]
-    assert (new["tenure_months"] == 0).all() and new["active"].all() and (new["joined_month"] == 2).all()
+    assert new["active"].all() and (new["joined_month"] == 2).all()
+    assert new["source_churn"].tolist() == leavers["source_churn"].tolist()
+    assert is_scoreable(new).tolist() == is_scoreable(leavers).tolist() == [False, True, True, True]
+    sources = pool.set_index("source_id")
+    for _, row in new.iterrows():  # the source profile is kept, tenure included
+        assert row["tenure_months"] == sources.loc[row["source_id"], "tenure_months"]
+        assert row["cashback_amount"] == sources.loc[row["source_id"], "cashback_amount"]
+    assert new["tenure_months"].notna().all()  # pool rows without a tenure have no status and are never drawn
+
+
+def test_onboarding_joiners_start_at_tenure_zero():
+    new = joiners(
+        _pool(), _pop().iloc[:3], mix="onboarding", per_leaver=1.0, tag="t", month=1, rng=np.random.default_rng(4)
+    )
+    assert len(new) == 3 and (new["tenure_months"] == 0).all() and (new["joined_month"] == 1).all()
 
 
 def test_scenarios():
@@ -70,6 +95,12 @@ def test_scenarios():
     assert (drifted["preferred_payment_mode"] == "BNPL").sum() == round(100 * s["bnpl_share"])
     assert (drifted["preferred_payment_mode"] == "COD").sum() >= round(100 * s["cod_share"])
     assert drifted["tenure_months"].mean() < pop["tenure_months"].mean()
+    tenured = pop["tenure_months"] >= 1  # halved as max(1, floor(t / 2)): nobody turns onboarding
+    assert (drifted.loc[tenured, "tenure_months"] >= 1).all()
+    assert drifted.loc[~tenured, "tenure_months"].equals(pop.loc[~tenured, "tenure_months"])
+    assert (drifted["tenure_months"] < pop["tenure_months"]).any()
+    assert s["extra_days_since_last_order"] == 0
+    assert drifted["day_since_last_order"].equals(pop["day_since_last_order"])  # an acquisition-mix shift only
     assert apply_drop_scenario("steady", pop, np.random.default_rng(5), SIM).equals(pop)
     decay = hazard("silent_decay", pop, SIM)
     target = (

@@ -60,52 +60,42 @@ def fresh(promoted_model):
 
 
 def test_steady(fresh, promoted_model, settings, test_db):
-    """PSI and schema none for three drops; months 0 and 1 all green; the month 0 cohort graded none. Month 2 is
-    only recorded (measured E11, no listed knob targets either):
-    - flagged share 0.127, 0.101, 0.082 against the 0.133 reference (ratio 0.61, A6 warning in month 2):
-      churners leave at hazard 1.0 and joiners bring back only the pool's churn share;
-    - the month 1 cohort's recall is 0.513 (A7): the test split's tenure-0 churners turn scoreable at tenure 1
-      with profiles the model never trained on (tenure-0 rows are never scored)."""
+    """Stationary for three drops: churners leave by their source label (tenure-0 churners during onboarding, never
+    scored or graded) and each leaver is replaced by a comparable new customer (joiner_mix: like_for_like). Every
+    month: scoring exit 0, PSI and schema none, flagged share none; the cohorts graded in months 1 and 2: recall and
+    precision none, labels exit 0. Measured values: config/pipeline.yaml simulator comment."""
     for month in range(3):
         result = _month(promoted_model, settings, "steady")
         rows = _monitor(settings, test_db, result.scoring.batch_run_id)
         psi = _drift_summary(f"steady month {month} scoring", rows)
+        flagged, flagged_status, reference = rows[("prediction_drift", "score", "flagged_share")]
+        print(f"steady month {month} flagged share {flagged:.4f} vs reference {reference:.4f} ({flagged_status})")
+        assert result.scoring.exit_code == 0, [k for k, v in rows.items() if v[1] in ("warning", "critical")]
         assert {s for _, s in psi.values()} <= {"none", "insufficient_data"}, psi
         assert all(v[1] == "none" for k, v in rows.items() if k[0] == "schema_drift"), rows
-        if month < 2:
-            assert result.scoring.exit_code == 0, [k for k, v in rows.items() if v[1] in ("warning", "critical")]
+        assert flagged_status == "none", (flagged, reference)
         if month:
-            perf = _perf_summary(
-                f"steady month {month} labels", _monitor(settings, test_db, result.labels.batch_run_id)
-            )
-            if month == 1:
-                assert perf["recall"][1] == "none" and perf["precision"][1] == "none", perf
-                assert result.labels.exit_code == 0
+            graded = _monitor(settings, test_db, result.labels.batch_run_id)
+            _perf_summary(f"steady month {month} labels", graded)
+            quality = {k: v for k, v in graded.items() if k[0] == "performance" and k[2] in ("recall", "precision")}
+            assert quality and all(v[1] == "none" for v in quality.values()), quality
+            assert result.labels.exit_code == 0
 
 
 def test_data_drift(fresh, promoted_model, settings, test_db):
+    """An acquisition-mix shift: tenure max(1, floor(t / 2)) for 60 % of tenured rows, 30 % COD, 3 % unseen BNPL; days
+    since the last order unchanged. Tenure PSI critical, BNPL unseen-share warning, exit 2, and the shorter tenures
+    raise the flagged share above the reference."""
     month = _month(promoted_model, settings, "data_drift")
     rows = _monitor(settings, test_db, month.scoring.batch_run_id)
     _drift_summary("data_drift month 0 scoring", rows)
     print({k: v for k, v in rows.items() if v[1] not in ("none", "insufficient_data")})
+    flagged, _, reference = rows[("prediction_drift", "score", "flagged_share")]
+    print(f"\ndata_drift flagged share {flagged:.4f} vs reference {reference:.4f}; exit {month.exit_code}")
     assert rows[("data_drift", "tenure_months", "psi")][1] == "critical"
+    assert rows[("data_drift", "day_since_last_order", "psi")][1] == "none"
     assert rows[("schema_drift", "preferred_payment_mode", "unseen_share")][1] == "warning"
     assert month.exit_code == 2
-    flagged, _, reference = rows[("prediction_drift", "score", "flagged_share")]
-    print(f"\ndata_drift flagged share {flagged:.4f} vs reference {reference:.4f}")
-
-
-@pytest.mark.xfail(
-    strict=True,
-    reason="design expects flagged share up, but v2.0.0 learned that more days since the last order means LESS "
-    "churn: the scenario's +5 days outweighs halved tenure and more COD (measured E11). No listed knob fixes it; "
-    "the scenario definition is Marco's call",
-)
-def test_data_drift_flagged_share_up(fresh, promoted_model, settings, test_db):
-    month = _month(promoted_model, settings, "data_drift")
-    flagged, _, reference = _monitor(settings, test_db, month.scoring.batch_run_id)[
-        ("prediction_drift", "score", "flagged_share")
-    ]
     assert flagged > reference
 
 
