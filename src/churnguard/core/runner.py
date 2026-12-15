@@ -11,7 +11,7 @@ from __future__ import annotations
 import contextlib
 import importlib
 import json
-import os
+import shutil
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
@@ -453,7 +453,9 @@ def _execute(
         run_dir.mkdir(parents=True)
         run_store.set_run_dir(batch_run_id, f"runs/{run_id}/")
         if options.request_file:
-            os.replace(options.request_file, run_dir / "request.json")
+            # shutil.move, not os.replace: in the watcher container landing/ and runs/ are separate bind mounts,
+            # where a rename fails with EXDEV; move then copies and removes the claimed file.
+            shutil.move(options.request_file, run_dir / "request.json")
         run = RunInfo(run_id, batch_run_id, kind, run_dir, options, code)
         events = EventWriter(event_sink, batch_run_id)
         for stale in reaped:

@@ -186,3 +186,36 @@ def test_project_json_links_the_runs(tmp_path):
     )
     project = json.loads((failed.training.run_dir / "project.json").read_text())
     assert project["status"] == "failed" and project["blocked_by"] == "stage5-evaluation_registry"
+
+
+def test_the_request_file_moves_across_mounts(tmp_path, monkeypatch):
+    """In the watcher container landing/ and runs/ are separate bind mounts: a rename between them fails with
+    EXDEV, so the request file is copied, then removed."""
+    import errno
+    import os
+
+    real_rename = os.rename
+
+    def rename_across_devices(src, dst, *args, **kwargs):
+        if str(src).endswith("claimed.json"):
+            raise OSError(errno.EXDEV, "Invalid cross-device link")
+        return real_rename(src, dst, *args, **kwargs)
+
+    def replace_across_devices(src, dst, *args, **kwargs):
+        raise OSError(errno.EXDEV, "Invalid cross-device link")
+
+    paths = Paths(work=tmp_path)
+    claimed = tmp_path / "claimed.json"
+    claimed.write_text('{"kind": "training"}')
+    monkeypatch.setattr(os, "rename", rename_across_devices)
+    monkeypatch.setattr(os, "replace", replace_across_devices)
+    result = run_training(
+        RunOptions(request_file=str(claimed), mlflow=False),
+        paths=paths,
+        out=io.StringIO(),
+        run_store=StoreStub(),
+        event_sink=MemoryEventSink(),
+        stage_loader=_loader(),
+    )
+    assert result.status == "completed"
+    assert (result.run_dir / "request.json").read_text() == '{"kind": "training"}' and not claimed.exists()
