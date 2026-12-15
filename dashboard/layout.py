@@ -30,3 +30,4 @@ MISSING = "\u2014"  # em dash for a missing value (instead of None, nan or NaT)
 TABLE_PRECISION = 4  # decimals of a float in a table
 P_VALUE_COLUMNS = ("p_value",)  # shown in scientific notation
 STYLE_MAX_CELLS = 100_000  # larger tables skip the styler (it is slow); text columns still show the em dash
+BAR_LABEL_OFFSET = -6  # pixels: a bar's value label sits just above the bar

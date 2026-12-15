@@ -39,6 +39,17 @@ def render(db) -> None:
     st.caption(f"Target-encode when Cramer's V >= {rule:g} (config/model.yaml).")
 
     st.subheader("Churn rate by tenure segment")
-    seg = db.frame(SEGMENT_SQL, (layout.TENURE_BUCKET, layout.TENURE_BUCKET, 1))
-    st.bar_chart(seg, x="tenure_from", y="churn_rate", height=layout.CHART_HEIGHT)
-    st.caption(f"Training rows of the dataset in use, in tenure segments of {layout.TENURE_BUCKET} months.")
+    seg = logic.tenure_segments(
+        db.frame(SEGMENT_SQL, (layout.TENURE_BUCKET, layout.TENURE_BUCKET, 1)), layout.TENURE_BUCKET
+    )
+    base = alt.Chart(seg).encode(
+        x=alt.X("segment:N", sort=list(seg["segment"]), title="tenure (months)", axis=alt.Axis(labelAngle=0)),
+        y=alt.Y("churn_rate:Q", title="churn rate", axis=alt.Axis(format="%")),
+    )
+    bars = base.mark_bar().encode(tooltip=["segment", "churn_rate", "n"])
+    labels = base.mark_text(dy=layout.BAR_LABEL_OFFSET).encode(text="label:N")
+    st.altair_chart((bars + labels).properties(height=layout.CHART_HEIGHT), width="stretch")
+    st.caption(
+        f"Training rows of the dataset in use, in tenure segments of {layout.TENURE_BUCKET} months; only segments "
+        "that hold rows are shown."
+    )

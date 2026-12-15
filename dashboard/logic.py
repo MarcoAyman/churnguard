@@ -124,3 +124,12 @@ def shap_top(rows: Sequence[Mapping], n: int) -> pd.DataFrame:
     """The n features with the largest mean |SHAP|, largest first."""
     frame = pd.DataFrame(list(rows))
     return frame.sort_values("mean_abs_shap", ascending=False).head(n).reset_index(drop=True)
+
+
+def tenure_segments(seg: pd.DataFrame, bucket: int) -> pd.DataFrame:
+    """Tenure segments that hold rows, in tenure order, labelled as month ranges (`0–5`, `6–11`) with the churn
+    rate and the row count, so a segment with no churners reads 0.0 %, not as a missing bar."""
+    out = seg[seg["n"] > 0].sort_values("tenure_from").reset_index(drop=True)
+    out["segment"] = [f"{int(start)}–{int(start) + bucket - 1}" for start in out["tenure_from"]]
+    out["label"] = [f"{float(rate):.1%} of {int(n):,}" for rate, n in zip(out["churn_rate"], out["n"], strict=True)]
+    return out

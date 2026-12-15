@@ -121,3 +121,12 @@ def test_shap_bars_run_from_the_strongest_feature_down():
         {"feature": "complain", "mean_abs_shap": 0.4},
     ]
     assert shap_top(rows, 2)["feature"].tolist() == ["tenure_months", "complain"]
+
+
+def test_tenure_segments_are_labelled_ranges_without_empty_ones():
+    from dashboard.logic import tenure_segments
+
+    seg = pd.DataFrame({"tenure_from": [48, 0, 6, 36], "churn_rate": [0.0, 0.3065, 0.057, None], "n": [1, 708, 474, 0]})
+    out = tenure_segments(seg, 6)
+    assert out["segment"].tolist() == ["0–5", "6–11", "48–53"]
+    assert out["label"].tolist() == ["30.6% of 708", "5.7% of 474", "0.0% of 1"]
