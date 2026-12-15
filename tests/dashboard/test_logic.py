@@ -18,6 +18,11 @@ def test_poll_only_while_running():
     assert poll_interval("completed") is None and poll_interval(None) is None
 
 
+def test_poll_while_a_request_waits_for_the_watcher():
+    assert poll_interval("completed", pending=True) == layout.POLL_SECONDS
+    assert poll_interval(None, pending=True) == layout.POLL_SECONDS
+
+
 def test_request_notices():
     assert request_notice(None, running=False) is None
     assert request_notice(layout.WATCHER_TIMEOUT_SECONDS + 1, running=False) == (

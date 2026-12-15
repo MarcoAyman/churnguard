@@ -12,9 +12,10 @@ from dashboard import layout
 RUN_KEYS = ("training", "scoring", "labels", "run")
 
 
-def poll_interval(status: str | None) -> float | None:
-    """The fragment timer: only while the shown run is running (7.6); a finished run never polls."""
-    return layout.POLL_SECONDS if status == "running" else None
+def poll_interval(status: str | None, *, pending: bool = False) -> float | None:
+    """The fragment timer (7.6): only while the shown run is running or pending.json waits for the watcher; a
+    finished run never polls. For a Run project, the page passes "running" until project.json says it ended."""
+    return layout.POLL_SECONDS if status == "running" or pending else None
 
 
 def request_notice(pending_age: float | None, *, running: bool) -> str | None:

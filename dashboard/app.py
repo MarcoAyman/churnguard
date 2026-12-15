@@ -12,7 +12,7 @@ from dashboard import layout
 st.set_page_config(page_title=layout.PAGE_TITLE, layout="wide")
 st.navigation(
     [
-        st.Page("pages/dashboard.py", title="Dashboard", default=True),
+        st.Page("pages/overview.py", title="Dashboard", default=True),
         st.Page("pages/pipeline_run.py", title="Pipeline run", url_path="pipeline_run"),
     ]
 ).run()

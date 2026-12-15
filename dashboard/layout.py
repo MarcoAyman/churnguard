@@ -22,3 +22,6 @@ PROB_FORMAT = "%.3f"
 EUR_FORMAT = "%.0f EUR"
 PCT_FORMAT = "%.1f %%"
 ENCODING = "utf-8"  # text files the dashboard reads (manifests, reports)
+PANE_COLUMNS = 3  # Pipeline run grid: three panes per row (STAGE_PIPELINE_PLAN.md 7.3)
+PANE_HEIGHT = 380  # pixels; a pane scrolls inside its border
+DRAWER_COLUMNS = 3  # drawer: INPUT, WHAT IT DID AND MEASURED, OUTPUT
