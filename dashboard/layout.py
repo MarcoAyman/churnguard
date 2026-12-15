@@ -1,0 +1,24 @@
+"""UI geometry, timers, row limits and display formats. The only dashboard module allowed numeric literals
+(tests/dashboard/test_no_literals.py). No metric, count or result lives here."""
+
+PAGE_TITLE = "ChurnGuard"
+POLL_SECONDS = 1.5  # STAGE_PIPELINE_PLAN.md 7.6
+WATCHER_TIMEOUT_SECONDS = 10  # 7.4: pending.json older than this means the watcher is not running
+PACE_CHOICES = (0.0, 1.0, 2.0, 5.0)
+DEFAULT_PACE = 2.0  # slow mode for Run project (decision 3)
+RECENT_RUNS = 50
+HEARTBEAT_RUNS = 30
+TREND_RUNS = 10
+TOP_N = 20
+ROW_LIMIT = 1000  # Database tab default
+ROW_LIMIT_MAX = 10000
+SHAP_TOP = 10
+CHART_HEIGHT = 260
+CONTROL_COLUMNS = 3  # Pipeline run controls: run kind, scenario, pace
+MODEL_CARDS = 4  # ML engineer: version, threshold, test-scoreable recall and precision
+TENURE_BUCKET = 6  # EDA: tenure segments of 6 months
+RULE_DASH = (4, 4)
+PROB_FORMAT = "%.3f"
+EUR_FORMAT = "%.0f EUR"
+PCT_FORMAT = "%.1f %%"
+ENCODING = "utf-8"  # text files the dashboard reads (manifests, reports)
