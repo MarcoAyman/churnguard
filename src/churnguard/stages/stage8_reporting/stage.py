@@ -65,7 +65,7 @@ def _scoring_lists(ctx: StageContext, conn) -> tuple[dict, list[dict]]:
         sizes = lists.campaign_sizes(calls)
         sizes.to_csv(ctx.out("campaign_sizes.csv"), index=False)
         total_cost = round(float(sizes["total_offer_cost_eur"].sum()), 2)
-        s.detail = f"{len(sizes)} actions; total offer cost {total_cost:,.0f} EUR"
+        s.detail = f"{len(sizes)} actions; total offer cost {total_cost:,.0f} EUR ({lists.COST_BASIS})"
 
     with ctx.step("onboarding_list") as s:
         onboard = lists.onboarding_list(lists.onboarding(conn), book)
@@ -83,7 +83,8 @@ def _scoring_lists(ctx: StageContext, conn) -> tuple[dict, list[dict]]:
         "top20": len(top),
         "high": call_tiers.get("HIGH", 0),
         "medium": call_tiers.get("MEDIUM", 0),
-        "share_high": call_tiers.get("HIGH", 0) / len(calls) if len(calls) else None,
+        # HIGH / (HIGH + MEDIUM) of the call list; v_churn_trend.share_high is HIGH / scored
+        "high_share_of_call_list": call_tiers.get("HIGH", 0) / len(calls) if len(calls) else None,
         "call_list": len(calls),
         "expected_loss_eur": expected_loss,
         "actions": len(sizes),

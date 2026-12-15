@@ -63,12 +63,16 @@ def with_offers(frame: pd.DataFrame, book: OfferBook, loss_eur: float) -> pd.Dat
     return out
 
 
+COST_BASIS = "assumption, config/offers.yaml"
+
+
 def campaign_sizes(frame: pd.DataFrame) -> pd.DataFrame:
     grouped = frame.groupby(["rule_id", "action"], as_index=False).agg(
         customers=("customer_id", "size"), total_offer_cost_eur=("cost_eur", "sum")
     )
     grouped["customers"] = grouped["customers"].astype(int)
     grouped["total_offer_cost_eur"] = grouped["total_offer_cost_eur"].astype(float)
+    grouped["cost_basis"] = COST_BASIS  # offer costs are config values, not measured spend
     return grouped.sort_values("rule_id").reset_index(drop=True)
 
 

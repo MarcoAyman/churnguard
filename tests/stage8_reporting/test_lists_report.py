@@ -39,14 +39,22 @@ def test_campaign_sizes():
             "action": "Service recovery call within 48 h, before any discount",
             "customers": 1,
             "total_offer_cost_eur": 0.0,
+            "cost_basis": "assumption, config/offers.yaml",
         },
         {
             "rule_id": "R03",
             "action": "Win-back email with a 10 % voucher",
             "customers": 1,
             "total_offer_cost_eur": 15.0,
+            "cost_basis": "assumption, config/offers.yaml",
         },
-        {"rule_id": "R99", "action": "Nurture email sequence", "customers": 1, "total_offer_cost_eur": 2.0},
+        {
+            "rule_id": "R99",
+            "action": "Nurture email sequence",
+            "customers": 1,
+            "total_offer_cost_eur": 2.0,
+            "cost_basis": "assumption, config/offers.yaml",
+        },
     ]
 
 

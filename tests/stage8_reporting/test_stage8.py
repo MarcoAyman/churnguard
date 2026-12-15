@@ -62,6 +62,11 @@ def test_a_scoring_run_completes_with_stage8_files(full_runs):
     m = read_manifest(folder / "manifest.json")
     assert m["metrics"]["exit_code"] == scoring.exit_code and "finished" in text
     assert m["metrics"]["onboarding"] == len(pd.read_csv(folder / "onboarding_list.csv"))
+    sizes = read_manifest(folder / "manifest.json")["steps"]
+    assert any(st["name"] == "campaign_sizes" and "(assumption, config/offers.yaml)" in st["detail"] for st in sizes)
+    calls = pd.read_csv(folder / "call_list.csv")
+    assert "share_high" not in m["metrics"]  # HIGH / scored lives in v_churn_trend; this one is the call list's
+    assert m["metrics"]["high_share_of_call_list"] == pytest.approx((calls["tier"] == "HIGH").sum() / len(calls))
     assert any(i.get("path") == "config/offers.yaml" for i in m["inputs"])
 
 
