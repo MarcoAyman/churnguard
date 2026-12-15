@@ -3,6 +3,7 @@ The object name in the SQL comes only from the fixed OBJECTS list, so the compos
 
 from __future__ import annotations
 
+import pandas as pd
 import streamlit as st
 from psycopg import sql
 
@@ -18,6 +19,15 @@ VIEWS = (
     "v_prediction_lineage",
 )
 OBJECTS = sorted(PROJECT_TABLES) + list(VIEWS)
+
+
+def displayable(rows: pd.DataFrame, columns: pd.DataFrame) -> pd.DataFrame:
+    """uuid columns as text: Arrow cannot type uuid.UUID objects."""
+    out = rows.copy()
+    for name in columns.loc[columns["data_type"] == "uuid", "column_name"]:
+        if name in out.columns:
+            out[name] = out[name].map(lambda v: None if v is None else str(v)).astype(object)
+    return out
 
 
 def render(db) -> None:
@@ -41,7 +51,6 @@ def render(db) -> None:
     table = sql.Identifier(name)
     total = db.one(sql.SQL("SELECT count(*) AS n FROM {}{}").format(table, where), filters or None)["n"]
     st.caption(f"{int(total):,} rows; showing up to {limit:,}")
-    st.dataframe(
-        db.frame(sql.SQL("SELECT * FROM {}{} LIMIT %s").format(table, where), (*filters, limit)), width="stretch"
-    )
+    rows = db.frame(sql.SQL("SELECT * FROM {}{} LIMIT %s").format(table, where), (*filters, limit))
+    st.dataframe(displayable(rows, columns), width="stretch")
     st.dataframe(columns, width="stretch", hide_index=True)
