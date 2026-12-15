@@ -60,20 +60,40 @@ def fresh(promoted_model):
 
 
 def test_steady(fresh, promoted_model, settings, test_db):
-    """Stationary for three drops: churners leave by their source label (tenure-0 churners during onboarding, never
-    scored or graded) and each leaver is replaced by a comparable new customer (joiner_mix: like_for_like). Every
-    month: scoring exit 0, PSI and schema none, flagged share none; the cohorts graded in months 1 and 2: recall and
-    precision none, labels exit 0. Measured values: config/pipeline.yaml simulator comment."""
-    for month in range(3):
+    """Five drops with behaviour and acquisition held constant: churners leave by their source label (tenure-0
+    churners during onboarding, never scored or graded) and each leaver is replaced by a comparable new customer
+    (joiner_mix: like_for_like). The base is a closed cohort, not a stationary one: stayers age a month per drop and
+    only churners are replaced, so tenure drifts. Months 0 to 2: scoring exit 0, PSI and schema none, flagged share
+    none. Months 3 and 4: tenure_months is the only data-drift feature outside none and A4 critical fires (exit 2);
+    score PSI, flagged share and schema stay none. Every graded cohort (months 1 to 4): recall and precision none,
+    labels exit 0. Measured values: config/pipeline.yaml simulator comment."""
+    for month in range(5):
         result = _month(promoted_model, settings, "steady")
         rows = _monitor(settings, test_db, result.scoring.batch_run_id)
         psi = _drift_summary(f"steady month {month} scoring", rows)
         flagged, flagged_status, reference = rows[("prediction_drift", "score", "flagged_share")]
-        print(f"steady month {month} flagged share {flagged:.4f} vs reference {reference:.4f} ({flagged_status})")
-        assert result.scoring.exit_code == 0, [k for k, v in rows.items() if v[1] in ("warning", "critical")]
-        assert {s for _, s in psi.values()} <= {"none", "insufficient_data"}, psi
+        score_psi, score_status, _ = rows[("prediction_drift", "score", "psi")]
+        print(
+            f"steady month {month} flagged share {flagged:.4f} vs reference {reference:.4f} ({flagged_status}); "
+            f"score PSI {score_psi:.4f} ({score_status}); exit {result.scoring.exit_code}"
+        )
         assert all(v[1] == "none" for k, v in rows.items() if k[0] == "schema_drift"), rows
         assert flagged_status == "none", (flagged, reference)
+        if month < 3:
+            assert result.scoring.exit_code == 0, [k for k, v in rows.items() if v[1] in ("warning", "critical")]
+            assert {s for _, s in psi.values()} <= {"none", "insufficient_data"}, psi
+        else:
+            assert [f for f, (_, s) in psi.items() if s != "none"] == ["tenure_months"], psi
+            assert score_status == "none", score_psi
+            with connect(settings, "read", test_db) as conn:
+                a4 = conn.execute(
+                    "SELECT message FROM pipeline_events WHERE batch_run_id = %s AND step = 'alert' "
+                    "AND level = 'critical' AND message LIKE 'A4%%'",
+                    (result.scoring.batch_run_id,),
+                ).fetchall()
+            print(f"steady month {month} A4: {a4}")
+            assert a4 and "tenure_months" in a4[0][0], a4
+            assert result.scoring.exit_code == 2
         if month:
             graded = _monitor(settings, test_db, result.labels.batch_run_id)
             _perf_summary(f"steady month {month} labels", graded)
