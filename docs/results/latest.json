@@ -1,0 +1,71 @@
+{
+  "dataset": {
+    "churn_rate": 0.16177178623013963,
+    "copies_removed": 3553,
+    "customers": 2077,
+    "raw_churned": 948,
+    "raw_rows": 5630,
+    "run_dir": "runs/20261213-224654_training_cc2a00c6/",
+    "test_rows": 312,
+    "train_rows": 1453,
+    "val_rows": 312
+  },
+  "format": "churnguard.results/1",
+  "last_cohort": {
+    "business_cost_eur": 4755.0,
+    "n_churned": 72,
+    "n_labelled": 858,
+    "precision": 0.4891304347826087,
+    "recall": 0.625,
+    "run_dir": "runs/20261215-002940_scoring_75408682/"
+  },
+  "last_scoring": {
+    "alerts_raised": 1,
+    "as_of_date": "2027-04-19",
+    "customers_scored": 858,
+    "high_count": 94,
+    "low_count": 645,
+    "max_psi": 0.24569447758109025,
+    "max_psi_feature": "tenure_months",
+    "medium_count": 119,
+    "onboarding_count": 78,
+    "rows_quarantined": 18,
+    "rows_received": 954,
+    "run_dir": "runs/20261215-003636_scoring_5ed0025d/"
+  },
+  "model": {
+    "medium_floor": 0.10968611240386963,
+    "rows": {
+      "test": 312,
+      "train": 1453,
+      "val": 312
+    },
+    "test": {
+      "auc_roc": 0.914351145038168,
+      "flagged": 73,
+      "n_churned": 50,
+      "n_samples": 312,
+      "precision": 0.547945205479452,
+      "recall": 0.8
+    },
+    "test_scoreable": {
+      "auc_roc": 0.9083544303797468,
+      "flagged": 36,
+      "n_churned": 25,
+      "n_samples": 262,
+      "precision": 0.5,
+      "recall": 0.72
+    },
+    "threshold": 0.25968611240386963,
+    "threshold_method": "recall_target_and_precision_floor",
+    "val_scoreable": {
+      "auc_roc": 0.914453781512605,
+      "flagged": 35,
+      "n_churned": 25,
+      "n_samples": 263,
+      "precision": 0.5428571428571428,
+      "recall": 0.76
+    },
+    "version": "v2.0.0"
+  }
+}

@@ -81,6 +81,9 @@ def build_parser() -> argparse.ArgumentParser:
     pin.add_argument("version")
     pin.add_argument("--run", dest="run_id", default=None, help="run id (default: newest run with stage 5)")
     pin.add_argument("--force", action="store_true", help="overwrite an existing golden file")
+    rep = sub.add_parser("report-numbers", help="README numbers from real runs (docs/results/latest.json)")
+    rep.add_argument("--write", action="store_true", help="write docs/results/latest.json and the README block")
+    rep.add_argument("--database", choices=["main", "test"], default="main")
     db = sub.add_parser("db", help="database maintenance")
     dbsub = db.add_subparsers(dest="db_command", required=True)
     migrate = dbsub.add_parser("migrate", help="create the databases if needed and apply new migrations")
@@ -260,6 +263,29 @@ def _cmd_db(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
     return 0
 
 
+def _cmd_report_numbers(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
+    import json
+
+    from churnguard.core.config import load_settings
+    from churnguard.core.db import connect
+    from churnguard.core.manifest import to_jsonable
+    from churnguard.core.results import collect, render, replace_block
+
+    s = load_settings()
+    with connect(s, "read", s.database(args.database)) as conn:
+        results = to_jsonable(collect(conn, paths))
+    block = render(results)
+    print(block, file=out)
+    if args.write:
+        target = paths.repo / "docs" / "results" / "latest.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        readme = paths.repo / "README.md"
+        readme.write_text(replace_block(readme.read_text(encoding="utf-8"), block), encoding="utf-8")
+        print(f"wrote {target.relative_to(paths.repo)} and the README results block", file=out)
+    return 0
+
+
 def main(argv: list[str] | None = None, out: TextIO | None = None, paths: Paths | None = None) -> int:
     out = out or sys.stdout
     paths = paths or Paths.from_env()
@@ -286,6 +312,8 @@ def main(argv: list[str] | None = None, out: TextIO | None = None, paths: Paths 
             return _cmd_status(args, out, paths)
         if args.command == "db":
             return _cmd_db(args, out, paths)
+        if args.command == "report-numbers":
+            return _cmd_report_numbers(args, out, paths)
         if args.command == "test-golden":
             from churnguard.core.runner import run_golden
 
