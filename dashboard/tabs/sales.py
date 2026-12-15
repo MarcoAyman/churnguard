@@ -64,7 +64,11 @@ def render(db) -> None:
 
     st.subheader("New customers")
     onboarding = risk[risk["risk_tier"] == "ONBOARDING"][["customer_id", "as_of_date"]]
-    rate = db.one("SELECT avg(churned::int) AS rate, count(*) AS n FROM training_rows WHERE tenure_months = %s", (0,))
+    rate = db.one(
+        "SELECT avg(churned::int)::float AS rate, count(*) AS n FROM training_rows WHERE tenure_months = %s "
+        "AND dataset_sha256 = (SELECT data_source_sha256 FROM model_versions WHERE stage = 'production')",
+        (0,),
+    )
     playbook = book.match("ONBOARDING", [])
     play = f"{playbook.rule_id}: {playbook.action}." if playbook else "No onboarding rule in config/offers.yaml."
     if rate and rate["n"]:

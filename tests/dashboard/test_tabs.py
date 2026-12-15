@@ -45,3 +45,37 @@ def test_ml_tab_shows_the_production_model_from_the_registry(at, settings, test_
         ).fetchone()
     kpi = {m.label: m.value for m in at.metric}
     assert kpi["Production model"] == version and kpi["Threshold"] == f"{threshold:.4f}"
+
+
+def test_eda_tab_reads_feature_stats(at, settings, test_db):
+    with connect(settings, "read", test_db) as conn:
+        n = conn.execute(
+            "SELECT count(*) FROM feature_stats WHERE dataset_sha256 = "
+            "(SELECT dataset_sha256 FROM feature_stats ORDER BY computed_at DESC LIMIT 1)"
+        ).fetchone()[0]
+    table = next(d.value for d in at.dataframe if "effect_size" in d.value.columns)
+    assert len(table) == n > 0
+
+
+def test_database_tab_lists_ten_tables_and_six_views(at):
+    picker = at.selectbox(key="db_object")
+    assert len(picker.options) == 16 and "predictions" in picker.options and "v_top_at_risk" in picker.options
+    picker.set_value("batch_runs").run()
+    assert not at.exception
+
+
+def test_status_strip_counts_from_batch_runs(at, settings, test_db):
+    with connect(settings, "read", test_db) as conn:
+        completed = conn.execute("SELECT count(*) FROM batch_runs WHERE status = 'completed'").fetchone()[0]
+    assert any(f"{completed:,} completed runs" in c.value for c in at.caption)
+
+
+def test_database_tab_run_filter_counts_that_run_only(at, settings, test_db):
+    with connect(settings, "read", test_db) as conn:
+        run, n = conn.execute(
+            "SELECT batch_run_id::text, count(*) FROM predictions GROUP BY 1 ORDER BY 2 DESC LIMIT 1"
+        ).fetchone()
+    at.selectbox(key="db_object").set_value("predictions").run()
+    at.selectbox(key="db_run").set_value(run).run()
+    assert not at.exception
+    assert any(c.value.startswith(f"{n:,} rows;") for c in at.caption)
