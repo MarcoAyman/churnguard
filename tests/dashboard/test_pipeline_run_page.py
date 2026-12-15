@@ -1,5 +1,6 @@
 import json
 import re
+from itertools import takewhile
 
 import pytest
 from streamlit.testing.v1 import AppTest
@@ -8,14 +9,14 @@ from churnguard.core.db import PgRunStore, connect
 from churnguard.core.events import EventWriter, PgEventSink
 from churnguard.core.paths import REPO_ROOT, make_run_id
 from churnguard.core.requests import RequestExists, submit_request
-from churnguard.core.stage_view import handoff_problems, path_problems
+from churnguard.core.stage_view import fmt_value, handoff_problems, path_problems
 from churnguard.core.stages import get_stage
-from dashboard import queries
+from dashboard import layout, queries
 from dashboard.logic import poll_interval
 
 pytestmark = [pytest.mark.db, pytest.mark.data]
 PAGE = str(REPO_ROOT / "dashboard" / "views" / "pipeline_run.py")  # AppTest resolves relative paths per caller
-PANE_HEAD = re.compile(r"stage[0-8]-[a-z_]+ · ")  # a pane starts "stage6-batch_scoring · OK · 8.5 s"
+PANE_HEAD = re.compile(r"stage[0-8]-[a-z_]+\s· ")  # "stage6-batch_scoring · OK · 8.5 s", or wrapped after the name
 
 
 def _page(params=None):
@@ -27,6 +28,17 @@ def _page(params=None):
 
 def _panes(at):
     return [c.value for c in at.code if PANE_HEAD.match(c.value)]
+
+
+def _head(pane):
+    """The header joined: a long stage name keeps its own line and the header goes on in lines that start "· "."""
+    lines = pane.splitlines()
+    return " ".join([lines[0], *takewhile(lambda line: line.startswith("· "), lines[1:])])
+
+
+def _flat(pane):
+    """The pane text with its line wrapping undone."""
+    return " ".join(pane.split())
 
 
 @pytest.fixture
@@ -83,12 +95,12 @@ def test_check3_failed_project_blocks_stages_6_to_8(page_env):
     at = _page({"training": page_env.failed.training.run_id})
     panes = _panes(at)
     assert len(panes) == 9
-    stage5 = next(p for p in panes if p.startswith("stage5-evaluation_registry · "))
+    stage5 = next(p for p in panes if _head(p).startswith("stage5-evaluation_registry · "))
     assert "FAILED" in stage5 and "ERROR" in stage5
     for p in panes[6:]:
-        assert "BLOCKED (stage5-evaluation_registry failed)" in p and "OUTPUT" not in p
+        assert "BLOCKED (stage5-evaluation_registry failed)" in _flat(p) and "OUTPUT" not in p
     for p in panes[:5]:
-        assert any(state in p.splitlines()[0] for state in ("OK", "WARN")), p.splitlines()[0]
+        assert any(state in _head(p) for state in ("OK", "WARN")), _head(p)
 
 
 def test_check4_completed_project_panes_and_paths(page_env):
@@ -132,8 +144,8 @@ def test_check7_new_events_show_then_completion_stops_polling(running_run):
     for name in names:
         running_run["events"].step("stage0-ingest", name, "ok", f"fixture step {name}")
     at = _page({"run": running_run["run_id"]})
-    pane = next(p for p in _panes(at) if p.startswith("stage0-ingest · "))
-    assert sum(f"fixture step {n}" in pane for n in names) == 3 and "RUNNING" in pane.splitlines()[0]
+    pane = next(p for p in _panes(at) if _head(p).startswith("stage0-ingest · "))
+    assert sum(f"fixture step {n}" in _flat(pane) for n in names) == 3 and "RUNNING" in _head(pane)
     running_run["store"].close_completed(running_run["batch_run_id"])
     assert poll_interval("completed") is None
     at = _page({"run": running_run["run_id"]})
@@ -154,7 +166,7 @@ def test_a_completed_run_with_to_shows_the_stages_it_never_ran_as_not_in_this_ru
     assert result.status == "completed"
     at = _page({"training": result.run_id})
     assert not at.exception
-    heads = dict(p.splitlines()[0].split(" · ")[:2] for p in _panes(at))
+    heads = dict(_head(p).split(" · ")[:2] for p in _panes(at))
     assert heads.pop("stage0-ingest").startswith("OK")
     assert heads == {get_stage(n).name: "not in this run" for n in range(1, 6)}
 
@@ -163,18 +175,33 @@ def test_a_started_stage_without_manifest_is_failed_once_its_run_ended(running_r
     running_run["store"].close_failed(running_run["batch_run_id"], None, None, "process killed")
     at = _page({"run": running_run["run_id"]})
     assert not at.exception
-    pane = next(p for p in _panes(at) if p.startswith("stage0-ingest · "))
-    assert pane.splitlines()[0].split(" · ")[1] == "FAILED" and "no manifest written" in pane
-    later = next(p for p in _panes(at) if p.startswith(f"{get_stage(1).name} · "))
-    assert "BLOCKED (stage0-ingest failed)" in later
+    pane = next(p for p in _panes(at) if _head(p).startswith("stage0-ingest · "))
+    assert _head(pane).split(" · ")[1] == "FAILED" and "no manifest written" in _flat(pane)
+    later = next(p for p in _panes(at) if _head(p).startswith(f"{get_stage(1).name} · "))
+    assert "BLOCKED (stage0-ingest failed)" in _flat(later)
 
 
 def test_pane_headers_are_compact_and_long_lines_scroll(page_env):
     at = _page({"training": page_env.done.training.run_id})
-    heads = [p.splitlines()[0] for p in _panes(at)]
+    heads = [_head(p) for p in _panes(at)]
     assert heads and all("---" not in h for h in heads)
     assert re.fullmatch(r"stage0-ingest · OK · \d+\.\d s", heads[0]) or heads[0].startswith("stage0-ingest · WARN")
     assert all(not c.proto.wrap_lines for c in at.code if PANE_HEAD.match(c.value))
+
+
+def test_every_pane_line_fits_the_pane_and_measures_show_whole_numbers(page_env):
+    """At 1280 px a pane shows PANE_CHARS characters (layout.py): a longer line would be clipped at the pane's right
+    edge, so a measure like bytes 555,610 would read 555 unless the reader scrolled sideways."""
+    done = page_env.done
+    panes = _panes(_page({"training": done.training.run_id}))
+    assert len(panes) == 9
+    assert [line for p in panes for line in p.splitlines() if len(line) > layout.PANE_CHARS] == []
+    metrics = queries.manifests(done.training.run_dir)["stage0-ingest"]["metrics"]
+    assert fmt_value(metrics["bytes"]) == f"{metrics['bytes']:,}"  # thousands separators
+    pane = next(p for p in panes if _head(p).startswith("stage0-ingest · "))
+    words = [line.split() for line in pane.splitlines()]
+    for key in ("rows", "columns", "bytes", "churned"):
+        assert [key, fmt_value(metrics[key])] in words, key
 
 
 def test_the_page_opens_on_the_latest_run_project(page_env, settings):

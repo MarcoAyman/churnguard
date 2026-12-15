@@ -33,11 +33,26 @@ def badge(state: str) -> str:
     return f":{STATE_COLOR.get(state, 'gray')}[{state}]"
 
 
+PANE_KEY = "pane_"  # container key prefix: Streamlit gives a keyed container the class st-key-<key>
+
+
+def pane_style() -> None:
+    """Pane code in PANE_FONT_PX type with PANE_PAD_PX left padding and no right padding (Streamlit pads the code
+    element on the right), so a PANE_CHARS line fits the pane at 1280 px (layout.py). Only the panes: the drawer's
+    code blocks keep the default."""
+    scope = f"[class*='st-key-{PANE_KEY}'] [data-testid='stCode']"
+    st.html(
+        f"<style>{scope} pre {{ padding-left: {layout.PANE_PAD_PX}px; }} "
+        f"{scope} code {{ font-size: {layout.PANE_FONT_PX}px; padding-right: unset; }}</style>"
+    )
+
+
 def render_pane(view: StageView) -> bool:
-    """One bordered terminal pane named like the stage's output folder. Returns True when Open was clicked."""
-    with st.container(border=True, height=layout.PANE_HEIGHT):
+    """One bordered terminal pane named like the stage's output folder. Returns True when Open was clicked. Every
+    line is fitted to PANE_CHARS, so no value is clipped at the pane's right edge."""
+    with st.container(border=True, height=layout.PANE_HEIGHT, key=f"{PANE_KEY}{view.name}"):
         st.markdown(f"**{view.name}** {badge(view.state)}")
-        st.code(pane_text(view), language=None, wrap_lines=False)  # long paths scroll inside the pane
+        st.code(pane_text(view, layout.PANE_CHARS), language=None, wrap_lines=False)
         return st.button("Open", key=f"open_{view.run_id}_{view.name}")
 
 

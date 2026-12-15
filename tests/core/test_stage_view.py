@@ -126,3 +126,37 @@ def test_a_started_stage_without_manifest_after_the_run_ended_is_failed():
     assert {s["status"] for s in views[1].steps} == {"not run"}
     live = run_views("scoring", {"stage6-batch_scoring": M6}, started, run_id="r1")
     assert [v.state for v in live] == ["OK", "RUNNING", "WAITING"]
+
+
+def test_pane_text_fits_a_narrow_pane_without_cutting_numbers_or_file_names():
+    width = 30
+    view = build_view(S6, "scoring", M6, [], run_id="r1")
+    view.measures += [("bytes", 555610), ("x_train_sha16", "81610685f4579b8a"), ("correlation_sample_size", 825)]
+    view.inputs.append(
+        "stage3-feature_engineering/engineered_feature_tests.csv 17 x 11      sha256 ae3d...   "
+        "from stage3-feature_engineering"
+    )
+    detail = "data/raw/E_Commerce_Dataset.xlsx 555,610 bytes"
+    view.steps.append({"name": "check_file", "status": "ok", "detail": detail})
+    lines = pane_text(view, width=width).splitlines()
+    assert max(len(line) for line in lines) <= width
+    words = [line.split() for line in lines]
+    assert ["bytes", "555,610"] in words and ["scored", "262"] in words  # label then the whole value
+    assert ["correlation_sample_size", "825"] in words and ["81610685f4579b8a"] in words
+    assert ["engineered_feature_tests.csv"] in words and ["stage3-feature_engineering/"] in words
+    assert ["E_Commerce_Dataset.xlsx"] in words and "555,610 bytes" in " ".join(" ".join(w) for w in words)
+
+
+def test_measures_are_padded_to_the_longest_label_of_their_block():
+    view = build_view(S6, "scoring", M6, [], run_id="r1")
+    lines = pane_text(view).splitlines()
+    start = lines.index("MEASURES") + 1
+    assert lines[start : start + 2] == ["  scored        262", "  flagged_share 0.137"]
+
+
+def test_a_long_header_wraps_at_its_separators():
+    view = build_view(get_stage(5), "training", None, [], run_id="r1", blocked_by="stage4-training")
+    lines = pane_text(view, width=30).splitlines()
+    assert lines[0] == "stage5-evaluation_registry" and lines[1].startswith("· BLOCKED")
+    assert "BLOCKED (stage4-training failed)" in " ".join(" ".join(lines).split())
+    assert max(len(line) for line in lines) <= 30

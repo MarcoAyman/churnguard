@@ -9,10 +9,11 @@ from churnguard.core.config import SettingsError
 from churnguard.core.db import DatabaseUnavailable
 from churnguard.core.stage_view import project_views, run_views
 from dashboard import layout, logic, queries
-from dashboard.components.stage_view import badge, render_drawer, render_pane
+from dashboard.components.stage_view import badge, pane_style, render_drawer, render_pane
 
 paths = queries.paths()
 st.title("Pipeline run")
+pane_style()
 
 try:
     db = queries.get_db()
