@@ -14,7 +14,7 @@ import psycopg
 from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
-from churnguard.core.config import ROLE_APP, ROLE_READ, Settings
+from churnguard.core.config import ROLE_APP, ROLE_READ, Settings, SettingsError
 from churnguard.core.hashing import sha256_file
 
 ADVISORY_LOCK_KEY = 7_412_026  # one session lock shared by every ChurnGuard run (RESTRUCTURE_PLAN.md 5.8)
@@ -57,6 +57,8 @@ def conninfo(settings: Settings, role: str = "app", dbname: str | None = None) -
     if role not in users:
         raise ValueError(f"unknown role {role!r}; one of admin, app, read")
     user, password = users[role]
+    if not password:
+        raise SettingsError(f"no {role} password in this process: its settings hold the read role only")
     return make_conninfo(
         host=settings.pg_host,
         port=settings.pg_port,

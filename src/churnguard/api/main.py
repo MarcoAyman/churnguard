@@ -7,7 +7,7 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 
-from churnguard.core.config import Settings, load_settings
+from churnguard.core.config import READ_SETTINGS, Settings, load_settings
 from churnguard.core.contract.customers import INPUT_COLUMNS
 from churnguard.core.contract.customers_schema import ID_COLUMN, validate_customers
 from churnguard.core.manifest import to_jsonable
@@ -43,7 +43,7 @@ class ModelCache:
 
 def create_app(*, settings: Settings | None = None, paths: Paths | None = None, database: str = "main") -> FastAPI:
     app = FastAPI(title="ChurnGuard", version="2")
-    cache = ModelCache(settings or load_settings(), paths or Paths.from_env(), database)
+    cache = ModelCache(settings or load_settings(required=READ_SETTINGS), paths or Paths.from_env(), database)
 
     def _connect():
         try:

@@ -86,8 +86,9 @@ services:
     command: ["streamlit", "run", "dashboard/app.py", "--server.address", "0.0.0.0", "--server.port", "8501",
               "--server.headless", "true", "--browser.gatherUsageStats", "false"]
     user: "${HOST_UID}:${HOST_GID}"
-    env_file: [.env]
-    environment:
+    environment:  # read role only (no env_file): the dashboard never writes to the database
+      POSTGRES_DB: ${POSTGRES_DB}
+      CHURNGUARD_READ_PASSWORD: ${CHURNGUARD_READ_PASSWORD}
       CHURNGUARD_PG_HOST: postgres
       CHURNGUARD_PG_PORT: "5432"
     volumes:
@@ -104,8 +105,9 @@ services:
     image: churnguard-local-app:local
     command: ["python", "-m", "churnguard", "serve-api", "--host", "0.0.0.0", "--port", "8000"]
     user: "${HOST_UID}:${HOST_GID}"
-    env_file: [.env]
-    environment:
+    environment:  # read role only (no env_file)
+      POSTGRES_DB: ${POSTGRES_DB}
+      CHURNGUARD_READ_PASSWORD: ${CHURNGUARD_READ_PASSWORD}
       CHURNGUARD_PG_HOST: postgres
       CHURNGUARD_PG_PORT: "5432"
     volumes:

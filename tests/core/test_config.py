@@ -1,6 +1,7 @@
 import pytest
 
 from churnguard.core.config import (
+    READ_SETTINGS,
     ConfigError,
     SettingsError,
     deep_merge,
@@ -80,3 +81,17 @@ def test_environment_wins_over_the_env_file(tmp_path):
 def test_missing_settings_name_the_fix(tmp_path):
     with pytest.raises(SettingsError, match="make env"):
         load_settings(env_file=tmp_path / "absent", environ={})
+
+
+def test_read_only_settings_need_only_the_database_and_the_read_password(tmp_path):
+    """The dashboard and API containers get only the read role: no admin or app password in their environment."""
+    from churnguard.core.db import conninfo
+
+    env = {"POSTGRES_DB": "cg", "CHURNGUARD_READ_PASSWORD": "pw-read", "CHURNGUARD_PG_HOST": "postgres"}
+    s = load_settings(env_file=tmp_path / "absent", environ=env, required=READ_SETTINGS)
+    assert s.secrets() == ("pw-read",) and "pw-read" in conninfo(s, "read")
+    for role in ("app", "admin"):
+        with pytest.raises(SettingsError, match="read role only"):
+            conninfo(s, role)
+    with pytest.raises(SettingsError, match="make env"):
+        load_settings(env_file=tmp_path / "absent", environ={"POSTGRES_DB": "cg"}, required=READ_SETTINGS)

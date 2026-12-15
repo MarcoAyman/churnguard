@@ -25,6 +25,21 @@ def test_compose_services_bind_localhost_only():
         assert services[name]["environment"]["CHURNGUARD_PG_HOST"] == "postgres", name
 
 
+def test_dashboard_and_api_get_only_the_read_role():
+    """They read; only the watcher (which writes runs) gets the whole .env."""
+    services = _compose()["services"]
+    assert services["watcher"]["env_file"] == [".env"]
+    for name in ("dashboard", "api"):
+        svc = services[name]
+        assert "env_file" not in svc, name
+        assert set(svc["environment"]) == {
+            "POSTGRES_DB",
+            "CHURNGUARD_READ_PASSWORD",
+            "CHURNGUARD_PG_HOST",
+            "CHURNGUARD_PG_PORT",
+        }, name
+
+
 def test_compose_uses_only_its_own_named_volume():
     """The other ChurnGuard project owns churnguard_pgdata and churnguard_runs; this stack must never name them."""
     compose = _compose()

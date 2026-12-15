@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from churnguard.core.config import load_settings
+from churnguard.core.config import READ_SETTINGS, load_settings
 from churnguard.core.hashing import sha256_file
 from churnguard.core.manifest import read_manifest
 from churnguard.core.paths import Paths
@@ -20,7 +20,7 @@ from dashboard import layout
 
 class Db:
     def __init__(self, database: str) -> None:
-        self.settings = load_settings()
+        self.settings = load_settings(required=READ_SETTINGS)  # the dashboard only reads
         self.database = database
 
     def frame(self, sql: str, params: tuple | dict | None = None) -> pd.DataFrame:

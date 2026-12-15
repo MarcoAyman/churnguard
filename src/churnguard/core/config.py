@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import copy
 import os
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,6 +24,8 @@ REQUIRED_SETTINGS = (
     "CHURNGUARD_APP_PASSWORD",
     "CHURNGUARD_READ_PASSWORD",
 )
+# The dashboard and API containers only read: they get the database name and the read password, nothing else.
+READ_SETTINGS = ("POSTGRES_DB", "CHURNGUARD_READ_PASSWORD")
 
 
 class SettingsError(RuntimeError):
@@ -65,24 +67,27 @@ class Settings:
         return tuple(s for s in (self.admin_password, self.app_password, self.read_password) if s)
 
 
-def load_settings(env_file: Path | None = None, environ: Mapping[str, str] | None = None) -> Settings:
-    """Environment variables win; `.env` fills only what the environment lacks."""
+def load_settings(
+    env_file: Path | None = None, environ: Mapping[str, str] | None = None, required: Sequence[str] = REQUIRED_SETTINGS
+) -> Settings:
+    """Environment variables win; `.env` fills only what the environment lacks. required=READ_SETTINGS for a
+    read-only process: the admin and app passwords may then be absent, and connecting as those roles fails."""
     env = dict(os.environ if environ is None else environ)
     path = REPO_ROOT / ".env" if env_file is None else Path(env_file)
     if path.exists():
         for key, value in dotenv_values(path).items():
             if value is not None and key not in env:
                 env[key] = value
-    missing = [k for k in REQUIRED_SETTINGS if not env.get(k)]
+    missing = [k for k in required if not env.get(k)]
     if missing:
         raise SettingsError(f"missing settings {missing}: run `make env` (writes .env), then `make up`")
     return Settings(
         pg_host=env.get("CHURNGUARD_PG_HOST", "127.0.0.1"),
         pg_port=int(env.get("CHURNGUARD_PG_PORT", "54101")),
         pg_db=env["POSTGRES_DB"],
-        admin_user=env["POSTGRES_USER"],
-        admin_password=env["POSTGRES_PASSWORD"],
-        app_password=env["CHURNGUARD_APP_PASSWORD"],
+        admin_user=env.get("POSTGRES_USER", ""),
+        admin_password=env.get("POSTGRES_PASSWORD", ""),
+        app_password=env.get("CHURNGUARD_APP_PASSWORD", ""),
         read_password=env["CHURNGUARD_READ_PASSWORD"],
         mlflow_uri=env.get("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000"),
     )
