@@ -14,7 +14,7 @@ from dashboard import queries
 from dashboard.logic import poll_interval
 
 pytestmark = [pytest.mark.db, pytest.mark.data]
-PAGE = str(REPO_ROOT / "dashboard" / "pages" / "pipeline_run.py")  # AppTest resolves relative paths per caller
+PAGE = str(REPO_ROOT / "dashboard" / "views" / "pipeline_run.py")  # AppTest resolves relative paths per caller
 PANE_HEAD = re.compile(r"stage[0-8]-[a-z_]+ · ")  # a pane starts "stage6-batch_scoring · OK · 8.5 s"
 
 

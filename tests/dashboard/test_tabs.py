@@ -5,7 +5,7 @@ from churnguard.core.db import connect
 from churnguard.core.paths import REPO_ROOT
 
 pytestmark = [pytest.mark.db, pytest.mark.data]
-PAGE = str(REPO_ROOT / "dashboard" / "pages" / "overview.py")  # AppTest resolves relative paths per caller
+PAGE = str(REPO_ROOT / "dashboard" / "views" / "overview.py")  # AppTest resolves relative paths per caller
 
 
 @pytest.fixture
