@@ -12,26 +12,26 @@
   },
   "format": "churnguard.results/1",
   "last_cohort": {
-    "business_cost_eur": 4755.0,
-    "n_churned": 72,
-    "n_labelled": 858,
-    "precision": 0.4891304347826087,
-    "recall": 0.625,
-    "run_dir": "runs/20261215-002940_scoring_75408682/"
+    "business_cost_eur": 3780.0,
+    "n_churned": 69,
+    "n_labelled": 835,
+    "precision": 0.4146341463414634,
+    "recall": 0.7391304347826086,
+    "run_dir": "runs/20261215-004246_scoring_96dd9478/"
   },
   "last_scoring": {
     "alerts_raised": 1,
-    "as_of_date": "2027-04-19",
+    "as_of_date": "2027-06-18",
     "customers_scored": 858,
-    "high_count": 94,
-    "low_count": 645,
-    "max_psi": 0.24569447758109025,
+    "high_count": 93,
+    "low_count": 643,
+    "max_psi": 0.3092083575783243,
     "max_psi_feature": "tenure_months",
-    "medium_count": 119,
+    "medium_count": 122,
     "onboarding_count": 78,
     "rows_quarantined": 18,
     "rows_received": 954,
-    "run_dir": "runs/20261215-003636_scoring_5ed0025d/"
+    "run_dir": "runs/20261215-004428_scoring_23c1bb34/"
   },
   "model": {
     "medium_floor": 0.10968611240386963,
