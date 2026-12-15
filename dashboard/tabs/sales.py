@@ -8,7 +8,7 @@ import streamlit as st
 from churnguard.core.config import load_pipeline_config
 from churnguard.core.offers import OfferBook
 from churnguard.stages.stage8_reporting.lists import with_offers
-from dashboard import layout
+from dashboard import layout, logic
 
 TIERS = ("HIGH", "MEDIUM", "LOW", "ONBOARDING")
 RISK_SQL = (
@@ -77,7 +77,7 @@ def render(db) -> None:
             f"({int(rate['n']):,} rows)."
         )
     st.caption(play)
-    st.dataframe(onboarding, width="stretch", hide_index=True)
+    st.dataframe(logic.table(onboarding), width="stretch", hide_index=True)
 
     st.subheader("Trend")
     trend = db.frame("SELECT completed_at, share_high, drift_alert FROM v_churn_trend ORDER BY completed_at")

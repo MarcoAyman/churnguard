@@ -5,7 +5,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from dashboard import layout, queries
+from dashboard import layout, logic, queries
 
 MODEL_SQL = (
     "SELECT version, stage::text, trained_at, decision_threshold, threshold_method, medium_floor, metrics, "
@@ -30,11 +30,12 @@ def render(db) -> None:
     st.caption(
         f"{model['threshold_method']}; medium floor {model['medium_floor']:.4f}; rows "
         f"{int(model['train_rows']):,} / {int(model['val_rows']):,} / {int(model['test_rows']):,}; cost "
-        f"{float(model['cost_fn_eur']):g} / {float(model['cost_fp_eur']):g} EUR; trained {model['trained_at']}"
+        f"{float(model['cost_fn_eur']):g} / {float(model['cost_fp_eur']):g} EUR; "
+        f"trained {logic.fmt_ts(model['trained_at'])}"
     )
     blocks = {k: v for k, v in model["metrics"].items() if isinstance(v, dict)}
-    table = pd.DataFrame(blocks).T.drop(columns=["set"], errors="ignore").apply(pd.to_numeric, errors="coerce")
-    st.dataframe(table, width="stretch")
+    metrics_table = pd.DataFrame(blocks).T.drop(columns=["set"], errors="ignore").apply(pd.to_numeric, errors="coerce")
+    st.dataframe(logic.table(metrics_table), width="stretch")
     st.json(model["gate_results"], expanded=False)
     shap = queries.paths().base / model["artifact_dir"] / "shap_summary.json"
     if shap.exists():

@@ -1,8 +1,11 @@
-"""Pure page logic for the Pipeline run page (STAGE_PIPELINE_PLAN.md 7.4 to 7.6). No Streamlit import."""
+"""Pure page logic for the Pipeline run page (STAGE_PIPELINE_PLAN.md 7.4 to 7.6) and the display formats every
+table and caption uses. No Streamlit import."""
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from datetime import datetime
+from decimal import Decimal
 
 import pandas as pd
 
@@ -52,3 +55,49 @@ def follow_stage(query: Mapping[str, str], views: Sequence[StageView]) -> str | 
     done = [v.name for v in views if v.state in ("OK", "WARN", "CRITICAL")]
     waiting = [v.name for v in views if v.state == "WAITING"]
     return waiting[0] if waiting and done else (done[-1] if done else (names[0] if names else None))
+
+
+def _missing(value: object) -> bool:
+    return value is None or (not isinstance(value, str | bytes | list | dict | tuple) and bool(pd.isna(value)))
+
+
+def fmt_ts(value: object) -> str:
+    """A timestamp as YYYY-MM-DD HH:MM UTC (naive values are UTC); an em dash when missing."""
+    if _missing(value):
+        return layout.MISSING
+    stamp = pd.Timestamp(value)
+    stamp = stamp.tz_localize("UTC") if stamp.tzinfo is None else stamp.tz_convert("UTC")
+    return stamp.strftime(layout.TS_FORMAT)
+
+
+def fmt_p(value: object) -> str:
+    """A p-value in scientific notation (9.1e-44), never a run of zeros; an em dash when missing."""
+    return layout.MISSING if _missing(value) else f"{float(value):.1e}"
+
+
+def _holds(series: pd.Series, kind: type) -> bool:
+    return series.dtype == object and bool(series.map(lambda v: isinstance(v, kind)).any())
+
+
+def table(frame: pd.DataFrame):
+    """What st.dataframe gets: timestamps to the minute in UTC, p-values in scientific notation, floats to
+    TABLE_PRECISION decimals (whole-number columns as integers) and an em dash for every missing value. A Styler;
+    a frame above STYLE_MAX_CELLS comes back as a frame with the dash only in its text columns."""
+    shown = frame.copy()
+    for col in shown.columns:
+        series = shown[col]
+        if pd.api.types.is_datetime64_any_dtype(series) or _holds(series, datetime):
+            shown[col] = series.map(fmt_ts)
+        elif _holds(series, Decimal):
+            shown[col] = pd.to_numeric(series, errors="coerce")
+    for col in shown.select_dtypes("float").columns:
+        values = shown[col].dropna()
+        if col not in layout.P_VALUE_COLUMNS and len(values) and (values % 1 == 0).all():
+            shown[col] = shown[col].astype("Int64")
+    if shown.size > layout.STYLE_MAX_CELLS:
+        text = [c for c in shown.columns if shown[c].dtype == object]
+        shown[text] = shown[text].where(shown[text].notna(), layout.MISSING)
+        return shown
+    styler = shown.style.format(na_rep=layout.MISSING, precision=layout.TABLE_PRECISION)
+    p_columns = [c for c in shown.columns if c in layout.P_VALUE_COLUMNS]
+    return styler.format(fmt_p, subset=p_columns) if p_columns else styler

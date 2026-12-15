@@ -6,7 +6,7 @@ import altair as alt
 import streamlit as st
 
 from churnguard.core.config import load_model_config
-from dashboard import layout
+from dashboard import layout, logic
 
 STATS_SQL = (
     "SELECT feature, kind, test, statistic, p_value, effect_size_name, effect_size, effect_band, decision, "
@@ -28,7 +28,7 @@ def render(db) -> None:
         st.info("No EDA yet. Run a training run from the Pipeline run page.")
         return
     st.subheader("Feature decisions")
-    st.dataframe(stats, width="stretch", hide_index=True)
+    st.dataframe(logic.table(stats), width="stretch", hide_index=True)
 
     rule = float(load_model_config().section("stage3-feature_engineering")["target_encode_min_cramers_v"])
     st.subheader("Encoding rule")

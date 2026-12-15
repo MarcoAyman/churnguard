@@ -52,3 +52,41 @@ def test_follow_stage():
     assert follow_stage({}, views) == "stage1-data_cleaning"
     views[1].state = "OK"
     assert follow_stage({}, views) == "stage2-eda"
+
+
+def test_timestamps_read_to_the_minute_in_utc():
+    from datetime import UTC, datetime, timedelta, timezone
+
+    from dashboard.logic import fmt_ts
+
+    assert fmt_ts(pd.Timestamp("2026-12-15 00:44:47.778339+00:00")) == "2026-12-15 00:44 UTC"
+    assert fmt_ts(datetime(2026, 12, 13, 22, 46, 58, 662000, tzinfo=UTC)) == "2026-12-13 22:46 UTC"
+    assert fmt_ts(datetime(2026, 12, 14, 1, 5, tzinfo=timezone(timedelta(hours=2)))) == "2026-12-13 23:05 UTC"
+    assert fmt_ts(None) == layout.MISSING and fmt_ts(pd.NaT) == layout.MISSING
+
+
+def test_p_values_in_scientific_notation():
+    from dashboard.logic import fmt_p
+
+    assert fmt_p(9.06e-44) == "9.1e-44" and fmt_p(0.5) == "5.0e-01" and fmt_p(None) == layout.MISSING
+
+
+def test_tables_show_dashes_minutes_and_scientific_p_values():
+    from datetime import UTC, datetime
+    from decimal import Decimal
+
+    from dashboard.logic import table
+
+    frame = pd.DataFrame(
+        {
+            "started_at": [datetime(2026, 12, 15, 0, 44, 47, 778339, tzinfo=UTC), None],
+            "p_value": [9.06e-44, None],
+            "rows": [954.0, None],
+            "psi": [Decimal("0.30920835757832"), None],
+            "note": ["ok", None],
+        }
+    )
+    text = table(frame).to_string()
+    assert "2026-12-15 00:44 UTC" in text and "9.1e-44" in text and "0.3092" in text
+    assert "None" not in text and "nan" not in text and "NaT" not in text and layout.MISSING in text
+    assert " 954 " in f" {text} ".replace("\n", " ")
