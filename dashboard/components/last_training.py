@@ -16,6 +16,20 @@ MODEL_SQL = (
 )
 
 
+def shap_chart(top: pd.DataFrame) -> alt.Chart:
+    """Horizontal bars of mean |SHAP|, strongest on top, every feature labelled: labelOverlap off (Vega-Lite would
+    hide every other label it thinks collides) and SHAP_ROW_HEIGHT pixels per bar so the labels have room."""
+    return (
+        alt.Chart(top)
+        .mark_bar()
+        .encode(
+            x=alt.X("mean_abs_shap:Q", title="mean |SHAP|"),
+            y=alt.Y("feature:N", sort="-x", title=None, axis=alt.Axis(labelLimit=0, labelOverlap=False)),
+        )
+        .properties(height=len(top) * layout.SHAP_ROW_HEIGHT)
+    )
+
+
 def render(db) -> None:
     model = db.one(MODEL_SQL)
     if model is None:
@@ -43,16 +57,7 @@ def render(db) -> None:
     shap = queries.paths().base / model["artifact_dir"] / "shap_summary.json"
     if shap.exists():
         top = logic.shap_top(queries.read_json(shap)["top"], layout.SHAP_TOP)
-        bars = (
-            alt.Chart(top)
-            .mark_bar()
-            .encode(
-                x=alt.X("mean_abs_shap:Q", title="mean |SHAP|"),
-                y=alt.Y("feature:N", sort="-x", title=None, axis=alt.Axis(labelLimit=0)),
-            )
-            .properties(height=layout.CHART_HEIGHT)
-        )
-        st.altair_chart(bars, width="stretch")
+        st.altair_chart(shap_chart(top), width="stretch")
         st.caption(f"Top features by mean |SHAP| ({model['artifact_dir']}shap_summary.json).")
     else:
         st.caption(f"No shap_summary.json under {model['artifact_dir']}.")

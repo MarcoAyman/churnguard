@@ -13,6 +13,7 @@ TOP_N = 20
 ROW_LIMIT = 1000  # Database tab default
 ROW_LIMIT_MAX = 10000
 SHAP_TOP = 10
+SHAP_ROW_HEIGHT = 28  # pixels per SHAP bar, so every feature label has room
 CHART_HEIGHT = 260
 CONTROL_COLUMNS = 3  # Pipeline run controls: run kind, scenario, pace
 MODEL_CARDS = 4  # ML engineer: version, threshold, test-scoreable recall and precision

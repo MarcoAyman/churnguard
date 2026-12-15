@@ -123,6 +123,17 @@ def test_shap_bars_run_from_the_strongest_feature_down():
     assert shap_top(rows, 2)["feature"].tolist() == ["tenure_months", "complain"]
 
 
+def test_shap_chart_labels_every_feature():
+    """Vega-Lite hides every other label when they would overlap; each bar gets its own row of pixels instead."""
+    from dashboard.components.last_training import shap_chart
+
+    top = pd.DataFrame({"feature": [f"feature_{i}" for i in range(layout.SHAP_TOP)], "mean_abs_shap": 0.5})
+    spec = shap_chart(top).to_dict()
+    assert spec["encoding"]["y"]["axis"]["labelOverlap"] is False
+    assert spec["encoding"]["y"]["axis"]["labelLimit"] == 0
+    assert spec["height"] == layout.SHAP_TOP * layout.SHAP_ROW_HEIGHT
+
+
 def test_tenure_segments_are_labelled_ranges_without_empty_ones():
     from dashboard.logic import tenure_segments
 
