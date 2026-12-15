@@ -48,7 +48,7 @@ eda:
 	$(CG) train --to 2
 
 project: ## train, promote if none in production, simulate a month, score, monitor, report
-	$(CG) run --promote-when-none --scenario $(SCENARIO)
+	$(CG) run --promote-when-none --scenario $(SCENARIO); code=$$?; if [ $$code -eq 2 ]; then echo "completed with alerts (exit code 2)"; exit 0; fi; exit $$code
 
 watch: ## run the watcher in this terminal (instead of the container)
 	$(CG) watch
@@ -60,7 +60,7 @@ api: ## FastAPI on 127.0.0.1:8000 from this checkout
 	$(CG) serve-api
 
 score: ## score one landed file: make score FILE=landing/incoming/customers_2027-01-19.csv
-	$(CG) score $(FILE)
+	$(CG) score $(FILE); code=$$?; if [ $$code -eq 2 ]; then echo "completed with alerts (exit code 2)"; exit 0; fi; exit $$code
 
 promote: ## make promote VERSION=v2.0.0
 	$(CG) promote $(VERSION)
