@@ -81,13 +81,16 @@ def _ref(run_row) -> dict:
         "run_id": run_row["run_id"],
         "manifests": queries.manifests(folder),
         "events": queries.events(db, run_row["batch_run_id"]),
+        "finished": run_row["status"] != "running",
     }
 
 
 def _views(run_row, frame):
     if not _is_project(run_row):
         ref = _ref(run_row)
-        return run_views(run_row["run_type"], ref["manifests"], ref["events"], run_id=ref["run_id"])
+        return run_views(
+            run_row["run_type"], ref["manifests"], ref["events"], run_id=ref["run_id"], finished=ref["finished"]
+        )
     project = _project(run_row)
     scoring = None
     if project and project.get("scoring"):

@@ -105,3 +105,24 @@ def test_handoff_and_paths():
     assert path_problems({"stage6-batch_scoring": M6, "stage7-monitoring": M7}, "r1") == []
     odd = {**M7, "inputs": [{"kind": "file", "path": "/home/someone/file.csv", "sha256": "e" * 64}]}
     assert path_problems({"stage7-monitoring": odd}, "r1") == ["stage7-monitoring input /home/someone/file.csv"]
+
+
+def test_a_finished_run_shows_stages_it_never_ran_as_not_in_this_run():
+    """A completed run started with --to N never starts the later stages: they are not waiting for anything."""
+    views = run_views("scoring", {"stage6-batch_scoring": M6}, [], run_id="r1", finished=True)
+    assert [v.state for v in views] == ["OK", "NOT IN RUN", "NOT IN RUN"]
+    text = pane_text(views[1])
+    assert "not in this run" in text and "WILL WRITE" not in text and "pending" not in text
+    still_running = run_views("scoring", {"stage6-batch_scoring": M6}, [], run_id="r1")
+    assert [v.state for v in still_running] == ["OK", "WAITING", "WAITING"]
+
+
+def test_a_started_stage_without_manifest_after_the_run_ended_is_failed():
+    started = [{"stage": "stage7-monitoring", "kind": "stage_start", "step": None, "level": "info", "message": ""}]
+    views = run_views("scoring", {"stage6-batch_scoring": M6}, started, run_id="r1", finished=True)
+    assert [v.state for v in views] == ["OK", "FAILED", "BLOCKED"]
+    assert views[1].error and "no manifest written" in views[1].error
+    assert "no manifest written" in pane_text(views[1])
+    assert {s["status"] for s in views[1].steps} == {"not run"}
+    live = run_views("scoring", {"stage6-batch_scoring": M6}, started, run_id="r1")
+    assert [v.state for v in live] == ["OK", "RUNNING", "WAITING"]

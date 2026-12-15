@@ -136,3 +136,32 @@ def test_check7_new_events_show_then_completion_stops_polling(running_run):
     assert poll_interval("completed") is None
     at = _page({"run": running_run["run_id"]})
     assert any("COMPLETED" in m.value for m in at.markdown)
+
+
+def test_a_completed_run_with_to_shows_the_stages_it_never_ran_as_not_in_this_run(page_env, settings):
+    import io
+
+    from churnguard.core.runner import RunOptions, run_training
+
+    result = run_training(
+        RunOptions(to_stage=0, database="test", mlflow=False),
+        settings=settings,
+        paths=page_env.paths,
+        out=io.StringIO(),
+    )
+    assert result.status == "completed"
+    at = _page({"training": result.run_id})
+    assert not at.exception
+    heads = {p.splitlines()[0].split()[1]: p.splitlines()[0].rsplit("- ", 1)[1] for p in _panes(at)}
+    assert heads.pop("stage0-ingest").startswith("OK")
+    assert heads == {get_stage(n).name: "not in this run" for n in range(1, 6)}
+
+
+def test_a_started_stage_without_manifest_is_failed_once_its_run_ended(running_run):
+    running_run["store"].close_failed(running_run["batch_run_id"], None, None, "process killed")
+    at = _page({"run": running_run["run_id"]})
+    assert not at.exception
+    pane = next(p for p in _panes(at) if p.startswith("--- stage0-ingest"))
+    assert pane.splitlines()[0].rsplit("- ", 1)[1] == "FAILED" and "no manifest written" in pane
+    later = next(p for p in _panes(at) if p.startswith(f"--- {get_stage(1).name}"))
+    assert "BLOCKED (stage0-ingest failed)" in later

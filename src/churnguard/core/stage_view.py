@@ -28,13 +28,15 @@ SOURCES = (
 )
 TABLE = re.compile(r"^[a-z_]+$")
 EVENT_STATUS = {"ok": "ok", "info": "skipped", "warn": "warn", "critical": "critical", "error": "failed"}
+NOT_IN_RUN = "NOT IN RUN"  # the run ended without starting this stage (e.g. --to N): neutral, not waiting
+NO_MANIFEST = "no manifest written: the run ended before this stage finished"
 
 
 @dataclass
 class StageView:
     name: str
     number: int
-    state: str  # WAITING RUNNING OK WARN CRITICAL FAILED BLOCKED
+    state: str  # WAITING RUNNING OK WARN CRITICAL FAILED BLOCKED, or NOT IN RUN for a finished run
     run_id: str | None
     steps: list[dict] = field(default_factory=list)  # name, status, detail
     inputs: list[str] = field(default_factory=list)
@@ -119,7 +121,10 @@ def build_view(
     *,
     run_id: str | None,
     blocked_by: str | None = None,
+    finished: bool = False,
 ) -> StageView:
+    """finished: the run has ended (batch_runs.status is not running). Then a stage that never started is NOT IN
+    RUN (not WAITING), and a stage that started but wrote no manifest is FAILED with NO_MANIFEST (not RUNNING)."""
     planned = steps_for(spec, kind)
     view = StageView(spec.name, spec.number, "WAITING", run_id)
     if manifest is not None:
@@ -150,20 +155,29 @@ def build_view(
     if blocked_by is not None:
         view.state, view.blocked_by = "BLOCKED", blocked_by
         return view
+    mine = [e for e in events if e["stage"] == spec.name]
+    started = any(e["kind"] == "stage_start" for e in mine)
+    if finished and not started:
+        view.state = NOT_IN_RUN
+        view.steps = [{"name": n, "status": "not run", "detail": ""} for n in planned]
+        return view
     view.will_read = list(spec.reads)
     view.will_write = [f"{spec.name}/{w}" for w in spec.writes] + list(spec.db_writes)
-    mine = [e for e in events if e["stage"] == spec.name]
-    if any(e["kind"] == "stage_start" for e in mine):
+    if started:
         view.state = "RUNNING"
+        undone = "not run" if finished else "pending"
         done = {e["step"]: e for e in mine if e["kind"] == "step" and e["step"] in planned}
         view.steps = [
             {
                 "name": n,
-                "status": EVENT_STATUS.get(done[n]["level"], "ok") if n in done else "pending",
+                "status": EVENT_STATUS.get(done[n]["level"], "ok") if n in done else undone,
                 "detail": done[n]["message"] if n in done else "",
             }
             for n in planned
         ]
+        if finished:
+            view.state, view.error = "FAILED", NO_MANIFEST
+            view.will_read, view.will_write = [], []
     else:
         view.steps = [{"name": n, "status": "pending", "detail": ""} for n in planned]
     return view
@@ -177,12 +191,15 @@ def run_views(
     run_id: str | None,
     numbers: Sequence[int] | None = None,
     blocked_by: str | None = None,
+    finished: bool = False,
 ) -> list[StageView]:
     views = []
     for spec in stages_for(kind):
         if numbers is not None and spec.number not in numbers:
             continue
-        view = build_view(spec, kind, manifests.get(spec.name), events, run_id=run_id, blocked_by=blocked_by)
+        view = build_view(
+            spec, kind, manifests.get(spec.name), events, run_id=run_id, blocked_by=blocked_by, finished=finished
+        )
         if view.state == "FAILED":
             blocked_by = spec.name
         views.append(view)
@@ -191,13 +208,26 @@ def run_views(
 
 def project_views(training: Mapping, scoring: Mapping | None, project: Mapping | None) -> list[StageView]:
     """Run project = 9 panes: stages 0-5 of the training run, 6-8 of its scoring run. training and scoring are
-    {"run_id", "manifests", "events"}; project is runs/<training>/project.json (None while training runs)."""
-    views = run_views("training", training["manifests"], training["events"], run_id=training["run_id"])
+    {"run_id", "manifests", "events", "finished"} ("finished" optional, default False: the run is still running);
+    project is runs/<training>/project.json (None while training runs)."""
+    views = run_views(
+        "training",
+        training["manifests"],
+        training["events"],
+        run_id=training["run_id"],
+        finished=training.get("finished", False),
+    )
     failed = next((v.name for v in views if v.state == "FAILED"), None)
     if failed is None and project is not None and project.get("blocked_by"):
         failed = project["blocked_by"]
     if scoring is not None:
-        return views + run_views("scoring", scoring["manifests"], scoring["events"], run_id=scoring["run_id"])
+        return views + run_views(
+            "scoring",
+            scoring["manifests"],
+            scoring["events"],
+            run_id=scoring["run_id"],
+            finished=scoring.get("finished", False),
+        )
     return views + run_views("scoring", {}, [], run_id=None, blocked_by=failed)
 
 
@@ -207,6 +237,10 @@ def pane_text(view: StageView) -> str:
     if view.state == "BLOCKED":
         return "\n".join(
             [header_line(view.name, f"BLOCKED ({view.blocked_by} failed)"), "  did not start: nothing read or written"]
+        )
+    if view.state == NOT_IN_RUN:
+        return "\n".join(
+            [header_line(view.name, "not in this run"), "  the run ended without starting it: nothing read or written"]
         )
     right = view.state if view.duration_ms is None else f"{view.state}   {fmt_duration(view.duration_ms)}"
     lines = [header_line(view.name, right)]

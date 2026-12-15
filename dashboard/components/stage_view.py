@@ -8,7 +8,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from churnguard.core.stage_view import StageView, fmt_value, pane_text
+from churnguard.core.stage_view import NOT_IN_RUN, StageView, fmt_value, pane_text
 from dashboard import layout, queries
 
 STATE_COLOR = {
@@ -19,8 +19,9 @@ STATE_COLOR = {
     "BLOCKED": "gray",
     "RUNNING": "blue",
     "WAITING": "gray",
+    NOT_IN_RUN: "gray",
 }
-UNFINISHED = ("WAITING", "RUNNING", "BLOCKED")
+UNFINISHED = ("WAITING", "RUNNING", "BLOCKED", NOT_IN_RUN)
 
 
 def badge(state: str) -> str:
@@ -84,7 +85,10 @@ def _drift_chart(run_dir, view: StageView, manifest: dict) -> None:
 def render_drawer(view: StageView, run_dir) -> None:
     st.subheader(f"{view.name} details")
     if view.state in UNFINISHED:
-        st.caption(f"{view.name} is {view.state.lower()}; details appear when it finishes.")
+        if view.state == NOT_IN_RUN:
+            st.caption(f"{view.name} is not in this run: the run ended without starting it.")
+        else:
+            st.caption(f"{view.name} is {view.state.lower()}; details appear when it finishes.")
         return
     manifest = queries.manifests(run_dir).get(view.name, {})
     for warning in view.warnings:
