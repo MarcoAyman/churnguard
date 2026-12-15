@@ -162,6 +162,24 @@ def test_a_failed_training_blocks_the_scoring_stages(tmp_path):
     assert "--- stage6-batch_scoring" in text and "BLOCKED (stage5-evaluation_registry failed)" in text
 
 
+def test_a_failed_month_run_moves_its_file_to_rejected(tmp_path):
+    from churnguard.core.runner import run_next_month
+
+    paths = Paths(work=tmp_path)
+    result = run_next_month(
+        RunOptions(mlflow=False),
+        simulate=lambda *a, **k: [_landed(paths)],
+        paths=paths,
+        out=io.StringIO(),
+        run_store=StoreStub(),
+        event_sink=MemoryEventSink(),
+        stage_loader=_loader(fail="stage6-batch_scoring"),
+    )
+    assert result.scoring.status == "failed" and not (paths.incoming_dir / "customers_2027-01-19.csv").exists()
+    reason = (paths.rejected_dir / "customers_2027-01-19.csv.reason.txt").read_text()
+    assert f"run {result.scoring.run_id} failed at stage6-batch_scoring" in reason
+
+
 def test_project_json_links_the_runs(tmp_path):
     store, paths = StoreStub(), Paths(work=tmp_path)
     result = run_project(

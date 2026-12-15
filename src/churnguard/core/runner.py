@@ -24,7 +24,7 @@ import churnguard
 from churnguard.core.config import ModelConfig, Settings, load_model_config, load_pipeline_config, load_settings
 from churnguard.core.events import EventSink, EventWriter, PgEventSink
 from churnguard.core.hashing import code_sha256, git_info, sha256_file
-from churnguard.core.landing import kind_of
+from churnguard.core.landing import kind_of, move_rejected
 from churnguard.core.manifest import (
     Manifest,
     StepRecord,
@@ -594,12 +594,21 @@ def _worst_exit(results: Sequence[RunResult | None]) -> int:
     return EXIT_ERROR if EXIT_ERROR in codes else (EXIT_ALERT if EXIT_ALERT in codes else EXIT_OK)
 
 
+def reject_after_failure(path: Path, result: RunResult, rejected_dir: Path) -> Path | None:
+    """A failed scoring or labels run that left its file in landing/incoming/ moves it to landing/rejected/ with
+    a reason, so the watcher does not run it again on every poll. A file the run already moved stays put."""
+    if result.status != "failed" or not path.exists():
+        return None
+    reason = f"run {result.run_id} failed at {result.failed_stage}; fix the cause and land the file again"
+    return move_rejected(path, rejected_dir, reason)
+
+
 def _score_month(options, simulate, settings, paths, out, run_store, event_sink, stage_loader):
     files = simulate(options.scenario, settings=settings, paths=paths, database=options.database)
     follow = replace(options, request_file=None, to_stage=None, config_overrides=None)
     results: dict[str, RunResult] = {}
     for path in files:
-        results[kind_of(path)] = run_scoring(
+        result = run_scoring(
             path,
             follow,
             settings=settings,
@@ -609,6 +618,8 @@ def _score_month(options, simulate, settings, paths, out, run_store, event_sink,
             event_sink=event_sink,
             stage_loader=stage_loader,
         )
+        reject_after_failure(Path(path), result, paths.rejected_dir)
+        results[kind_of(path)] = result
     return results.get("labels"), results.get("scoring")
 
 

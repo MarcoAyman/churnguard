@@ -1,4 +1,6 @@
+import io
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -17,7 +19,7 @@ class Calls:
         def record(name):
             def f(*args, **kwargs):
                 self.calls.append((name, args, kwargs))
-                return type("R", (), {"exit_code": 0})()
+                return type("R", (), {"exit_code": 0, "status": "completed"})()
 
             return f
 
@@ -80,6 +82,50 @@ def test_an_unknown_file_name_is_refused(tmp_path):
     paths.incoming_dir.mkdir(parents=True)
     (paths.incoming_dir / "orders.csv").write_text("x")
     assert _watcher(tmp_path, Calls()).poll_once() == "rejected"
+
+
+def test_a_failed_run_moves_its_file_to_rejected_and_the_next_poll_is_idle(tmp_path):
+    paths = Paths(work=tmp_path)
+    paths.incoming_dir.mkdir(parents=True)
+    landed = paths.incoming_dir / "customers_2027-01-19.csv"
+    landed.write_text("CustomerID\nA\n")
+    runs = []
+
+    def failing(path, **kwargs):
+        runs.append(path)
+        return SimpleNamespace(
+            run_id="20270119-101500_scoring_51aa0f3c", status="failed", failed_stage="stage6-batch_scoring", exit_code=1
+        )
+
+    w = Watcher(
+        paths=paths,
+        settings=None,
+        runners=Runners(scoring=failing),
+        lock_probe=lambda: True,
+        processed_by=lambda sha: None,
+    )
+    assert w.poll_once() == "file" and not landed.exists()
+    reason = (paths.rejected_dir / "customers_2027-01-19.csv.reason.txt").read_text()
+    assert "run 20270119-101500_scoring_51aa0f3c failed at stage6-batch_scoring" in reason
+    assert "land the file again" in reason
+    assert w.poll_once() == "idle" and len(runs) == 1
+
+
+def test_a_poll_error_is_printed_and_the_loop_keeps_going(tmp_path, monkeypatch):
+    out = io.StringIO()
+    w = Watcher(paths=Paths(work=tmp_path), settings=None, out=out, lock_probe=lambda: True)
+    monkeypatch.setattr(w, "reap_at_start", lambda: [])
+    states = iter([RuntimeError("database went away"), "idle"])
+
+    def poll():
+        state = next(states)
+        if isinstance(state, Exception):
+            raise state
+        return state
+
+    monkeypatch.setattr(w, "poll_once", poll)
+    w.run_forever(interval=0, max_polls=2)
+    assert "database went away" in out.getvalue()
 
 
 def test_busy_while_another_run_holds_the_lock(tmp_path):

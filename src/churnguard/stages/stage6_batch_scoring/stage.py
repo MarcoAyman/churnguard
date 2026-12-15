@@ -163,7 +163,8 @@ def run(ctx: StageContext) -> None:
             row = production_row(conn)
             if row is None:
                 raise StageFailed(
-                    "no production model: run make promote VERSION=v2.0.0 (the file stays in landing/incoming/)"
+                    "no production model: run make promote VERSION=v2.0.0, then land the file again "
+                    "(the watcher and Run project move a failed run's file to landing/rejected/)"
                 )
             try:
                 model = load_production(row, ctx.paths.base)

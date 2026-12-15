@@ -1,6 +1,7 @@
 """The watcher (STAGE_PIPELINE_PLAN.md 7.4, RESTRUCTURE_PLAN.md 5.8). At start it reaps stale runs under the
 run lock. Then, once per interval: a pending request first, else the oldest landed file. A duplicate or
-unknown file and a bad request move to landing/rejected/ with a reason; no run opens for those."""
+unknown file and a bad request move to landing/rejected/ with a reason; no run opens for those. A file whose run
+failed moves there too, so it is not run again on every poll."""
 
 from __future__ import annotations
 
@@ -17,7 +18,14 @@ from churnguard.core.hashing import sha256_file
 from churnguard.core.landing import LandingError, kind_of, move_rejected, next_landed_file, processed_by
 from churnguard.core.paths import Paths
 from churnguard.core.requests import BadRequest, claim_request
-from churnguard.core.runner import RunOptions, run_next_month, run_project, run_scoring, run_training
+from churnguard.core.runner import (
+    RunOptions,
+    reject_after_failure,
+    run_next_month,
+    run_project,
+    run_scoring,
+    run_training,
+)
 
 
 @dataclass(frozen=True)
@@ -101,7 +109,8 @@ class Watcher:
                             "step",
                             "reap",
                             "critical",
-                            f"stale run {run_id[:8]} marked failed at watcher start; its file is retried",
+                            f"stale run {run_id[:8]} marked failed at watcher start; "
+                            "a file still in landing/incoming/ runs again",
                             {"reaped_batch_run_id": run_id},
                         )
                     )
@@ -159,7 +168,8 @@ class Watcher:
             move_rejected(path, self.paths.rejected_dir, f"duplicate of {earlier}: same sha256, refused")
             return "rejected"
         options = self._options(triggered_by="file_arrival", pace_seconds=self.pace, command="score")
-        self.runners.scoring(path, options=options, settings=self.settings, paths=self.paths, out=self.out)
+        result = self.runners.scoring(path, options=options, settings=self.settings, paths=self.paths, out=self.out)
+        reject_after_failure(path, result, self.paths.rejected_dir)
         return "file"
 
     def run_forever(self, interval: float = 1.0, max_polls: int | None = None) -> None:
@@ -172,6 +182,9 @@ class Watcher:
                 state = self.poll_once()
             except RunLocked:
                 state = "busy"
+            except Exception as exc:  # one bad tick must not stop the watcher; the next poll starts afresh
+                print(f"watcher error: {type(exc).__name__}: {exc}", file=self.out, flush=True)
+                state = "error"
             polls += 1
-            if state in ("idle", "busy"):
+            if state in ("idle", "busy", "error"):
                 time.sleep(interval)
