@@ -10,5 +10,6 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY README.md LICENSE ./
 COPY src ./src
 COPY dashboard ./dashboard
+COPY .streamlit ./.streamlit
 COPY db ./db
 RUN uv sync --frozen --no-dev

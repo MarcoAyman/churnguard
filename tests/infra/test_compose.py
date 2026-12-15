@@ -72,3 +72,14 @@ def test_makefile_targets():
 def test_app_image_skips_secrets_and_row_level_data():
     ignored = set((REPO_ROOT / ".dockerignore").read_text().split())
     assert {".env", ".git", "runs", "landing", "models", "data", "mlartifacts"} <= ignored
+
+
+def test_the_local_dashboard_has_no_deploy_button():
+    """Streamlit reads ./.streamlit/config.toml from its working directory: the repo root (make dashboard) and
+    /app in the dashboard container, so the image must copy it."""
+    import tomllib
+
+    config = tomllib.loads((REPO_ROOT / ".streamlit" / "config.toml").read_text())
+    assert config["client"]["toolbarMode"] == "minimal"
+    assert "COPY .streamlit ./.streamlit" in (REPO_ROOT / "infra" / "app.Dockerfile").read_text()
+    assert ".streamlit" not in (REPO_ROOT / ".dockerignore").read_text().split()
