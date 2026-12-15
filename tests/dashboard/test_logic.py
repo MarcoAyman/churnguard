@@ -90,3 +90,31 @@ def test_tables_show_dashes_minutes_and_scientific_p_values():
     assert "2026-12-15 00:44 UTC" in text and "9.1e-44" in text and "0.3092" in text
     assert "None" not in text and "nan" not in text and "NaT" not in text and layout.MISSING in text
     assert " 954 " in f" {text} ".replace("\n", " ")
+
+
+def test_drift_table_puts_the_latest_status_first():
+    from dashboard.logic import drift_table
+
+    drift = pd.DataFrame(
+        {
+            "run_dir": ["runs/a/", "runs/a/", "runs/b/", "runs/b/"],
+            "subject": ["tenure_months", "city_tier", "tenure_months", "city_tier"],
+            "psi": [0.08, 0.01, 0.25, 0.02],
+            "status": ["none", "none", "critical", "none"],
+        }
+    )
+    shown = drift_table(drift)
+    assert list(shown.columns) == ["status", "runs/a/", "runs/b/"]
+    assert shown.loc["tenure_months", "status"] == "critical" and shown.loc["tenure_months", "runs/b/"] == 0.25
+    assert list(shown.index) == ["tenure_months", "city_tier"]  # highest latest PSI first
+
+
+def test_shap_bars_run_from_the_strongest_feature_down():
+    from dashboard.logic import shap_top
+
+    rows = [
+        {"feature": "a_feature", "mean_abs_shap": 0.1},
+        {"feature": "tenure_months", "mean_abs_shap": 0.9},
+        {"feature": "complain", "mean_abs_shap": 0.4},
+    ]
+    assert shap_top(rows, 2)["feature"].tolist() == ["tenure_months", "complain"]

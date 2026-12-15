@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -36,11 +37,22 @@ def render(db) -> None:
     blocks = {k: v for k, v in model["metrics"].items() if isinstance(v, dict)}
     metrics_table = pd.DataFrame(blocks).T.drop(columns=["set"], errors="ignore").apply(pd.to_numeric, errors="coerce")
     st.dataframe(logic.table(metrics_table), width="stretch")
-    st.json(model["gate_results"], expanded=False)
+    with st.expander("Promotion gate results (model_versions.gate_results)"):
+        st.json(model["gate_results"])
     shap = queries.paths().base / model["artifact_dir"] / "shap_summary.json"
     if shap.exists():
-        top = pd.DataFrame(queries.read_json(shap)["top"]).head(layout.SHAP_TOP)
-        st.bar_chart(top, x="feature", y="mean_abs_shap", height=layout.CHART_HEIGHT)
+        top = logic.shap_top(queries.read_json(shap)["top"], layout.SHAP_TOP)
+        bars = (
+            alt.Chart(top)
+            .mark_bar()
+            .encode(
+                x=alt.X("mean_abs_shap:Q", title="mean |SHAP|"),
+                y=alt.Y("feature:N", sort="-x", title=None, axis=alt.Axis(labelLimit=0)),
+            )
+            .properties(height=layout.CHART_HEIGHT)
+        )
+        st.altair_chart(bars, width="stretch")
+        st.caption(f"Top features by mean |SHAP| ({model['artifact_dir']}shap_summary.json).")
     else:
         st.caption(f"No shap_summary.json under {model['artifact_dir']}.")
     if model["mlflow_run_id"]:

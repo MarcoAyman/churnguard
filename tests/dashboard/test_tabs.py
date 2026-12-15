@@ -47,6 +47,29 @@ def test_ml_tab_shows_the_production_model_from_the_registry(at, settings, test_
     assert kpi["Production model"] == version and kpi["Threshold"] == f"{threshold:.4f}"
 
 
+def test_ml_tab_drift_status_bands_steady_note_and_completed_cohorts(at, settings, test_db):
+    from churnguard.core.config import load_pipeline_config
+
+    psi = load_pipeline_config().section("stage7-monitoring")["psi"]
+    captions = [c.value for c in at.caption]
+    assert any(f"{psi['warning']:g}" in c and f"{psi['critical']:g}" in c and "pipeline.yaml" in c for c in captions)
+    note = next(c for c in captions if "closed cohort" in c)
+    assert not any(ch.isdigit() for ch in note)
+    drift = next(d.value for d in at.dataframe if "status" in d.value.columns and "subject" in d.value.index.names)
+    assert len(drift) > 0
+    with connect(settings, "read", test_db) as conn:
+        completed = {
+            r[0]
+            for r in conn.execute(
+                "SELECT v.run_dir FROM v_cohort_performance v JOIN batch_runs b "
+                "ON b.batch_run_id = v.cohort_batch_run_id WHERE b.status = 'completed'"
+            )
+        }
+    perf = [d.value for d in at.dataframe if "n_labelled" in d.value.columns]
+    assert (set(perf[0]["run_dir"]) if perf else set()) == completed
+    assert any("gate" in e.label.lower() for e in at.expander)
+
+
 def test_eda_tab_reads_feature_stats(at, settings, test_db):
     with connect(settings, "read", test_db) as conn:
         n = conn.execute(

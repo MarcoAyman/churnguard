@@ -101,3 +101,22 @@ def table(frame: pd.DataFrame):
     styler = shown.style.format(na_rep=layout.MISSING, precision=layout.TABLE_PRECISION)
     p_columns = [c for c in shown.columns if c in layout.P_VALUE_COLUMNS]
     return styler.format(fmt_p, subset=p_columns) if p_columns else styler
+
+
+def drift_table(drift: pd.DataFrame) -> pd.DataFrame:
+    """Data-drift PSI per feature (rows) and run (columns, in the order given: run start), with the latest run's
+    status as the first column; features by their latest PSI, highest first."""
+    frame = drift.astype({"psi": float})
+    order = list(dict.fromkeys(frame["run_dir"]))
+    psi = frame.pivot_table(index="subject", columns="run_dir", values="psi")[order]
+    psi = psi.sort_values(order[-1], ascending=False, na_position="last")
+    latest = frame[frame["run_dir"] == order[-1]].set_index("subject")["status"]
+    psi.insert(0, "status", latest.reindex(psi.index))
+    psi.columns.name = None
+    return psi
+
+
+def shap_top(rows: Sequence[Mapping], n: int) -> pd.DataFrame:
+    """The n features with the largest mean |SHAP|, largest first."""
+    frame = pd.DataFrame(list(rows))
+    return frame.sort_values("mean_abs_shap", ascending=False).head(n).reset_index(drop=True)
