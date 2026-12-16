@@ -58,7 +58,7 @@ def run(ctx: StageContext) -> None:
         sizes = ", ".join(f"{fmt_int(v)} of {k}" for k, v in fam.sizes.items())
         s.detail = (
             f"{fmt_int(int(fam.kept_mask.sum()))} families ({sizes}); {fmt_int(fam.links_copy)} copy links, "
-            f"{fmt_int(fam.links_near)} near links"
+            f"{fmt_int(fam.links_near)} near links, {fmt_int(fam.links_any)} any-offset links"
         )
         fam.removed.to_csv(ctx.out("duplicate_families.csv"), index=False)
         ctx.add_output_file(
@@ -145,6 +145,7 @@ def run(ctx: StageContext) -> None:
                 "sizes": fam.sizes,
                 "links_copy": fam.links_copy,
                 "links_near": fam.links_near,
+                "links_any": fam.links_any,
             },
             dedupe=mode,
             exact_pairs_all=exact_all,

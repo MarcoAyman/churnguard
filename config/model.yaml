@@ -82,15 +82,16 @@ stage1-data_cleaning:
     copy_offset: 2815
     near_offset: 1470
     min_shared_numeric: 6
-    min_equal_share: 0.8
-    categorical: [gender, marital_status, city_tier, complain, churn, satisfaction_score,
-                  preferred_payment_mode, preferred_login_device, preferred_order_cat]
+    min_equal_share: 0.7         # v3.0.0: was 0.8; the +1470 copies often change marital_status/satisfaction_score
+    categorical: [gender, city_tier, complain, churn, preferred_payment_mode, preferred_login_device,
+                  preferred_order_cat]
+    any_offset_equal: [cashback_amount]  # third link: any offset, same half, near rule + these equal (non-null)
     numeric: [tenure_months, warehouse_to_home, hour_spend_on_app, number_of_device_registered, number_of_address,
               order_amount_hike_from_last_year, coupon_used, order_count, day_since_last_order, cashback_amount]
   dedupe: one_per_family         # keep_all only in tests/golden/v1.0.0/config_overrides.yaml
   split: {train: 0.70, val: 0.15, test: 0.15, seed: 42}
   pinned:                        # for dataset sha256 db70f1e3...
-    one_per_family: {rows: 2077, split: [1453, 312, 312]}
+    one_per_family: {rows: 1471, split: [1029, 221, 221]}
     keep_all: {rows: 5630, split: [3940, 845, 845]}
 
 stage2-eda:

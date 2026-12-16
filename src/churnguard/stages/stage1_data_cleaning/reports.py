@@ -91,7 +91,7 @@ def cleaning_report(
     rows_out: int,
 ) -> dict:
     """JSON report: {'inspect', 'aliases', 'clip', 'rejected', 'families': {'count', 'sizes', 'links_copy',
-    'links_near'}, 'dedupe', 'leak': {'copies_removed', 'exact_copies_removed', 'exact_pairs_all',
+    'links_near', 'links_any'}, 'dedupe', 'leak': {'copies_removed', 'exact_copies_removed', 'exact_pairs_all',
     'exact_pairs_kept', 'note'}, 'split', 'rows_out'}."""
     return {
         "inspect": inspect,
@@ -103,6 +103,7 @@ def cleaning_report(
             "sizes": {str(k): int(v) for k, v in families["sizes"].items()},
             "links_copy": int(families["links_copy"]),
             "links_near": int(families["links_near"]),
+            "links_any": int(families["links_any"]),
         },
         "dedupe": dedupe,
         "leak": {

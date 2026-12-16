@@ -2,9 +2,13 @@
 
 Rule, on the canonical frame sorted by customer_id (position i):
   1. copy link: row i and row i + copy_offset (2,815) are the same customer.
-  2. near link: rows i and i + near_offset (1,470) in the same half, all 9 categoricals equal, at least
-     min_shared_numeric (6) numerics non-null in both and at least min_equal_share (80%) of those equal.
-Union-find joins the links. One row per family is kept: the first (lowest customer_id).
+  2. near link: rows i and i + near_offset (1,470) in the same half pass the near rule: the 7 categoricals
+     equal (not marital_status / satisfaction_score, which the copies often change), at least
+     min_shared_numeric (6) numerics non-null in both and at least min_equal_share (70%) of those equal.
+  3. any-offset link: two rows at any distance in the same half pass the near rule and are equal (non-null)
+     on every any_offset_equal column (cashback_amount, near-continuous). It joins the duplicates whose offset
+     drifts away from 1,470; on shuffled numerics it links nothing (tests/stage1_data_cleaning).
+Union-find joins the links (transitive). One row per family is kept: the first (lowest customer_id).
 Port of number_audit_scripts/lib/common.py:120-152.
 """
 
@@ -24,6 +28,7 @@ class FamilyResult:
     kept_mask: np.ndarray  # True on the first row of each family
     links_copy: int
     links_near: int
+    links_any: int
     sizes: dict[int, int]  # family size -> number of families
     removed: pd.DataFrame  # duplicate_families.csv
 
@@ -47,16 +52,38 @@ def find_families(frame: pd.DataFrame, cfg: Mapping) -> FamilyResult:
     for i in range(min(k, n - k)):
         parent[find(i + k)] = find(i)
         links_copy += 1
+    link_of: dict[int, str] = {}  # row -> label of the first link that joined it as the higher row
+
+    def numerics_match(i: int, j: int) -> bool:
+        a, b = num[i], num[j]
+        both = ~np.isnan(a) & ~np.isnan(b)
+        return bool(both.sum() >= cfg["min_shared_numeric"] and (a[both] == b[both]).mean() >= cfg["min_equal_share"])
+
+    def join(i: int, j: int, label: str) -> None:
+        parent[find(j)] = find(i)
+        link_of.setdefault(j, label)
+
+    for i in range(min(k, n - k)):
+        link_of.setdefault(i + k, f"+{k}")
     links_near = 0
     for i in range(n - j_off):
         j = i + j_off
         if (i < k) != (j < k) or codes[i] != codes[j]:
             continue
-        a, b = num[i], num[j]
-        both = ~np.isnan(a) & ~np.isnan(b)
-        if both.sum() >= cfg["min_shared_numeric"] and (a[both] == b[both]).mean() >= cfg["min_equal_share"]:
-            parent[find(j)] = find(i)
+        if numerics_match(i, j):
+            join(i, j, str(j_off))
             links_near += 1
+    links_any = 0
+    equal_cols = list(cfg.get("any_offset_equal", []))
+    if equal_cols:
+        keys = frame[equal_cols].assign(_code=codes, _half=np.arange(n) >= k).dropna()
+        for rows in keys.groupby(list(keys.columns)).indices.values():
+            pos = keys.index.to_numpy()[rows]
+            for x, i in enumerate(pos):
+                for j in pos[x + 1 :]:
+                    if numerics_match(int(i), int(j)):
+                        join(int(i), int(j), "any")
+                        links_any += 1
     roots = np.array([find(i) for i in range(n)])
     first_pos = pd.Series(np.arange(n)).groupby(roots).transform("min").to_numpy()
     ids = frame["customer_id"].to_numpy()
@@ -71,12 +98,12 @@ def find_families(frame: pd.DataFrame, cfg: Mapping) -> FamilyResult:
             "family_id": family_id[removed_pos],
             "customer_id": ids[removed_pos],
             "kept_customer_id": family_id[removed_pos],
-            "link": [f"+{k}" if p >= k else str(j_off) for p in removed_pos],
+            "link": [link_of.get(int(p), "chain") for p in removed_pos],
             "family_size": [size_of[f] for f in family_id[removed_pos]],
             "exact": [bool(values.iloc[[p, first_pos[p]]].duplicated().iloc[1]) for p in removed_pos],
         }
     )
-    return FamilyResult(family_id, kept_mask, links_copy, links_near, sizes, removed)
+    return FamilyResult(family_id, kept_mask, links_copy, links_near, links_any, sizes, removed)
 
 
 def near_pairs(frame: pd.DataFrame, cfg: Mapping) -> pd.DataFrame:
