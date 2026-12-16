@@ -87,12 +87,22 @@ def test_registered_as_staging_with_a_warn(stage5, training_run_factory):
     assert "  status  WARN" in text and "model_versions" in text
     card = (folder / "model_card.md").read_text()
     for text in (
-        "5 exact pairs remain",
-        "Small test split: 312 rows, 50 churners: one churner moves recall by 0.02",
-        "Test precision 0.548 is below the 0.60 floor met on validation",
-        "Tenure-0 customers hold 192 of the 336 churners and are never scored",
+        "0 exact pairs remain",
+        "Small test split: 221 rows, 36 churners: one churner moves recall by 0.03",
+        "Test precision 0.500 is below the 0.60 floor met on validation",
+        "Test recall 0.694 is below the 0.80 target met on validation",
+        "Tenure-0 customers hold 137 of the 238 churners and are never scored",
         "Constant input kept for v1 parity: order_value_declining_flag",
-        "mean of the complain rates (0.2129)",
+        "Unseen levels of a target-encoded column fall back to that column's own train churn rate",
+        "Target encoding is not smoothed: each level gets its raw train churn rate",
+        "## Parameter selection",
+        "| tuned | 0.9005 | 0.7778 (28/36) | 0.6087 | 0.3616 |",
+        "| v1 (chosen) | 0.9113 | 0.8056 (29/36) | 0.6042 | 0.3802 |",
+        "best mean CV recall of 0.462",
+        "the margin is one churner",
+        "validation metrics are optimistic; the test split is the only unbiased figure",
+        "computed but never read or used",
+        "read by 1 distinct models",
         "passthrough city_tier is still standard scaled",
     ):
         assert text in card, text

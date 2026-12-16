@@ -34,6 +34,7 @@ def render_model_card(
     stage: str,
     test_looks: int | None = None,
     limits: Sequence[str] = (),
+    selection: Mapping | None = None,
 ) -> str:
     """Markdown: title, stage, the run that trained it, input count, data (attribution + leak), threshold and tiers,
     val and test tables, the test-look count, top features, limits (the computed `limits` lines, then cost and
@@ -92,3 +93,32 @@ def render_model_card(
         "",
     ]
     return "\n".join(lines)
+
+
+def _selection_lines(sel: Mapping) -> list[str]:
+    """'Parameter selection' section from config stage4-training.selection: both candidates on validation."""
+    lines = [
+        "## Parameter selection",
+        "",
+        f"One --tune run on this train split (5-fold CV) reached a best mean CV recall of {sel['tune_cv_recall']:.3f} "
+        "at the precision floor. Both candidates were compared on validation before the single test look:",
+        "",
+        "| candidate | val AUC | val recall | val precision | threshold |",
+        "|---|---|---|---|---|",
+    ]
+    for name, c in sel["candidates"].items():
+        label = f"{name} (chosen)" if name == sel["chosen"] else name
+        lines.append(
+            f"| {label} | {c['auc']:.4f} | {c['recall']:.4f} ({c['hits']}/{c['churners']}) | {c['precision']:.4f} | "
+            f"{c['threshold']:.4f} |"
+        )
+    lines += [
+        "",
+        f"The {sel['chosen']} params were frozen; the margin is one churner. Validation chose both the params and the "
+        "threshold, so validation metrics are optimistic; the test split is the only unbiased figure. The tune run "
+        "also wrote test-split outputs to the test database: they were computed but never read or used and were "
+        "deleted. Params, threshold and gates were locked before the test look; the test numbers are published "
+        "as they came, with no re-selection.",
+        "",
+    ]
+    return lines

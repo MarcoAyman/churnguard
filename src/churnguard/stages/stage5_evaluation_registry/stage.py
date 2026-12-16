@@ -382,6 +382,9 @@ def run(ctx: StageContext) -> None:
         floor = float(s4["threshold"]["precision_floor"])
         relation = "is below" if test["precision"] < floor else "meets"
         limits.append(f"Test precision {test['precision']:.3f} {relation} the {floor:.2f} floor met on validation")
+        target = float(s4["threshold"]["recall_target"])
+        relation = "is below" if test["recall"] < target else "meets"
+        limits.append(f"Test recall {test['recall']:.3f} {relation} the {target:.2f} target met on validation")
         everyone = pd.concat(ctx.training_rows().values())
         zero_churn = int(everyone.loc[everyone["tenure_months"] == 0, "churn"].sum())
         limits.append(
@@ -392,13 +395,13 @@ def run(ctx: StageContext) -> None:
         constants = feature_tests.loc[feature_tests["constant"], "feature"].tolist()
         if constants:
             limits.append(f"Constant input kept for v1 parity: {', '.join(constants)}")
-        rates = _read(ctx, S3, "fitted_transforms.json")["complain_rates"]
-        limits.append(
-            "Unseen levels of a target-encoded column get the mean of the complain rates "
-            f"({sum(rates.values()) / len(rates):.4f}), kept for v1 parity"
-        )
+        limits.append("Unseen levels of a target-encoded column fall back to that column's own train churn rate")
+        limits.append("Target encoding is not smoothed: each level gets its raw train churn rate (kept as is)")
         passthrough = ctx.config.section(S3)["passthrough"]
         limits.append(f"The passthrough {', '.join(passthrough)} is still standard scaled")
+        selection = ctx.config.section(S4).get("selection")
+        if selection is not None and selection["version"] != version:
+            selection = None
         card = render_model_card(
             version=version,
             trained_by=trained_by,
@@ -413,6 +416,7 @@ def run(ctx: StageContext) -> None:
             stage=registered_stage,
             test_looks=test_looks,
             limits=limits,
+            selection=selection,
         )
         ctx.out("model_card.md").write_text(card, encoding="utf-8")
         ctx.add_output_file("model_card.md", role="report")

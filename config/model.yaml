@@ -136,12 +136,13 @@ stage3-feature_engineering:
   satisfaction_dissatisfied_threshold: 3
   expected_inputs: 38
   golden_feature_names: tests/golden/v1.0.0/feature_names.json
-  pinned_x_train_sha16: {one_per_family: 81610685f4579b8a, keep_all: 85236f63b25a6bf4}
+  pinned_x_train_sha16: {one_per_family: 2d96a99b471e476f, keep_all: 85236f63b25a6bf4}
 
 stage4-training:
-  version: v2.0.0
+  version: v3.0.0
   algorithm: xgboost
-  hyperparameters:              # frozen v1 Optuna result; scale_pos_weight is computed from train labels
+  hyperparameters:              # frozen v1 Optuna result, kept for v3.0.0 on val (selection below);
+                                # scale_pos_weight is computed from train labels
     max_depth: 7
     learning_rate: 0.029371577172626635
     n_estimators: 222
@@ -170,6 +171,13 @@ stage4-training:
       reg_alpha: {type: float, low: 0.0001, high: 1.0, log: true}
       reg_lambda: {type: float, low: 0.0001, high: 1.0, log: true}
   threshold: {recall_target: 0.80, precision_floor: 0.60}
+  selection:                    # v3.0.0: one --tune run vs the v1 params, compared on val before the test look
+    version: v3.0.0
+    tune_cv_recall: 0.462       # best mean 5-fold CV recall at the precision floor (20 trials, 7 pruned)
+    chosen: v1
+    candidates:                 # val numbers of each candidate (scratch runs on the test DB, stage 4 only for v1)
+      tuned: {auc: 0.9005, recall: 0.7778, hits: 28, churners: 36, precision: 0.6087, threshold: 0.3616}
+      v1: {auc: 0.9113, recall: 0.8056, hits: 29, churners: 36, precision: 0.6042, threshold: 0.3802}
   tiers: {medium_offset: 0.15, medium_floor_min: 0.05}
   cost: {false_negative: 150, false_positive: 15}        # EUR, an assumption from the v1 spec
   legacy_cost: {false_negative: 5, false_positive: 1}    # v1 business_cost_score
