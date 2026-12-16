@@ -86,3 +86,18 @@ def test_bundle_save_load_gives_identical_bytes(tmp_path):
     path.write_text(json.dumps({**data, "format": "churnguard.feature_bundle/1"}))
     with pytest.raises(ValueError, match="feature_bundle/2"):
         FeatureBundle.load(path)
+
+
+def test_unseen_level_falls_back_to_the_column_train_churn_rate():
+    train = _train()
+    train.loc[train.index[:20], "marital_status"] = np.nan  # each column's own rate uses its non-null rows
+    eng = FeatureEngineer(FeatureSpec.from_section(SEC)).fit(train)
+    new = train.head(2).copy()
+    new["preferred_order_cat"] = "Unseen"
+    new["marital_status"] = "Unseen"
+    out = eng.transform(new)
+    assert out["order_cat_risk"].tolist() == pytest.approx([train["churn"].mean()] * 2)
+    marital = train.loc[train["marital_status"].notna(), "churn"].mean()
+    assert out["marital_risk"].tolist() == pytest.approx([marital] * 2)
+    again = FeatureEngineer.from_dict(eng.spec, json.loads(json.dumps(eng.to_dict())))
+    assert again.transform(new)["marital_risk"].tolist() == pytest.approx([marital] * 2)

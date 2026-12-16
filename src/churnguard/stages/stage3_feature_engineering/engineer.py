@@ -90,6 +90,7 @@ class FeatureEngineer:
     def __init__(self, spec: FeatureSpec) -> None:
         self.spec = spec
         self.target_rates: dict[str, dict] = {}
+        self.fallback_rates: dict[str, float] = {}  # per column: train churn rate over its non-null rows
         self.warehouse_log_median: float | None = None
         self.address_iqr_cap: float | None = None
 
@@ -104,6 +105,7 @@ class FeatureEngineer:
     def fit(self, frame: pd.DataFrame) -> FeatureEngineer:
         for col in self.spec.target_encoded:
             self.target_rates[col] = frame.groupby(col)[TARGET].mean().to_dict()
+            self.fallback_rates[col] = float(frame.loc[frame[col].notna(), TARGET].mean())
         self.warehouse_log_median = float(np.log1p(frame["warehouse_to_home"]).median())
         q1 = frame["number_of_address"].quantile(0.25)
         q3 = frame["number_of_address"].quantile(0.75)
@@ -125,10 +127,11 @@ class FeatureEngineer:
     # -- groups ------------------------------------------------------------------------------------------------
 
     def _target_encoding(self, x: pd.DataFrame) -> pd.DataFrame:
-        # Unseen categories fall back to the mean of the complain rates (v1 behaviour, kept for parity).
-        overall = float(np.mean(list(self.target_rates["complain"].values())))
+        # Unseen categories fall back to the column's own train churn rate (v3.0.0; v1/v2 used the mean of the
+        # complain rates for every column, which bundles saved without fallback_rates still reproduce).
+        legacy = float(np.mean(list(self.target_rates["complain"].values())))
         for src, dst in self.spec.target_encoded.items():
-            x[dst] = x[src].map(self.target_rates[src]).fillna(overall)
+            x[dst] = x[src].map(self.target_rates[src]).fillna(self.fallback_rates.get(src, legacy))
         return x
 
     def _financial_stress(self, x: pd.DataFrame) -> pd.DataFrame:
@@ -176,6 +179,7 @@ class FeatureEngineer:
             "target_rates": {
                 col: [[k, float(v)] for k, v in rates.items()] for col, rates in self.target_rates.items()
             },
+            "fallback_rates": self.fallback_rates,
             "warehouse_log_median": self.warehouse_log_median,
             "address_iqr_cap": self.address_iqr_cap,
         }
@@ -185,6 +189,7 @@ class FeatureEngineer:
         eng = cls(spec)
         # Stored as [key, rate] pairs so int keys (complain 0/1) keep their type through JSON.
         eng.target_rates = {col: {k: v for k, v in pairs} for col, pairs in data["target_rates"].items()}
+        eng.fallback_rates = {col: float(v) for col, v in data.get("fallback_rates", {}).items()}
         eng.warehouse_log_median = float(data["warehouse_log_median"])
         eng.address_iqr_cap = float(data["address_iqr_cap"])
         return eng
