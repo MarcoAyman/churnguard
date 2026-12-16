@@ -28,7 +28,8 @@ def test_test_metrics_once(stage5):
     assert (t["true_positives"], t["false_positives"], t["false_negatives"], t["true_negatives"]) == (25, 25, 11, 160)
     assert (t["flagged"], t["cost_eur"], t["business_cost_score"]) == (50, 2025, 80)
     s = json.loads((folder / "test_metrics.json").read_text())["test_scoreable"]
-    assert (s["n_samples"], s["n_churned"], s["flagged"], s["recall"], s["precision"]) == (186, 19, 22, pytest.approx(8 / 19), pytest.approx(8 / 22))
+    assert (s["n_samples"], s["n_churned"], s["flagged"]) == (186, 19, 22)
+    assert (s["recall"], s["precision"]) == (pytest.approx(8 / 19), pytest.approx(8 / 22))
     assert s["auc_roc"] == pytest.approx(0.8200441222817522, abs=TOL)
     cost = pd.read_csv(folder / "cost_report.csv", dtype={"weights": str}).set_index(["split", "subset", "weights"])
     assert cost.loc[("test", "all", "150/15"), ["model_cost", "nobody_churns_cost"]].tolist() == [2025, 5400]

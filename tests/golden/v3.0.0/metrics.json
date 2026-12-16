@@ -1,0 +1,76 @@
+{
+  "version": "v3.0.0",
+  "algorithm": "xgboost",
+  "threshold": 0.38017091155052185,
+  "val": {
+    "set": "val",
+    "n_samples": 221,
+    "n_churned": 36,
+    "auc_roc": 0.9112612612612613,
+    "pr_auc": 0.7861319930689893,
+    "brier_score": 0.07913286941691187,
+    "threshold": 0.38017091155052185,
+    "recall": 0.8055555555555556,
+    "precision": 0.6041666666666666,
+    "f1": 0.6904761904761905,
+    "true_positives": 29,
+    "false_positives": 19,
+    "true_negatives": 166,
+    "false_negatives": 7,
+    "cost_eur": 1335,
+    "business_cost_score": 54,
+    "flagged": 48
+  },
+  "test": {
+    "set": "test",
+    "n_samples": 221,
+    "n_churned": 36,
+    "auc_roc": 0.871021021021021,
+    "pr_auc": 0.6870391159692866,
+    "brier_score": 0.10331302846336791,
+    "threshold": 0.38017091155052185,
+    "recall": 0.6944444444444444,
+    "precision": 0.5,
+    "f1": 0.5813953488372093,
+    "true_positives": 25,
+    "false_positives": 25,
+    "true_negatives": 160,
+    "false_negatives": 11,
+    "cost_eur": 2025,
+    "business_cost_score": 80,
+    "flagged": 50
+  },
+  "gates": {
+    "passed": true,
+    "gates": [
+      {
+        "name": "auc_roc",
+        "value": 0.9112612612612613,
+        "limit": 0.85,
+        "passed": true
+      },
+      {
+        "name": "recall",
+        "value": 0.8055555555555556,
+        "limit": 0.8,
+        "passed": true
+      },
+      {
+        "name": "precision",
+        "value": 0.6041666666666666,
+        "limit": 0.6,
+        "passed": true
+      }
+    ],
+    "warnings": [
+      {
+        "name": "train_val_auc_gap",
+        "value": 0.08609316222643226,
+        "limit": 0.05,
+        "message": "train-val AUC gap 0.086 >= 0.05 (a WARN, not a gate)"
+      }
+    ]
+  },
+  "train_auc": 0.9973544234876935,
+  "pinned_from": "20261216-091500_training_c8359c39"
+}
