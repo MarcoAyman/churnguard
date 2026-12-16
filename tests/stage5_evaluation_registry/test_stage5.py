@@ -121,7 +121,7 @@ def test_a_second_run_reports_the_same_model(stage5, settings):
     assert f"- Trained by run: {run_dir.split('/')[1]}" in card and result.run_id not in card
     first = json.loads((stage5[1] / "test_metrics.json").read_text())["test_looks"]
     looks = json.loads((result.run_dir / "stage5-evaluation_registry" / "test_metrics.json").read_text())["test_looks"]
-    assert first >= 1 and looks > first and f"read {looks} times by stage 5" in card
+    assert first >= 1 and looks == first and f"read by {looks} " in card  # same frozen model: no new look
 
 
 def test_a_rerun_fails_when_the_registered_row_differs(stage5, settings):
@@ -159,7 +159,10 @@ def test_a_tuned_run_registers_the_next_minor(stage5, settings, tmp_path):
     )
     assert result.exit_code in (0, 2)  # 2 when the 2-trial model misses a gate (registered as rejected)
     m = read_manifest(result.run_dir / "stage4-training" / "manifest.json")
-    assert m["model_version"] == "v2.1.0"
+    assert m["model_version"] == "v3.1.0"
+    first = json.loads((stage5[1] / "test_metrics.json").read_text())["test_looks"]
+    tuned = json.loads((result.run_dir / "stage5-evaluation_registry" / "test_metrics.json").read_text())
+    assert tuned["test_looks"] == first + 1  # a new model is a new look
     params = json.loads((result.run_dir / "stage4-training" / "params.json").read_text())["params"]
     assert (params["random_state"], params["eval_metric"]) == (7, "auc")
     trials = pd.read_csv(result.run_dir / "stage4-training" / "optuna_trials.csv")

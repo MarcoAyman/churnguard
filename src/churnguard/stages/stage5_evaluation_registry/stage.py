@@ -123,13 +123,15 @@ def run(ctx: StageContext) -> None:
         )
         preds.to_parquet(ctx.out("test_predictions.parquet"), index=False)
         ctx.add_output_file("test_predictions.parquet", role="artifact", rows=len(preds), columns=preds.shape[1])
-        s.payload = {"dataset_sha256": ctx.dataset_sha256, "test_rows": int(len(y_test))}
-        with ctx.connect() as conn:  # earlier completed looks at this dataset's test split, plus this one
-            test_looks = 1 + int(
+        looked_model = _output_sha(ctx.stage_manifest(S4), "model.ubj")
+        s.payload = {"dataset_sha256": ctx.dataset_sha256, "test_rows": int(len(y_test)), "model_sha256": looked_model}
+        with ctx.connect() as conn:  # distinct models that looked at this dataset's test split, this one included
+            test_looks = int(
                 conn.execute(
-                    "SELECT count(*) FROM pipeline_events WHERE stage = %s AND kind = 'step' AND step = 'test_once' "
-                    "AND level <> 'error' AND payload->>'dataset_sha256' = %s",
-                    (ctx.spec.name, ctx.dataset_sha256),
+                    "SELECT count(DISTINCT m) FROM (SELECT COALESCE(payload->>'model_sha256', event_id::text) AS m "
+                    "FROM pipeline_events WHERE stage = %s AND kind = 'step' AND step = 'test_once' "
+                    "AND level <> 'error' AND payload->>'dataset_sha256' = %s UNION ALL SELECT %s) looks",
+                    (ctx.spec.name, ctx.dataset_sha256, looked_model),
                 ).fetchone()[0]
             )
         _json(

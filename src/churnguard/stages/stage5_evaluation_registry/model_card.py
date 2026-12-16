@@ -72,11 +72,13 @@ def render_model_card(
     ]
     if test_looks is not None:
         lines += [
-            f"Test once is a convention, not a lock: this dataset's test split has been read {test_looks} times by "
-            "stage 5 (every rerun and every --tune version reads it again; its numbers never choose a model or a "
-            "threshold).",
+            f"Test once is a convention, not a lock: this dataset's test split has been read by {test_looks} "
+            "distinct models in stage 5 (a rerun of the same frozen model is not a new look; every --tune version "
+            "is; its numbers never choose a model or a threshold).",
             "",
         ]
+    if selection is not None:
+        lines += _selection_lines(selection)
     lines += ["## Top features (mean absolute SHAP on train)", ""]
     lines += [f"{i}. {name}" for i, name in enumerate(top_features, start=1)]
     lines += [
