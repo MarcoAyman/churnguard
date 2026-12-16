@@ -12,26 +12,26 @@
   },
   "format": "churnguard.results/1",
   "last_cohort": {
-    "business_cost_eur": 3630.0,
+    "business_cost_eur": 3165.0,
     "n_churned": 72,
     "n_labelled": 858,
-    "precision": 0.5531914893617021,
-    "recall": 0.7222222222222222,
-    "run_dir": "runs/20261215-011225_scoring_0c66be0e/"
+    "precision": 0.5729166666666666,
+    "recall": 0.7638888888888888,
+    "run_dir": "runs/20261215-011231_scoring_0ff2d7ad/"
   },
   "last_scoring": {
     "alerts_raised": 1,
-    "as_of_date": "2027-05-19",
+    "as_of_date": "2027-06-18",
     "customers_scored": 858,
-    "high_count": 96,
-    "low_count": 641,
-    "max_psi": 0.2783144739478167,
+    "high_count": 93,
+    "low_count": 643,
+    "max_psi": 0.3092083575783243,
     "max_psi_feature": "tenure_months",
-    "medium_count": 121,
+    "medium_count": 122,
     "onboarding_count": 78,
     "rows_quarantined": 18,
     "rows_received": 954,
-    "run_dir": "runs/20261215-011231_scoring_0ff2d7ad/"
+    "run_dir": "runs/20261215-015323_scoring_a512302b/"
   },
   "model": {
     "medium_floor": 0.10968611240386963,
@@ -108,6 +108,14 @@
       "max_psi": 0.2783144739478167,
       "max_psi_feature": "tenure_months",
       "share_high": 0.11188811188811189
+    },
+    {
+      "alerts_raised": 1,
+      "as_of_date": "2027-06-18",
+      "customers_scored": 858,
+      "max_psi": 0.3092083575783243,
+      "max_psi_feature": "tenure_months",
+      "share_high": 0.10839160839160839
     }
   ]
 }
