@@ -15,7 +15,7 @@ from churnguard.core.paths import Paths
 BEGIN, END = "<!-- results:begin -->", "<!-- results:end -->"
 FORMAT = "churnguard.results/1"
 METRIC_KEYS = ("auc_roc", "recall", "precision", "n_samples", "n_churned", "flagged")
-METRIC_BLOCKS = ("val_scoreable", "test", "test_scoreable")
+METRIC_BLOCKS = ("val", "val_scoreable", "test", "test_scoreable")
 INGEST, CLEANING = "stage0-ingest", "stage1-data_cleaning"
 # Shown under the scoring-runs table and on the dashboard's ML tab; it must stay free of numbers.
 STEADY_NOTE = (
@@ -60,8 +60,31 @@ def _dataset(conn, paths: Paths, trained_by: str | None) -> dict | None:
             "val_rows": cleaning.get("val_rows"),
             "test_rows": cleaning.get("test_rows"),
             "churn_rate": cleaning.get("churn_rate"),
+            **_tenure0_churners(conn),
         }
     return None
+
+
+def _tenure0_churners(conn) -> dict:
+    """Churners of the production model's dataset with tenure 0: they go to onboarding and are never scored."""
+    row = _one(
+        conn,
+        "SELECT count(*) FILTER (WHERE t.churned AND t.tenure_months = 0) AS tenure0_churners, "
+        "count(*) FILTER (WHERE t.churned) AS churners FROM training_rows t JOIN model_versions m "
+        "ON m.data_source_sha256 = t.dataset_sha256 WHERE m.stage = 'production'",
+    )
+    return row or {}
+
+
+def _test_bounds(paths: Paths, dataset: dict | None) -> dict | None:
+    """The training run's single test look against the recall target and precision floor met on validation."""
+    if not dataset:
+        return None
+    path = paths.base / dataset["run_dir"] / "stage5-evaluation_registry" / "test_metrics.json"
+    if not path.exists():
+        return None
+    floors = json.loads(path.read_text(encoding="utf-8"))["floors_on_test"]
+    return {k: {f: floors[k][f] for f in ("value", "bound", "met")} for k in ("recall", "precision")}
 
 
 def collect(conn, paths: Paths | None = None) -> dict:
@@ -100,9 +123,10 @@ def collect(conn, paths: Paths | None = None) -> dict:
         for row in trend.fetchall()
     ]
     metrics = model["metrics"]
+    dataset = _dataset(conn, paths, model["trained_by"])
     return {
         "format": FORMAT,
-        "dataset": _dataset(conn, paths, model["trained_by"]),
+        "dataset": dataset,
         "model": {
             "version": model["version"],
             "threshold": model["decision_threshold"],
@@ -114,6 +138,7 @@ def collect(conn, paths: Paths | None = None) -> dict:
                 for block in METRIC_BLOCKS
                 if block in metrics
             },
+            "test_bounds": _test_bounds(paths, dataset),
         },
         "last_scoring": None
         if scoring is None
@@ -148,8 +173,13 @@ def render(results: Mapping) -> str:
             f"| Unique customers kept | {_fmt(d['customers'])} |",
             f"| Split train / val / test | {_fmt(d['train_rows'])} / {_fmt(d['val_rows'])} / {_fmt(d['test_rows'])} |",
             f"| Churn rate | {_fmt(d['churn_rate'])} |",
-            "",
         ]
+        if d.get("churners") is not None:
+            lines.append(
+                f"| Tenure-0 churners (onboarding, never scored) | {_fmt(d['tenure0_churners'])} of "
+                f"{_fmt(d['churners'])} |"
+            )
+        lines.append("")
     m = results["model"]
     lines += [
         "| Model | Value |",
@@ -164,6 +194,16 @@ def render(results: Mapping) -> str:
                 f"| {block} AUC / recall / precision | {_fmt(b.get('auc_roc'))} / {_fmt(b.get('recall'))} / "
                 f"{_fmt(b.get('precision'))} |"
             )
+    bounds = m.get("test_bounds")
+    if bounds:
+        lines.append(
+            "| Test vs the bounds met on val | "
+            + "; ".join(
+                f"{k} {_fmt(bounds[k]['value'])} vs {bounds[k]['bound']:.2f}: {'met' if bounds[k]['met'] else 'missed'}"
+                for k in ("recall", "precision")  # fixed order: latest.json is written with sorted keys
+            )
+            + " |"
+        )
     s = results["last_scoring"]
     if s:
         lines += [

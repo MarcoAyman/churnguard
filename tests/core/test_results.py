@@ -92,3 +92,17 @@ def test_collect_reads_runs_not_literals(project_runs, settings, test_db):
     assert results["dataset"]["raw_rows"] > results["dataset"]["customers"]
     assert cohort_status in (None, "completed")
     assert render(results).count("|") > 0
+
+
+def test_render_shows_full_validation_the_test_bounds_and_the_tenure0_churners():
+    results = json.loads(LATEST.read_text())
+    results["model"]["val"] = {"auc_roc": 0.91, "recall": 0.81, "precision": 0.6}
+    results["model"]["test_bounds"] = {
+        "recall": {"value": 0.69, "bound": 0.8, "met": False},
+        "precision": {"value": 0.61, "bound": 0.6, "met": True},
+    }
+    results["dataset"].update(tenure0_churners=137, churners=238)
+    text = render(results)
+    assert "| val AUC / recall / precision | 0.9100 / 0.8100 / 0.6000 |" in text
+    assert "| Test vs the bounds met on val | recall 0.6900 vs 0.80: missed; precision 0.6100 vs 0.60: met |" in text
+    assert "| Tenure-0 churners (onboarding, never scored) | 137 of 238 |" in text
