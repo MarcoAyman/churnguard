@@ -69,8 +69,8 @@ def _registered(tmp_path):
         "model_sha256": sha["model.ubj"],
         "bundle_sha256": sha["feature_bundle.json"],
         "reference_profile_sha256": sha["reference_profile.json"],
-        "decision_threshold": 0.25968611240386963,
-        "medium_floor": 0.10968611240386963,
+        "decision_threshold": 0.38017091155052185,
+        "medium_floor": 0.23017091155052186,
         "manifest_sha256": sha256_file(final / "manifest.json"),
         "artifact_dir": "models/registry/v2.0.0/",
     }

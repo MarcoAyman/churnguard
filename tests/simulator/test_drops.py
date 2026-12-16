@@ -21,7 +21,7 @@ def test_first_drop_then_a_month_with_outcomes(settings, test_db, training_run_f
     state = json.loads((paths.sim_dir / "state.json").read_text())
     tag = state["tag"]
     bad = drop["CustomerID"].str.contains("-BAD")
-    size = 312 * SIM["copies"]
+    size = 221 * SIM["copies"]
     assert (~bad).sum() == size and bad.sum() == max(1, int(size * SIM["bad_row_share"]))
     assert drop.loc[~bad, "CustomerID"].str.startswith(f"{tag}-").all()
     assert drop.loc[~bad, ["Tenure", "OrderCount"]].notna().all().all()  # gate fields filled

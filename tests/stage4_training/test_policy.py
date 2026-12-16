@@ -59,7 +59,7 @@ def test_curve_and_medium_floor():
     for row in curve.iloc[[0, len(curve) // 2, -1]].itertuples(index=False):
         m = MetricSet.compute("val", y, p, row.threshold, COST, LEGACY)
         assert (row.flagged, row.cost_150_15, row.cost_5_1) == (m["flagged"], m["cost_eur"], m["business_cost_score"])
-    assert medium_floor(0.25968611240386963, 0.15, 0.05) == pytest.approx(0.10968611240386963, abs=1e-15)
+    assert medium_floor(0.38017091155052185, 0.15, 0.05) == pytest.approx(0.23017091155052186, abs=1e-15)
     assert medium_floor(0.12, 0.15, 0.05) == 0.05
 
 

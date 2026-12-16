@@ -21,21 +21,21 @@ def stage5(training_run_factory):
 def test_test_metrics_once(stage5):
     result, folder, _ = stage5
     t = json.loads((folder / "test_metrics.json").read_text())["test"]
-    assert t["auc_roc"] == pytest.approx(0.914351145038168, abs=TOL)
-    assert (t["recall"], t["precision"]) == (pytest.approx(0.8), pytest.approx(0.547945205479452, abs=1e-12))
-    assert t["pr_auc"] == pytest.approx(0.7456866383725225, abs=TOL)
-    assert t["brier_score"] == pytest.approx(0.07099301030835858, abs=TOL)
-    assert (t["true_positives"], t["false_positives"], t["false_negatives"], t["true_negatives"]) == (40, 33, 10, 229)
-    assert (t["flagged"], t["cost_eur"], t["business_cost_score"]) == (73, 1995, 83)
+    assert t["auc_roc"] == pytest.approx(0.871021021021021, abs=TOL)
+    assert (t["recall"], t["precision"]) == (pytest.approx(25 / 36), pytest.approx(0.5, abs=1e-12))
+    assert t["pr_auc"] == pytest.approx(0.6870391159692866, abs=TOL)
+    assert t["brier_score"] == pytest.approx(0.10331302846336791, abs=TOL)
+    assert (t["true_positives"], t["false_positives"], t["false_negatives"], t["true_negatives"]) == (25, 25, 11, 160)
+    assert (t["flagged"], t["cost_eur"], t["business_cost_score"]) == (50, 2025, 80)
     s = json.loads((folder / "test_metrics.json").read_text())["test_scoreable"]
-    assert (s["n_samples"], s["n_churned"], s["flagged"], s["recall"], s["precision"]) == (262, 25, 36, 0.72, 0.5)
-    assert s["auc_roc"] == pytest.approx(0.9083544303797468, abs=TOL)
+    assert (s["n_samples"], s["n_churned"], s["flagged"], s["recall"], s["precision"]) == (186, 19, 22, pytest.approx(8 / 19), pytest.approx(8 / 22))
+    assert s["auc_roc"] == pytest.approx(0.8200441222817522, abs=TOL)
     cost = pd.read_csv(folder / "cost_report.csv", dtype={"weights": str}).set_index(["split", "subset", "weights"])
-    assert cost.loc[("test", "all", "150/15"), ["model_cost", "nobody_churns_cost"]].tolist() == [1995, 7500]
+    assert cost.loc[("test", "all", "150/15"), ["model_cost", "nobody_churns_cost"]].tolist() == [2025, 5400]
     metrics = json.loads((folder / "test_metrics.json").read_text())
     floors = metrics["floors_on_test"]
-    assert floors["precision"]["met"] is False and floors["precision"]["diff"] == pytest.approx(0.6 - 0.547945205479452)
-    assert floors["recall"]["met"] is True and floors["confusion"] == {"tp": 40, "fp": 33, "fn": 10, "tn": 229}
+    assert floors["precision"]["met"] is False and floors["precision"]["diff"] == pytest.approx(0.6 - 0.5)
+    assert floors["recall"]["met"] is False and floors["confusion"] == {"tp": 25, "fp": 25, "fn": 11, "tn": 160}
     legacy = metrics["legacy_test_gates"]
     assert legacy["passed"] is False and legacy["confusion"] == floors["confusion"]
     preds = pd.read_parquet(folder / "test_predictions.parquet")
@@ -45,11 +45,11 @@ def test_test_metrics_once(stage5):
 def test_fairness(stage5):
     f = pd.read_csv(stage5[1] / "fairness.csv").set_index("level")
     expected = {
-        "Female": (128, 0.75, 0.5172),
-        "Male": (184, 0.8333, 0.5682),
-        "Divorced": (64, 0.7692, 0.625),
-        "Married": (169, 0.8421, 0.4848),
-        "Single": (79, 0.7778, 0.5833),
+        "Female": (83, 0.5833, 0.3889),
+        "Male": (138, 0.75, 0.5625),
+        "Divorced": (64, 0.5556, 0.3333),
+        "Married": (88, 0.5, 0.3636),
+        "Single": (69, 0.8421, 0.6667),
     }
     for level, (n, recall, precision) in expected.items():
         assert f.loc[level, "n"] == n
@@ -60,15 +60,15 @@ def test_registered_as_staging_with_a_warn(stage5, training_run_factory):
     result, folder, text = stage5
     m = read_manifest(folder / "manifest.json")
     assert (result.exit_code, m["level"]) == (0, "warn")
-    assert m["warnings"][0].startswith("train-val AUC gap 0.063")
+    assert m["warnings"][0].startswith("train-val AUC gap 0.086")
     gates = json.loads((folder / "gate_results.json").read_text())
     assert gates["passed"] is True
     assert json.loads((folder / "golden_check.json").read_text())["status"] in ("match", "no_golden")
-    final = result.run_dir.parents[1] / "models" / "registry" / "v2.0.0"
+    final = result.run_dir.parents[1] / "models" / "registry" / "v3.0.0"
     # state at registration time: the shared test DB row is promoted later by promoted_model (tests/api etc.)
     registered = training_run_factory.registrations[result.model_version_id]
     row, events = registered["row"], registered["registry_events"]
-    assert row[:3] == ("staging", True, "models/registry/v2.0.0/") and row[4] == pytest.approx(0.25968611240386963)
+    assert row[:3] == ("staging", True, "models/registry/v3.0.0/") and row[4] == pytest.approx(0.38017091155052185)
     assert events >= 1
     if final.exists():  # the first stage-5 run of the session copied the files
         files = json.loads((final / "manifest.json").read_text())["files"]
@@ -107,8 +107,8 @@ def test_registered_as_staging_with_a_warn(stage5, training_run_factory):
     ):
         assert text in card, text
     assert (
-        "12 near pairs remain among the kept rows (4 across splits: 2 train-val, 1 train-test, 1 val-test; "
-        "1 of them exact)" in card
+        "10 near pairs remain among the kept rows (4 across splits: 1 train-val, 2 train-test, 1 val-test; "
+        "0 of them exact)" in card
     )
 
 
@@ -117,16 +117,16 @@ def test_a_second_run_reports_the_same_model(stage5, settings):
     work = stage5[0].run_dir.parents[1]  # the registry copy lives in the first run's work folder
     result = run_training(RunOptions(database="test", mlflow=False), settings=settings, paths=Paths(work=work), out=out)
     assert result.exit_code == 0
-    assert "same sha256 as registered v2.0.0; 7 registry files and row verified" in out.getvalue()
+    assert "same sha256 as registered v3.0.0; 7 registry files and row verified" in out.getvalue()
     from churnguard.core.db import connect
 
     with connect(settings, "app", settings.test_db) as conn:
         run_dir = conn.execute(
             "SELECT b.run_dir FROM model_versions m JOIN batch_runs b ON b.batch_run_id = m.trained_by_run_id "
-            "WHERE m.version = 'v2.0.0'"
+            "WHERE m.version = 'v3.0.0'"
         ).fetchone()[0]
     metrics = json.loads((result.run_dir / "stage5-evaluation_registry" / "metrics.json").read_text())
-    assert metrics["version"] == "v2.0.0" and metrics["test"]["auc_roc"] == pytest.approx(0.914351145038168)
+    assert metrics["version"] == "v3.0.0" and metrics["test"]["auc_roc"] == pytest.approx(0.871021021021021)
     card = (result.run_dir / "stage5-evaluation_registry" / "model_card.md").read_text()
     assert f"- Trained by run: {run_dir.split('/')[1]}" in card and result.run_id not in card
     first = json.loads((stage5[1] / "test_metrics.json").read_text())["test_looks"]
@@ -137,9 +137,9 @@ def test_a_second_run_reports_the_same_model(stage5, settings):
 def test_a_rerun_fails_when_the_registered_row_differs(stage5, settings):
     from churnguard.core.db import connect
 
-    sql = "UPDATE model_versions SET medium_floor = %s WHERE version = 'v2.0.0'"
+    sql = "UPDATE model_versions SET medium_floor = %s WHERE version = 'v3.0.0'"
     with connect(settings, "app", settings.test_db, autocommit=True) as conn:
-        floor = conn.execute("SELECT medium_floor FROM model_versions WHERE version = 'v2.0.0'").fetchone()[0]
+        floor = conn.execute("SELECT medium_floor FROM model_versions WHERE version = 'v3.0.0'").fetchone()[0]
         conn.execute(sql, (floor + 1e-9,))
     try:
         out = io.StringIO()
@@ -181,5 +181,5 @@ def test_a_tuned_run_registers_the_next_minor(stage5, settings, tmp_path):
     from churnguard.core.db import connect
 
     with connect(settings, "app", settings.test_db) as conn:
-        stage = conn.execute("SELECT stage::text FROM model_versions WHERE version = 'v2.1.0'").fetchone()[0]
+        stage = conn.execute("SELECT stage::text FROM model_versions WHERE version = 'v3.1.0'").fetchone()[0]
     assert stage == ("staging" if result.exit_code == 0 else "rejected")

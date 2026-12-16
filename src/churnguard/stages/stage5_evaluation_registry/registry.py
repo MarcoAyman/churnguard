@@ -61,7 +61,7 @@ def stage_files(
 
 
 def finalize_staging(staging: Path, registry_dir: Path, version: str) -> Path:
-    """os.rename to registry_dir/<version>; RegistryError('models/registry/v2.0.0 already exists') if present."""
+    """os.rename to registry_dir/<version>; RegistryError('models/registry/v3.0.0 already exists') if present."""
     final = Path(registry_dir) / version
     if final.exists():
         raise RegistryError(f"models/registry/{version} already exists")

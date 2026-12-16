@@ -15,7 +15,7 @@ def _manifest(stage, *, status="completed", level="ok", inputs=(), outputs=(), n
         "next": list(nxt),
         "warnings": ["unseen categories"] if level == "warn" else [],
         "error": error,
-        "metrics": {"scored": 262, "flagged_share": 0.137},
+        "metrics": {"scored": 186, "flagged_share": 0.137},
         "steps": list(steps),
     }
 
@@ -26,7 +26,7 @@ M6 = _manifest(
     outputs=[
         {"kind": "file", "path": "contract_report.json", "sha256": "b" * 64, "role": "report"},
         {"kind": "file", "path": "predictions.csv", "sha256": "c" * 64, "role": "export", "primary": True},
-        {"kind": "db", "table": "predictions", "role": "truth", "rows_written": 262},
+        {"kind": "db", "table": "predictions", "role": "truth", "rows_written": 186},
     ],
     nxt=[
         {
@@ -40,7 +40,7 @@ M7 = _manifest(
     "stage7-monitoring",
     inputs=[
         {"kind": "file", "path": "stage6-batch_scoring/contract_report.json", "sha256": "b" * 64},
-        {"kind": "db", "table": "predictions", "rows": 262},
+        {"kind": "db", "table": "predictions", "rows": 186},
     ],
 )
 
@@ -51,9 +51,9 @@ def test_finished_pane_has_input_steps_measures_output_and_handoff():
     assert view.state == "OK" and text.splitlines()[0] == "stage6-batch_scoring · OK · 1.5 s"  # no dash ruler
     for block in ("INPUT", "STEPS", "MEASURES", "OUTPUT"):
         assert f"\n{block}\n" in text
-    assert "landing/incoming/customers_2027-01-19.csv" in text and "predictions +262" in text
+    assert "landing/incoming/customers_2027-01-19.csv" in text and "predictions +186" in text
     assert "next: stage7-monitoring reads predictions (this run), stage6-batch_scoring/contract_report.json" in text
-    assert "scored" in text and "262" in text
+    assert "scored" in text and "186" in text
 
 
 def test_running_pane_comes_from_events():
@@ -141,7 +141,7 @@ def test_pane_text_fits_a_narrow_pane_without_cutting_numbers_or_file_names():
     lines = pane_text(view, width=width).splitlines()
     assert max(len(line) for line in lines) <= width
     words = [line.split() for line in lines]
-    assert ["bytes", "555,610"] in words and ["scored", "262"] in words  # label then the whole value
+    assert ["bytes", "555,610"] in words and ["scored", "186"] in words  # label then the whole value
     assert ["correlation_sample_size", "825"] in words and ["81610685f4579b8a"] in words
     assert ["engineered_feature_tests.csv"] in words and ["stage3-feature_engineering/"] in words
     assert ["E_Commerce_Dataset.xlsx"] in words and "555,610 bytes" in " ".join(" ".join(w) for w in words)
@@ -151,7 +151,7 @@ def test_measures_are_padded_to_the_longest_label_of_their_block():
     view = build_view(S6, "scoring", M6, [], run_id="r1")
     lines = pane_text(view).splitlines()
     start = lines.index("MEASURES") + 1
-    assert lines[start : start + 2] == ["  scored        262", "  flagged_share 0.137"]
+    assert lines[start : start + 2] == ["  scored        186", "  flagged_share 0.137"]
 
 
 def test_a_long_header_wraps_at_its_separators():

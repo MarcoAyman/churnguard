@@ -38,7 +38,7 @@ def test_health(client):
     r = client.get("/health")
     assert r.status_code == 200
     body = r.json()
-    assert body["status"] == "ok" and body["model_version"] == "v2.0.0" and len(body["model_sha256"]) == 64
+    assert body["status"] == "ok" and body["model_version"] == "v3.0.0" and len(body["model_sha256"]) == 64
 
 
 def test_predict_scores_and_tiers_in_sql(client):
@@ -47,7 +47,7 @@ def test_predict_scores_and_tiers_in_sql(client):
     body = r.json()
     assert 0 <= body["probability"] <= 1 and body["label"] == (body["probability"] >= body["threshold"])
     assert body["tier"] in ("HIGH", "MEDIUM", "LOW") and 0 < len(body["reasons"]) <= 3
-    assert body["model_version"] == "v2.0.0" and body["customer_id"] == "API-1"
+    assert body["model_version"] == "v3.0.0" and body["customer_id"] == "API-1"
 
 
 def test_predict_matches_the_batch_scorer(client, promoted_model):
@@ -57,7 +57,7 @@ def test_predict_matches_the_batch_scorer(client, promoted_model):
     from churnguard.stages.stage3_feature_engineering.bundle import FeatureBundle
     from churnguard.stages.stage6_batch_scoring.scorer import live_frame, score_frame
 
-    folder = promoted_model.work / "models" / "registry" / "v2.0.0"
+    folder = promoted_model.work / "models" / "registry" / "v3.0.0"
     import xgboost as xgb
 
     booster = xgb.Booster()

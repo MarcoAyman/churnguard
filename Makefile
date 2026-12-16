@@ -14,7 +14,7 @@ help:
 	@echo "pipeline: make train [TUNE=1] | data | eda | project [SCENARIO=steady] | status [RUN=<run_id>]"
 	@echo "ops:      make simulate [SCENARIO=data_drift] | score FILE=<landed file> | promote VERSION=<version>"
 	@echo "services: make watch | dashboard | api (from this checkout; make up runs them in containers)"
-	@echo "checks:   make test | test-golden | test-scenarios | e2e | readme | pin-golden VERSION=v2.0.0 | lint | fmt"
+	@echo "checks:   make test | test-golden | test-scenarios | e2e | readme | pin-golden VERSION=v3.0.0 | lint | fmt"
 	@echo "danger:   make reset-training-data (empties training_rows and feature_stats)"
 
 env:
@@ -62,7 +62,7 @@ api: ## FastAPI on 127.0.0.1:8000 from this checkout
 score: ## score one landed file: make score FILE=landing/incoming/customers_2027-01-19.csv
 	$(CG) score $(FILE); code=$$?; if [ $$code -eq 2 ]; then echo "completed with alerts (exit code 2)"; exit 0; fi; exit $$code
 
-promote: ## make promote VERSION=v2.0.0
+promote: ## make promote VERSION=v3.0.0
 	$(CG) promote $(VERSION)
 
 simulate: ## next simulated month into landing/incoming: make simulate SCENARIO=data_drift
@@ -86,7 +86,7 @@ test:
 test-golden:
 	$(UV) run pytest -m golden tests/golden -v
 
-test-scenarios: ## P4 scenarios on the test DB (trains and promotes v2.0.0 there)
+test-scenarios: ## P4 scenarios on the test DB (trains and promotes v3.0.0 there)
 	$(UV) run pytest -m scenario -s -v tests/scenarios
 
 pin-golden:

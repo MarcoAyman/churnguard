@@ -27,16 +27,16 @@ def test_the_funnel(scored, settings, test_db):
     result, text, _, _ = scored
     assert result.status == "completed", text
     m = read_manifest(result.run_dir / STAGE / "manifest.json")["metrics"]
-    assert (m["rows_received"], m["rows_quarantined"], m["rows_loaded"]) == (318, 6, 312)
-    assert (m["onboarding"], m["cooldown_skipped"], m["eligible"], m["scored"]) == (50, 0, 262, 262)
-    assert m["high"] + m["medium"] + m["low"] == 262
+    assert (m["rows_received"], m["rows_quarantined"], m["rows_loaded"]) == (227, 6, 221)
+    assert (m["onboarding"], m["cooldown_skipped"], m["eligible"], m["scored"]) == (35, 0, 186, 186)
+    assert m["high"] + m["medium"] + m["low"] == 186
     with connect(settings, "read", test_db) as conn:
         row = conn.execute(
             "SELECT rows_received, rows_quarantined, rows_loaded, customers_scored, high_count, "
             "source_sha256 IS NOT NULL, as_of_date::text FROM batch_runs WHERE batch_run_id = %s",
             (result.batch_run_id,),
         ).fetchone()
-    assert row[:4] == (318, 6, 312, 262) and row[4] == m["high"] and row[5] and row[6] == "2027-01-19"
+    assert row[:4] == (227, 6, 221, 186) and row[4] == m["high"] and row[5] and row[6] == "2027-01-19"
 
 
 def test_every_prediction_has_a_snapshot_reasons_and_an_sql_tier(scored, settings, test_db):
@@ -47,7 +47,7 @@ def test_every_prediction_has_a_snapshot_reasons_and_an_sql_tier(scored, setting
             "risk_tier::text FROM predictions WHERE batch_run_id = %s",
             (result.batch_run_id,),
         ).fetchall()
-    assert len(rows) == 262
+    assert len(rows) == 186
     for snap, reasons, over, tier in rows:
         assert len(snap) == 19 and "imputed" in snap and 0 <= len(reasons) <= 3
         assert (tier == "HIGH") == over
@@ -73,7 +73,7 @@ def test_live_scores_match_the_training_test_probabilities(scored, promoted_mode
         if source in clean:
             assert abs(p - float(want.loc[source])) < 1e-7, cid
             compared += 1
-    assert compared > 200
+    assert compared == 159
 
 
 def test_files_quarantine_and_the_moved_file(scored):
@@ -95,7 +95,7 @@ def test_files_quarantine_and_the_moved_file(scored):
     assert report["unseen_levels"] == {"gender": {"Unknown": 2}}
     assert "v_customer_ml_features" in json.loads((folder / "eligibility.json").read_text())["sql"]
     assert not path.exists() and (paths.processed_dir(result.run_id) / path.name).exists()
-    assert "--- stage6-batch_scoring" in text and "predictions +262" in text
+    assert "--- stage6-batch_scoring" in text and "predictions +186" in text
     m = read_manifest(folder / "manifest.json")
     assert m["next"] == [
         {
@@ -104,7 +104,7 @@ def test_files_quarantine_and_the_moved_file(scored):
                 "predictions (this run)",
                 "stage6-batch_scoring/contract_report.json",
                 "stage6-batch_scoring/model_used.json",
-                "models/registry/v2.0.0/reference_profile.json",
+                "models/registry/v3.0.0/reference_profile.json",
             ],
         }
     ]
@@ -140,7 +140,7 @@ def test_a_tampered_model_file_stops_the_run(promoted_model, settings, tmp_path)
 
     work = tmp_path / "work"
     shutil.copytree(promoted_model.work / "models", work / "models")
-    (work / "models" / "registry" / "v2.0.0" / "model.ubj").write_bytes(b"tampered")
+    (work / "models" / "registry" / "v3.0.0" / "model.ubj").write_bytes(b"tampered")
     paths = Paths(work=work)
     path = landed_customers_file(settings, paths, as_of="2027-01-21", prefix="D13T", bad_rows=0)
     result = run_scoring(

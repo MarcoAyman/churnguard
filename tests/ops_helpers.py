@@ -18,7 +18,7 @@ def insert_model_version(
     gates_passed: bool = True,
 ) -> int:
     """A complete model_versions row (the caller rolls back). Production rows get promoted_at, and any current
-    production model (v2.0.0 from the promoted_model fixture) is archived first, inside the same transaction."""
+    production model (v3.0.0 from the promoted_model fixture) is archived first, inside the same transaction."""
     promoted = "now()" if stage == "production" else "NULL"
     if stage == "production":
         conn.execute("UPDATE model_versions SET stage = 'archived', archived_at = now() WHERE stage = 'production'")
@@ -77,7 +77,7 @@ def insert_customer(
 
 
 def split_rows(settings, database: str = "test"):
-    """The 312 test-split rows of the pinned dataset (training_rows must be loaded), ordered by customer_id."""
+    """The 221 test-split rows of the pinned dataset (training_rows must be loaded), ordered by customer_id."""
     from churnguard.core.db import connect
     from churnguard.core.training_rows import dataset_in_use, load_frame
 
@@ -94,7 +94,7 @@ def split_rows(settings, database: str = "test"):
 def landed_customers_file(
     settings, paths, *, as_of: str, prefix: str, bad_rows: int = 6, drop_column: str | None = None
 ):
-    """A customers file in raw source names from the 312 test rows (ids <prefix>-<source id>), null gate fields
+    """A customers file in raw source names from the 221 test rows (ids <prefix>-<source id>), null gate fields
     filled with the train medians (8 and 1), plus bad rows cycling city_tier 4, tenure -1, gender Unknown."""
     import pandas as pd
 
@@ -125,7 +125,7 @@ def landed_customers_file(
 def landed_outcomes_file(
     settings, paths, *, prefix: str, scored_as_of: str, observed_through: str, database: str = "test"
 ):
-    """outcomes_<observed_through>.csv for the 312 test-split customers landed under <prefix>: churners (source
+    """outcomes_<observed_through>.csv for the 221 test-split customers landed under <prefix>: churners (source
     label 1) churn 10 days after scored_as_of, everyone else has an empty churn_date."""
     from datetime import date, timedelta
 

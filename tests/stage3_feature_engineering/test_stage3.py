@@ -27,7 +27,7 @@ def test_fitted_values_are_the_audited_ones(stage3):
         "order_count": 1.0,
         "day_since_last_order": 3.0,
     }
-    assert fitted["complain_rates"] == {"0": 0.09578544061302682, "1": 0.33007334963325186}
+    assert fitted["complain_rates"] == {"0": 0.11006711409395974, "1": 0.29577464788732394}
     assert fitted["warehouse_log_median"] == 2.6390573296152584 and fitted["address_iqr_cap"] == 9.5
 
 
@@ -36,18 +36,18 @@ def test_model_inputs_keep_the_split_order_and_the_pinned_hash(stage3):
     fs = json.loads((stage3 / "feature_set.json").read_text())
     assert fs["names"] == names and fs["n"] == 38
     train = pd.read_parquet(stage3 / "model_inputs_train.parquet")
-    assert train.shape == (1453, 40) and list(train.columns[:2]) == ["customer_id", "churn"]
+    assert train.shape == (1029, 40) and list(train.columns[:2]) == ["customer_id", "churn"]
     assert not train["customer_id"].is_monotonic_increasing
     x = train[names].to_numpy(dtype="float64")
-    assert hashlib.sha256(x.tobytes()).hexdigest()[:16] == "81610685f4579b8a"
+    assert hashlib.sha256(x.tobytes()).hexdigest()[:16] == "2d96a99b471e476f"
     m = read_manifest(stage3 / "manifest.json")
-    assert m["metrics"]["x_train_sha16"] == "81610685f4579b8a"
+    assert m["metrics"]["x_train_sha16"] == "2d96a99b471e476f"
     assert {c["name"]: c["status"] for c in m["checks"]}["x_train_hash"] == "pass"
 
 
 def test_engineered_files_and_bundle_reload(stage3):
     eng = pd.read_parquet(stage3 / "engineered_val.parquet")
-    assert eng.shape == (312, 34)
+    assert eng.shape == (221, 34)
     bundle = FeatureBundle.load(stage3 / "feature_bundle.json")
     assert len(bundle.feature_names) == 38
     assert len(pd.read_csv(stage3 / "decisions.csv")) == 35

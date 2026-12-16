@@ -48,7 +48,7 @@ def test_scoring_run_monitoring(runs, settings, test_db):
     drift = (folder / "data_drift.csv").read_text().splitlines()
     assert len(drift) == 19 and drift[0].startswith("feature,kind,psi,status,n_rows")
     pred = json.loads((folder / "prediction_drift.json").read_text())
-    assert pred["score_psi"]["status"] == "insufficient_data"  # 262 scored < 300
+    assert pred["score_psi"]["status"] == "insufficient_data"  # 186 scored < 300
     alerts = json.loads((folder / "alerts.json").read_text())
     assert {a["rule"] for a in alerts} <= {"A3", "A4", "A5", "A6"}
     assert any(a["rule"] == "A5" and a["subject"] == "gender" for a in alerts)  # the planted 'Unknown' gender rows
@@ -81,8 +81,8 @@ def test_labels_run_links_windows_and_grades_the_cohort(runs, settings, test_db)
     scoring, labels, _, paths = runs
     assert labels.status == "completed" and list(labels.levels) == [STAGE]
     m = read_manifest(labels.run_dir / STAGE / "manifest.json")
-    assert (m["metrics"]["outcomes_loaded"], m["metrics"]["outcomes_skipped"]) == (312, 0)
-    assert (m["metrics"]["linked"], m["metrics"]["unlinked"]) == (262, 50)
+    assert (m["metrics"]["outcomes_loaded"], m["metrics"]["outcomes_skipped"]) == (221, 0)
+    assert (m["metrics"]["linked"], m["metrics"]["unlinked"]) == (186, 35)
     with connect(settings, "read", test_db) as conn:
         perf = dict(
             conn.execute(
@@ -103,9 +103,9 @@ def test_labels_run_links_windows_and_grades_the_cohort(runs, settings, test_db)
             "FROM batch_runs WHERE batch_run_id = %s",
             (labels.batch_run_id,),
         ).fetchone()
-    assert perf["recall"] == "insufficient_data" and perf["n_churned"] == "none"  # 25 churners < 30
+    assert perf["recall"] == "insufficient_data" and perf["n_churned"] == "none"  # fewer than 30 churners
     assert inactive == churned > 0
-    assert row == (312, 312, 312, 0, "2027-05-01")
+    assert row == (221, 221, 221, 0, "2027-05-01")
     cohort = (labels.run_dir / STAGE / "cohort_performance.csv").read_text().splitlines()
     assert cohort[0].startswith("cohort_batch_run_id,cohort,n_labelled,n_churned,tp,fp,fn,tn") and len(cohort) == 2
     assert (paths.processed_dir(labels.run_id) / "outcomes_2027-05-01.csv").exists()
@@ -115,7 +115,7 @@ def test_overlapping_windows_are_skipped_not_failed(runs):
     again = runs[2]
     m = read_manifest(again.run_dir / STAGE / "manifest.json")
     assert again.status == "completed"
-    assert m["metrics"]["outcomes_loaded"] == 0 and m["metrics"]["outcomes_skipped"] == 312
+    assert m["metrics"]["outcomes_loaded"] == 0 and m["metrics"]["outcomes_skipped"] == 221
 
 
 def test_an_outcomes_file_without_a_column_is_rejected(promoted_model, settings):

@@ -10,18 +10,18 @@ from churnguard.stages.stage5_evaluation_registry.model_card import render_model
 
 GATES = {"auc_roc_gte": 0.85, "recall_gte": 0.80, "precision_gte": 0.60}
 LEGACY = {"false_negative": 5, "false_positive": 1}
-VAL = {"auc_roc": 0.9355420329051161, "recall": 0.8823529411764706, "precision": 0.6}
+VAL = {"auc_roc": 0.9112612612612613, "recall": 0.8055555555555556, "precision": 0.6041666666666666}
 
 
 def test_gates_pass_and_the_gap_is_only_a_warning():
-    r = evaluate_gates(VAL, train_auc=0.9990077909373581, gates=GATES, warn_checks={"train_val_auc_gap_lt": 0.05})
+    r = evaluate_gates(VAL, train_auc=0.9973544234876935, gates=GATES, warn_checks={"train_val_auc_gap_lt": 0.05})
     assert r["passed"] is True and [g["name"] for g in r["gates"]] == ["auc_roc", "recall", "precision"]
     assert r["warnings"] == [
         {
             "name": "train_val_auc_gap",
-            "value": pytest.approx(0.0634657580322420, abs=1e-12),
+            "value": pytest.approx(0.08609316222643226, abs=1e-12),
             "limit": 0.05,
-            "message": "train-val AUC gap 0.063 >= 0.05 (a WARN, not a gate)",
+            "message": "train-val AUC gap 0.086 >= 0.05 (a WARN, not a gate)",
         }
     ]
     failed = evaluate_gates(
@@ -77,12 +77,12 @@ def test_golden_compare(tmp_path):
 
 
 CARD = dict(
-    version="v2.0.0",
+    version="v3.0.0",
     trained_by="r1",
     metrics={"val": VAL, "test": VAL},
-    threshold=0.26,
-    medium_floor=0.11,
-    leak="3,553 copies removed, 2,077 customers kept",
+    threshold=0.38,
+    medium_floor=0.23,
+    leak="4,159 copies removed, 1,471 customers kept",
     attribution="Dataset: ...",
     top_features=["tenure_months"],
     stage="staging",
@@ -104,16 +104,16 @@ def test_model_card_takes_input_count_and_cost_from_the_caller():
 
 def test_model_card_has_no_em_dash_and_names_the_leak():
     text = render_model_card(
-        version="v2.0.0",
+        version="v3.0.0",
         trained_by="r1",
         n_inputs=38,
         cost={"false_negative": 150, "false_positive": 15},
         metrics={"val": VAL, "test": VAL},
-        threshold=0.26,
-        medium_floor=0.11,
-        leak="3,553 copies removed, 2,077 customers kept",
+        threshold=0.38,
+        medium_floor=0.23,
+        leak="4,159 copies removed, 1,471 customers kept",
         attribution="Dataset: ...",
         top_features=["tenure_months"],
         stage="staging",
     )
-    assert text.startswith("# ChurnGuard model v2.0.0") and "3,553 copies removed" in text and "—" not in text
+    assert text.startswith("# ChurnGuard model v3.0.0") and "4,159 copies removed" in text and "—" not in text

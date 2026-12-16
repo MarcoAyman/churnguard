@@ -70,12 +70,12 @@ def test_level_only_goes_up():
 
 def test_to_dict_has_the_design_keys_in_order():
     m = _manifest()
-    m.steps.append(StepRecord("families", "ok", "2,077 families", 88))
+    m.steps.append(StepRecord("families", "ok", "1,471 families", 88))
     m.metrics.update(rows_in=np.int64(5630), churn_rate=np.float64(0.16), nan_metric=float("nan"))
     d = m.to_dict()
     assert list(d) == KEYS
     assert d["manifest_format"] == MANIFEST_FORMAT == "churnguard.stage_manifest/2"
-    assert d["steps"] == [{"name": "families", "status": "ok", "detail": "2,077 families", "duration_ms": 88}]
+    assert d["steps"] == [{"name": "families", "status": "ok", "detail": "1,471 families", "duration_ms": 88}]
     assert d["metrics"] == {"rows_in": 5630, "churn_rate": 0.16, "nan_metric": None}
 
 
@@ -93,12 +93,12 @@ def test_write_and_read_round_trip(tmp_path):
 def test_file_and_db_entries(tmp_path):
     f = tmp_path / "clean.parquet"
     f.write_bytes(b"abc")
-    assert file_entry(f, rel_path="clean.parquet", role="export", rows=2077, columns=21, primary=True) == {
+    assert file_entry(f, rel_path="clean.parquet", role="export", rows=1471, columns=21, primary=True) == {
         "kind": "file",
         "path": "clean.parquet",
         "sha256": ABC,
         "bytes": 3,
-        "rows": 2077,
+        "rows": 1471,
         "columns": 21,
         "role": "export",
         "primary": True,
@@ -106,22 +106,22 @@ def test_file_and_db_entries(tmp_path):
     with pytest.raises(ValueError):
         file_entry(f, rel_path="clean.parquet", role="nonsense")
     assert db_entry(
-        "training_rows", role="truth", rows_written=0, verified_rows=2077, content_sha256="a" * 64, columns=21
+        "training_rows", role="truth", rows_written=0, verified_rows=1471, content_sha256="a" * 64, columns=21
     ) == {
         "kind": "db",
         "table": "training_rows",
         "role": "truth",
         "columns": 21,
         "rows_written": 0,
-        "verified_rows": 2077,
+        "verified_rows": 1471,
         "content_sha256": "a" * 64,
     }
-    assert db_entry("training_rows", from_stage="stage1-data_cleaning", where="split = train", rows=1453) == {
+    assert db_entry("training_rows", from_stage="stage1-data_cleaning", where="split = train", rows=1029) == {
         "kind": "db",
         "table": "training_rows",
         "from_stage": "stage1-data_cleaning",
         "filter": "split = train",
-        "rows": 1453,
+        "rows": 1029,
     }
 
 

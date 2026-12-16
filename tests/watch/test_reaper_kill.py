@@ -58,5 +58,5 @@ def test_kill_mid_run_then_restart_reaps_and_retries(promoted_model, settings, t
             "SELECT count(*) FROM predictions p JOIN batch_runs r USING (batch_run_id) WHERE r.source_file LIKE %s",
             (f"%{path.name}",),
         ).fetchone()[0]
-        assert retried == 262
+        assert retried == 186
         assert not path.exists()

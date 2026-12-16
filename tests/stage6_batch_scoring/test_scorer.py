@@ -72,6 +72,6 @@ def test_live_scores_equal_the_stage5_test_predictions(training_run_factory):
     got = pd.Series(scored.probability, index=[int(c) for c in scored.customer_ids])
     want = expected.set_index("customer_id")["probability"]
     np.testing.assert_allclose(got.loc[want.index].to_numpy(), want.to_numpy(), rtol=0, atol=1e-7)
-    assert all(len(r) <= 3 for r in scored.reasons) and len(scored.snapshots) == 312
+    assert all(len(r) <= 3 for r in scored.reasons) and len(scored.snapshots) == 221
     chunks = list(score_in_chunks(bundle, booster, live_frame(test), chunk_size=100, k=3))
-    assert [len(c.customer_ids) for c in chunks] == [100, 100, 100, 12]
+    assert [len(c.customer_ids) for c in chunks] == [100, 100, 21]

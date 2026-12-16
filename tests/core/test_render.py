@@ -18,10 +18,10 @@ from churnguard.core.stages import get_stage
 
 
 def test_formatters():
-    assert (fmt_int(5630), fmt_duration(914), fmt_shape(2077, 21), fmt_shape(None, 3)) == (
+    assert (fmt_int(5630), fmt_duration(914), fmt_shape(1471, 21), fmt_shape(None, 3)) == (
         "5,630",
         "0.9 s",
-        "2,077 x 21",
+        "1,471 x 21",
         "",
     )
 
@@ -55,11 +55,11 @@ def test_summary_lines_for_a_warn_stage():
             }
         ],
         "outputs": [
-            {"kind": "db", "table": "training_rows", "rows_written": 0, "verified_rows": 2077, "role": "truth"},
+            {"kind": "db", "table": "training_rows", "rows_written": 0, "verified_rows": 1471, "role": "truth"},
             {
                 "kind": "file",
                 "path": "clean.parquet",
-                "rows": 2077,
+                "rows": 1471,
                 "columns": 21,
                 "sha256": "41b0" + "0" * 60,
                 "role": "export",
@@ -69,21 +69,21 @@ def test_summary_lines_for_a_warn_stage():
             {
                 "kind": "file",
                 "path": "duplicate_families.csv",
-                "rows": 3553,
+                "rows": 4159,
                 "columns": 6,
                 "sha256": "9" * 64,
                 "role": "report",
             },
         ],
-        "next": [{"stage": "stage2-eda", "reads": ["training_rows (split = train, 1,453 rows)"]}],
-        "warnings": ["duplicate-customer leak: 3,553 copies removed, 2,077 customers kept"],
+        "next": [{"stage": "stage2-eda", "reads": ["training_rows (split = train, 1,029 rows)"]}],
+        "warnings": ["duplicate-customer leak: 4,159 copies removed, 1,471 customers kept"],
     }
     assert summary_lines(manifest) == [
         "  input   stage0-ingest/raw.parquet                 5,630 x 20   sha256 7c1e...",
-        "  output  stage1-data_cleaning/clean.parquet        2,077 x 21   sha256 41b0...",
-        "  wrote   cleaning_report.json, duplicate_families.csv (3,553 rows), training_rows verified (2,077 rows)",
-        "  next    stage2-eda reads training_rows (split = train, 1,453 rows)",
-        "  status  WARN   0.9 s   duplicate-customer leak: 3,553 copies removed, 2,077 customers kept",
+        "  output  stage1-data_cleaning/clean.parquet        1,471 x 21   sha256 41b0...",
+        "  wrote   cleaning_report.json, duplicate_families.csv (4,159 rows), training_rows verified (1,471 rows)",
+        "  next    stage2-eda reads training_rows (split = train, 1,029 rows)",
+        "  status  WARN   0.9 s   duplicate-customer leak: 4,159 copies removed, 1,471 customers kept",
     ]
 
 

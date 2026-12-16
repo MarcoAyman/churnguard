@@ -8,47 +8,40 @@ from churnguard.core.manifest import read_manifest
 pytestmark = [pytest.mark.db, pytest.mark.data]
 TOL = 1e-9
 CAT = {  # feature: (cramers_v, p_value, chi2)
-    "gender": (0.025287789783504024, 0.3350830441513344, 0.9291532695317052),
-    "city_tier": (0.06653598820641764, 0.04010545542634512, 6.432485816756406),
-    "marital_status": (0.17927706139927682, 7.232130635382267e-11, 46.69980467297398),
-    "preferred_payment_mode": (0.09096285100017881, 0.01718494430695644, 12.022471100803301),
-    "preferred_login_device": (0.04365383166158596, 0.09611100937436567, 2.7689196482264364),
-    "preferred_order_cat": (0.20202212329904817, 4.067683475738467e-12, 59.30119935317771),
-    "complain": (0.284078789637671, 2.5202602907448325e-27, 117.258202423072),
+    "gender": (0.0198773785810115, 0.5237164219346051, 0.4065683744511913),
+    "city_tier": (0.0650249803342241, 0.1135589003659137, 4.350867261422756),
+    "marital_status": (0.1704840928113481, 3.2034960354547405e-07, 29.9077058528579),
+    "preferred_payment_mode": (0.0947662518492292, 0.0553481127877032, 9.24108112174854),
+    "preferred_login_device": (0.0574647474037482, 0.065277066842991, 3.397960912807716),
+    "preferred_order_cat": (0.2222650927893802, 2.4173097610206416e-10, 50.83442284537932),
+    "complain": (0.2227322264040108, 9.011979258261979e-13, 51.048324374575294),
 }
 NUM = {  # feature: (cohens_d, p_value, skew, n, transform, signal)
-    "tenure_months": (-1.0095135520311216, 1.0237272286344576e-46, 0.64303174895075, 1321, "none", "strong"),
-    "order_count": (-0.05872350391086875, 0.3514013131554554, 2.2958394136186757, 1399, "log1p", "negligible"),
-    "day_since_last_order": (-0.3999193620986318, 3.803746502187303e-12, 1.9020387304064534, 1409, "log1p", "weak"),
-    "hour_spend_on_app": (0.09295710580415296, 0.267471320534718, 0.0898140715053474, 1321, "none", "negligible"),
-    "number_of_address": (0.17241537180129693, 0.11153107905302743, 1.3600839067057093, 1453, "none", "negligible"),
-    "number_of_device_registered": (
-        0.3894232108967635,
-        2.325028878260212e-07,
-        -0.5231065213714702,
-        1453,
-        "none",
-        "weak",
-    ),
-    "coupon_used": (-0.01205405456864122, 0.7645928263251884, 2.826081645028974, 1358, "log1p", "negligible"),
+    "tenure_months": (-1.0330762218072966, 7.233505878069181e-34, 0.5940484511813134, 938, "none", "strong"),
+    "order_count": (-0.13309670607876, 0.0459772346945576, 2.2856653897230834, 982, "log1p", "negligible"),
+    "day_since_last_order": (-0.4862567393531689, 5.623763748875864e-11, 0.8808366729105908, 1005, "none", "weak"),
+    "hour_spend_on_app": (0.0224631052281324, 0.896620418439644, 0.1145443268586456, 931, "none", "negligible"),
+    "number_of_address": (0.077715059198374, 0.7115460431908722, 1.3929871102432418, 1029, "none", "negligible"),
+    "number_of_device_registered": (0.2840231673386307, 0.0013883084610047, -0.5052378913514174, 1029, "none", "weak"),
+    "coupon_used": (0.0519639780446387, 0.9962003567146552, 3.125039682003273, 963, "log1p", "negligible"),
     "cashback_amount": (
-        -0.4226436429950156,
-        2.1985064406424313e-12,
-        1.1773374568129926,
-        1453,
+        -0.4586613527175959,
+        3.05228960858251e-11,
+        1.1169997140456398,
+        1029,
         "log1p (optional)",
         "weak",
     ),
     "order_amount_hike_from_last_year": (
-        -0.07059542759161125,
-        0.12913733399929997,
-        0.7842344393207729,
-        1417,
+        2.386100354768188e-05,
+        0.6899590524618551,
+        0.7781651386354063,
+        1007,
         "none",
         "negligible",
     ),
-    "warehouse_to_home": (0.1794738294504746, 0.023168285539172807, 2.1478192757170937, 1318, "log1p", "negligible"),
-    "satisfaction_score": (0.20456347009376236, 0.004743068422963338, 0.030565698347662824, 1453, "none", "weak"),
+    "warehouse_to_home": (0.1532633185447359, 0.0207050515143238, 2.79677916659601, 935, "log1p", "negligible"),
+    "satisfaction_score": (0.2772765976772695, 0.0016337879573198, -0.0356883045137527, 1029, "none", "weak"),
 }
 
 
@@ -61,10 +54,10 @@ def stage2(training_run_factory):
 def test_class_balance_and_manifest(stage2):
     result, folder, _ = stage2
     m = read_manifest(folder / "manifest.json")
-    assert m["status"] == "completed" and m["metrics"]["rows"] == 1453
+    assert m["status"] == "completed" and m["metrics"]["rows"] == 1029
     cb = json.loads((folder / "class_balance.json").read_text())
-    assert cb["churn_rate"] == pytest.approx(0.16173434273916035, abs=TOL)
-    assert cb["imbalance_ratio"] == pytest.approx(5.182978723404255, abs=TOL) and cb["severity"] == "heavy"
+    assert cb["churn_rate"] == pytest.approx(0.16132167152575316, abs=TOL)
+    assert cb["imbalance_ratio"] == pytest.approx(5.198795180722891, abs=TOL) and cb["severity"] == "heavy"
 
 
 def test_categorical_tests(stage2):
@@ -88,7 +81,7 @@ def test_numeric_tests(stage2):
         *("p_value", "cohens_d", "d_band", "iqr_low", "iqr_high", "outlier_pct", "transform_suggestion", "narrative"),
         "signal",
     ]
-    assert (num.loc["tenure_months", "n_missing"], num.loc["tenure_months", "median"]) == (132, 8.0)
+    assert (num.loc["tenure_months", "n_missing"], num.loc["tenure_months", "median"]) == (91, 8.0)
     for feature, (d, p, skew, n, transform, signal) in NUM.items():
         row = num.loc[feature]
         assert row["cohens_d"] == pytest.approx(d, abs=TOL) and row["p_value"] == pytest.approx(p, rel=1e-9)
@@ -101,29 +94,30 @@ def test_correlation_cohorts_drops(stage2):
     vif_csv = pd.read_csv(folder / "vif.csv")
     assert list(vif_csv.columns) == ["feature", "vif", "flag"] and not vif_csv["flag"].any()
     vif = vif_csv.set_index("feature")["vif"]
-    assert vif.idxmax() == "order_count" and vif.max() == pytest.approx(2.535146216731291, abs=TOL)
+    assert vif.idxmax() == "order_count" and vif.max() == pytest.approx(2.3538378370115867, abs=TOL)
     m = read_manifest(folder / "manifest.json")
-    assert m["metrics"]["correlation_sample_size"] == 825
-    assert m["metrics"]["strongest_pair_r"] == pytest.approx(0.7428, abs=5e-5)
+    assert m["metrics"]["correlation_sample_size"] == 587
+    assert m["metrics"]["strongest_pair_r"] == pytest.approx(0.7227, abs=5e-5)
     cohorts = pd.read_csv(folder / "cohorts.csv", dtype={"bucket": str})
     assert list(cohorts.columns) == ["cohort", "bucket", "count", "churned", "churn_rate", "lift", "hotspot"]
     tenure = cohorts[cohorts["cohort"] == "tenure"].set_index("bucket")
-    assert tenure["count"].to_dict() == {"0-6": 556, "6-24": 667, "24+": 98}
-    assert tenure.loc["0-6", "churn_rate"] == pytest.approx(0.2841726618705036, abs=TOL)
+    assert tenure["count"].to_dict() == {"0-6": 384, "6-24": 483, "24+": 71}
+    assert tenure.loc["0-6", "churn_rate"] == pytest.approx(0.2890625, abs=TOL)
     zero = cohorts[cohorts["cohort"] == "tenure_zero"].iloc[0]
-    assert (zero["count"], round(zero["churn_rate"], 12)) == (272, round(0.5183823529411765, 12))
+    assert (zero["count"], round(zero["churn_rate"], 12)) == (190, round(99 / 190, 12))
     cod = cohorts[(cohorts["cohort"] == "preferred_payment_mode") & (cohorts["bucket"] == "COD")].iloc[0]
-    assert (cod["count"], cod["churn_rate"]) == (128, 0.25)
+    assert (cod["count"], cod["churn_rate"]) == (93, 0.2473118279569892)
     drops = pd.read_csv(folder / "drop_candidates.csv")
     assert list(drops.columns) == ["feature", "reasons", "rule", "kind", "p_value", "effect_size"]
-    assert drops.loc[0, "reasons"] == "p 0.35 >= 0.05 and |d| 0.059 < 0.2"
+    assert drops.loc[0, "reasons"] == "p 0.9 >= 0.05 and |d| 0.022 < 0.2"
     assert drops["feature"].tolist() == [
-        "order_count",
         "hour_spend_on_app",
         "number_of_address",
         "coupon_used",
         "order_amount_hike_from_last_year",
         "gender",
+        "city_tier",
+        "preferred_payment_mode",
         "preferred_login_device",
     ]
 
@@ -138,4 +132,4 @@ def test_feature_stats_rows(stage2, settings, test_db):
         ).fetchall()
     assert len(rows) == 18 and {r[2] for r in rows} == {"train"}
     complain = next(r for r in rows if r[0] == "complain")
-    assert complain[1] == "categorical" and complain[3] == pytest.approx(0.284078789637671, abs=TOL)
+    assert complain[1] == "categorical" and complain[3] == pytest.approx(0.2227322264040108, abs=TOL)
