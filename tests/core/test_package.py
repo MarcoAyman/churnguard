@@ -17,7 +17,7 @@ PINNED = {
 
 
 def test_package_version():
-    assert churnguard.__version__ == "2.0.0"
+    assert churnguard.__version__ == "3.0.0"
 
 
 def test_ml_stack_matches_the_audited_versions():
