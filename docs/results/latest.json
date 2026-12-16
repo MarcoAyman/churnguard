@@ -1,11 +1,13 @@
 {
   "dataset": {
     "churn_rate": 0.1617946974847043,
+    "churners": 238,
     "copies_removed": 4159,
     "customers": 1471,
     "raw_churned": 948,
     "raw_rows": 5630,
     "run_dir": "runs/20261216-091500_training_c8359c39/",
+    "tenure0_churners": 137,
     "test_rows": 221,
     "train_rows": 1029,
     "val_rows": 221
@@ -48,6 +50,18 @@
       "precision": 0.5,
       "recall": 0.6944444444444444
     },
+    "test_bounds": {
+      "precision": {
+        "bound": 0.6,
+        "met": false,
+        "value": 0.5
+      },
+      "recall": {
+        "bound": 0.8,
+        "met": false,
+        "value": 0.6944444444444444
+      }
+    },
     "test_scoreable": {
       "auc_roc": 0.8200441222817522,
       "flagged": 22,
@@ -58,6 +72,14 @@
     },
     "threshold": 0.38017091155052185,
     "threshold_method": "recall_target_and_precision_floor",
+    "val": {
+      "auc_roc": 0.9112612612612613,
+      "flagged": 48,
+      "n_churned": 36,
+      "n_samples": 221,
+      "precision": 0.6041666666666666,
+      "recall": 0.8055555555555556
+    },
     "val_scoreable": {
       "auc_roc": 0.8460317460317461,
       "flagged": 15,
