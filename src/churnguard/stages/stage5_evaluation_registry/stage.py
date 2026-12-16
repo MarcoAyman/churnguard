@@ -13,6 +13,7 @@ from churnguard.core.contract.customers import scoreable_mask
 from churnguard.core.hashing import sha256_file
 from churnguard.core.render import fmt_int
 from churnguard.core.runner import StageContext, StageFailed
+from churnguard.stages.stage1_data_cleaning.families import numeric_twins
 from churnguard.stages.stage4_training.policy import MetricSet
 from churnguard.stages.stage4_training.tracking import MlflowTracker
 from churnguard.stages.stage5_evaluation_registry.evaluate import cost_report, fairness_table
@@ -397,6 +398,25 @@ def run(ctx: StageContext) -> None:
             limits.append(f"Constant input kept for v1 parity: {', '.join(constants)}")
         limits.append("Unseen levels of a target-encoded column fall back to that column's own train churn rate")
         limits.append("Target encoding is not smoothed: each level gets its raw train churn rate (kept as is)")
+        fam = ctx.config.section(S1)["families"]
+        split_rows = ctx.training_rows()
+        kept = pd.concat([f.assign(split=name) for name, f in split_rows.items()]).set_index("customer_id")
+        twins = numeric_twins(kept.drop(columns="split").reset_index(), list(fam["numeric"]))
+        described = [
+            f"{a}/{b} ({kept.at[a, 'split']}/{kept.at[b, 'split']}, churn {int(kept.at[a, 'churn'])}/"
+            f"{int(kept.at[b, 'churn'])}, differ in {', '.join(d) or 'nothing'})"
+            for a, b, d in twins.itertuples(index=False)
+        ]
+        n_twins = len(described)
+        limits.append(
+            f"{n_twins} kept pair{' is' if n_twins == 1 else 's are'} equal on all {len(fam['numeric'])} numerics"
+            + (f": {'; '.join(described)}" if described else "")
+        )
+        if "churn" in fam["categorical"]:
+            limits.append(
+                f"The duplicate rule matches on churn (one of its {len(fam['categorical'])} categoricals): the label "
+                "helps decide what is a duplicate"
+            )
         passthrough = ctx.config.section(S3)["passthrough"]
         limits.append(f"The passthrough {', '.join(passthrough)} is still standard scaled")
         selection = ctx.config.section(S4).get("selection")
@@ -417,6 +437,7 @@ def run(ctx: StageContext) -> None:
             test_looks=test_looks,
             limits=limits,
             selection=selection,
+            raw_rows=ctx.stage_manifest("stage0-ingest")["metrics"].get("rows"),
         )
         ctx.out("model_card.md").write_text(card, encoding="utf-8")
         ctx.add_output_file("model_card.md", role="report")

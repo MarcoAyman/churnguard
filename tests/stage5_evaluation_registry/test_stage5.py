@@ -100,10 +100,13 @@ def test_registered_as_staging_with_a_warn(stage5, training_run_factory):
         "| tuned | 0.9005 | 0.7778 (28/36) | 0.6087 | 0.3616 |",
         "| v1 (chosen) | 0.9113 | 0.8056 (29/36) | 0.6042 | 0.3802 |",
         "best mean CV recall of 0.462",
-        "the margin is one churner",
+        "the margin is 1 churner",
+        "The v1 params come from an Optuna search on the leaky 5,630-row v1 data",
         "validation metrics are optimistic; the test split is the only unbiased figure",
-        "computed but never read or used",
-        "read by 1 distinct models",
+        "computed in a separate throwaway test database (insert-only) and never read or used",
+        "read by 1 distinct model in stage 5",
+        "1 kept pair is equal on all 10 numerics: 50004/51367 (train/train, churn 1/1, differ in preferred_order_cat)",
+        "The duplicate rule matches on churn (one of its 7 categoricals): the label helps decide what is a duplicate",
         "passthrough city_tier is still standard scaled",
     ):
         assert text in card, text

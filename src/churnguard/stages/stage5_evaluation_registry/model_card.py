@@ -35,6 +35,7 @@ def render_model_card(
     test_looks: int | None = None,
     limits: Sequence[str] = (),
     selection: Mapping | None = None,
+    raw_rows: int | None = None,
 ) -> str:
     """Markdown: title, stage, the run that trained it, input count, data (attribution + leak), threshold and tiers,
     val and test tables, the test-look count, top features, limits (the computed `limits` lines, then cost and
@@ -74,12 +75,12 @@ def render_model_card(
     if test_looks is not None:
         lines += [
             f"Test once is a convention, not a lock: this dataset's test split has been read by {test_looks} "
-            "distinct models in stage 5 (a rerun of the same frozen model is not a new look; every --tune version "
-            "is; its numbers never choose a model or a threshold).",
+            f"distinct model{'' if test_looks == 1 else 's'} in stage 5 (a rerun of the same frozen model is not a "
+            "new look; every --tune version is; its numbers never choose a model or a threshold).",
             "",
         ]
     if selection is not None:
-        lines += _selection_lines(selection)
+        lines += _selection_lines(selection, raw_rows)
     lines += ["## Top features (mean absolute SHAP on train)", ""]
     lines += [f"{i}. {name}" for i, name in enumerate(top_features, start=1)]
     lines += [
@@ -95,7 +96,7 @@ def render_model_card(
     return "\n".join(lines)
 
 
-def _selection_lines(sel: Mapping) -> list[str]:
+def _selection_lines(sel: Mapping, raw_rows: int | None) -> list[str]:
     """'Parameter selection' section from config stage4-training.selection: both candidates on validation."""
     lines = [
         "## Parameter selection",
@@ -112,13 +113,18 @@ def _selection_lines(sel: Mapping) -> list[str]:
             f"| {label} | {c['auc']:.4f} | {c['recall']:.4f} ({c['hits']}/{c['churners']}) | {c['precision']:.4f} | "
             f"{c['threshold']:.4f} |"
         )
+    hits = [c["hits"] for c in sel["candidates"].values()]
+    margin = max(hits) - min(hits)
+    rows = f"{raw_rows:,}-row " if raw_rows else ""
     lines += [
         "",
-        f"The {sel['chosen']} params were frozen; the margin is one churner. Validation chose both the params and the "
-        "threshold, so validation metrics are optimistic; the test split is the only unbiased figure. The tune run "
-        "also wrote test-split outputs to the test database: they were computed but never read or used and were "
-        "deleted. Params, threshold and gates were locked before the test look; the test numbers are published "
-        "as they came, with no re-selection.",
+        f"The {sel['chosen']} params were frozen; the margin is {margin} churner{'' if margin == 1 else 's'}. "
+        f"The v1 params come from an Optuna search on the leaky {rows}v1 data (duplicate copies included). "
+        "Validation chose both the params and the threshold, so validation metrics are optimistic; the test split "
+        "is the only unbiased figure. The tune run's stage 5 also scored the test split: those outputs were "
+        "computed in a separate throwaway test database (insert-only) and never read or used; the look count above "
+        "counts only the database this run wrote to. Params, threshold and gates were locked before the test look; "
+        "the test numbers are published as they came, with no re-selection.",
         "",
     ]
     return lines

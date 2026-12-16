@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from churnguard.core.config import load_model_config
-from churnguard.stages.stage1_data_cleaning.families import find_families, near_pairs
+from churnguard.stages.stage1_data_cleaning.families import find_families, near_pairs, numeric_twins
 from fakes import CUSTOMER_ROW
 
 FAM = load_model_config().section("stage1-data_cleaning")["families"]
@@ -30,7 +30,12 @@ def test_small_frame_families():
     r = find_families(_frame(), SMALL)
     assert r.family_id.tolist() == [1, 2, 1, 4, 1, 2, 1, 4]
     assert r.kept_mask.tolist() == [True, True, False, True, False, False, False, False]
-    assert (r.links_copy, r.links_near, r.links_any, r.sizes) == (4, 1, 0, {2: 2, 4: 1})  # the second near link joins an already joined pair
+    assert (r.links_copy, r.links_near, r.links_any, r.sizes) == (
+        4,
+        1,
+        0,
+        {2: 2, 4: 1},
+    )  # the second near link joins an already joined pair
     assert list(r.removed.columns) == ["family_id", "customer_id", "kept_customer_id", "link", "family_size", "exact"]
     assert r.removed.values.tolist() == [
         [1, 3, 1, "2", 4, False],
@@ -170,3 +175,13 @@ def test_near_pairs_at_any_distance_with_the_family_rule():
         [4, 8, True],
         [5, 7, False],
     ]
+
+
+def test_numeric_twins_are_rows_equal_on_every_numeric():
+    pairs = numeric_twins(_frame(), FAM["numeric"])  # rows 3 and 7 share cashback 999; 6 alone has 151
+    assert list(pairs.columns) == ["customer_id_a", "customer_id_b", "differ"]
+    g, o = "gender", "preferred_order_cat"
+    assert pairs.values.tolist() == [
+        [1, 2, [g]], [1, 4, [o]], [1, 5, []], [1, 8, [o]], [2, 4, [g, o]], [2, 5, [g]], [2, 8, [g, o]],
+        [3, 7, []], [4, 5, [o]], [4, 8, []], [5, 8, [o]],
+    ]  # fmt: skip

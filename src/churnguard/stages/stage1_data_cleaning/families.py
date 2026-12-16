@@ -8,7 +8,8 @@ Rule, on the canonical frame sorted by customer_id (position i):
   3. any-offset link: two rows at any distance in the same half pass the near rule and are equal (non-null)
      on every any_offset_equal column (cashback_amount, near-continuous). It joins the duplicates whose offset
      drifts away from 1,470; on shuffled numerics it links nothing (tests/stage1_data_cleaning).
-Union-find joins the links (transitive); a link is counted only when it merges two different sets. One row per family is kept: the first (lowest customer_id).
+Union-find joins the links (transitive); a link is counted only when it merges two different sets.
+One row per family is kept: the first (lowest customer_id).
 Port of number_audit_scripts/lib/common.py:120-152.
 """
 
@@ -136,3 +137,21 @@ def near_pairs(frame: pd.DataFrame, cfg: Mapping) -> pd.DataFrame:
             rows.append((min(ids[p], ids[q]), max(ids[p], ids[q]), exact))
     pairs = pd.DataFrame(sorted(rows), columns=["customer_id_a", "customer_id_b", "exact"])
     return pairs.astype({"exact": bool})
+
+
+def numeric_twins(frame: pd.DataFrame, numeric: list[str]) -> pd.DataFrame:
+    """Pairs of rows equal on every numeric column (NaN equals NaN). Columns customer_id_a < customer_id_b and
+    differ (the other non-ID columns where the two rows differ, in frame order). Used by the model card to name
+    the twins the family rule keeps."""
+    frame = frame.reset_index(drop=True)
+    key = frame[list(numeric)].astype(str).agg("|".join, axis=1)
+    others = [c for c in frame.columns if c not in ("customer_id", *numeric)]
+    rows = []
+    for pos in frame.groupby(key).indices.values():
+        for x, p in enumerate(pos):
+            for q in pos[x + 1 :]:
+                a, b = frame.iloc[p], frame.iloc[q]
+                differ = [c for c in others if not (a[c] == b[c] or (pd.isna(a[c]) and pd.isna(b[c])))]
+                ids = sorted((int(a["customer_id"]), int(b["customer_id"])))
+                rows.append((*ids, differ))
+    return pd.DataFrame(sorted(rows, key=lambda r: r[:2]), columns=["customer_id_a", "customer_id_b", "differ"])
