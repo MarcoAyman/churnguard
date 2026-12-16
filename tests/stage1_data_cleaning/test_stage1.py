@@ -78,7 +78,7 @@ def test_stage1_outputs(training_run_factory):
     report = json.loads((folder / "cleaning_report.json").read_text())
     assert report["leak"]["copies_removed"] == 4159 and report["dedupe"] == "one_per_family"
     assert report["families"]["sizes"] == {"2": 127, "4": 1344}
-    assert (report["families"]["links_near"], report["families"]["links_any"]) == (2637, 2669)
+    assert (report["families"]["links_near"], report["families"]["links_any"]) == (1319, 25)
     assert report["leak"]["near_pairs_kept"] == 10 and report["leak"]["exact_pairs_kept"] == 0
     assert report["leak"]["cross_split_pairs"] == {
         "total": 4,

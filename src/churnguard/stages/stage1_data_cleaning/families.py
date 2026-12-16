@@ -8,7 +8,7 @@ Rule, on the canonical frame sorted by customer_id (position i):
   3. any-offset link: two rows at any distance in the same half pass the near rule and are equal (non-null)
      on every any_offset_equal column (cashback_amount, near-continuous). It joins the duplicates whose offset
      drifts away from 1,470; on shuffled numerics it links nothing (tests/stage1_data_cleaning).
-Union-find joins the links (transitive). One row per family is kept: the first (lowest customer_id).
+Union-find joins the links (transitive); a link is counted only when it merges two different sets. One row per family is kept: the first (lowest customer_id).
 Port of number_audit_scripts/lib/common.py:120-152.
 """
 
@@ -59,9 +59,14 @@ def find_families(frame: pd.DataFrame, cfg: Mapping) -> FamilyResult:
         both = ~np.isnan(a) & ~np.isnan(b)
         return bool(both.sum() >= cfg["min_shared_numeric"] and (a[both] == b[both]).mean() >= cfg["min_equal_share"])
 
-    def join(i: int, j: int, label: str) -> None:
-        parent[find(j)] = find(i)
+    def join(i: int, j: int, label: str) -> bool:
+        """Union of the sets of i and j; True only when they were two different sets (a real merge)."""
+        a, b = find(i), find(j)
+        if a == b:
+            return False
+        parent[b] = a
         link_of.setdefault(j, label)
+        return True
 
     for i in range(min(k, n - k)):
         link_of.setdefault(i + k, f"+{k}")
@@ -70,8 +75,7 @@ def find_families(frame: pd.DataFrame, cfg: Mapping) -> FamilyResult:
         j = i + j_off
         if (i < k) != (j < k) or codes[i] != codes[j]:
             continue
-        if numerics_match(i, j):
-            join(i, j, str(j_off))
+        if numerics_match(i, j) and join(i, j, str(j_off)):
             links_near += 1
     links_any = 0
     equal_cols = list(cfg.get("any_offset_equal", []))
@@ -81,8 +85,7 @@ def find_families(frame: pd.DataFrame, cfg: Mapping) -> FamilyResult:
             pos = keys.index.to_numpy()[rows]
             for x, i in enumerate(pos):
                 for j in pos[x + 1 :]:
-                    if numerics_match(int(i), int(j)):
-                        join(int(i), int(j), "any")
+                    if numerics_match(int(i), int(j)) and join(int(i), int(j), "any"):
                         links_any += 1
     roots = np.array([find(i) for i in range(n)])
     first_pos = pd.Series(np.arange(n)).groupby(roots).transform("min").to_numpy()

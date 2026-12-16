@@ -30,7 +30,7 @@ def test_small_frame_families():
     r = find_families(_frame(), SMALL)
     assert r.family_id.tolist() == [1, 2, 1, 4, 1, 2, 1, 4]
     assert r.kept_mask.tolist() == [True, True, False, True, False, False, False, False]
-    assert (r.links_copy, r.links_near, r.links_any, r.sizes) == (4, 2, 0, {2: 2, 4: 1})
+    assert (r.links_copy, r.links_near, r.links_any, r.sizes) == (4, 1, 0, {2: 2, 4: 1})  # the second near link joins an already joined pair
     assert list(r.removed.columns) == ["family_id", "customer_id", "kept_customer_id", "link", "family_size", "exact"]
     assert r.removed.values.tolist() == [
         [1, 3, 1, "2", 4, False],
@@ -112,7 +112,7 @@ def real():
 @pytest.mark.data
 def test_the_real_file_gives_1471_families(real):
     frame, r, kept = real
-    assert (len(kept), r.links_copy, r.links_near, r.links_any) == (1471, 2815, 2637, 2669)
+    assert (len(kept), r.links_copy, r.links_near, r.links_any) == (1471, 2815, 1319, 25)
     assert min(r.sizes) >= 1 and r.sizes == {2: 127, 4: 1344}  # distribution reported in cleaning_report.json
     assert len(r.removed) == 4159 and int(r.removed["exact"].sum()) == 279
     assert r.removed["link"].value_counts().to_dict() == {"+2815": 2815, "1470": 1319, "any": 25}
