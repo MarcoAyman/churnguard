@@ -101,3 +101,15 @@ def test_unseen_level_falls_back_to_the_column_train_churn_rate():
     assert out["marital_risk"].tolist() == pytest.approx([marital] * 2)
     again = FeatureEngineer.from_dict(eng.spec, json.loads(json.dumps(eng.to_dict())))
     assert again.transform(new)["marital_risk"].tolist() == pytest.approx([marital] * 2)
+
+
+def test_a_legacy_bundle_without_fallback_rates_fills_unseen_levels_with_the_complain_mean():
+    eng = FeatureEngineer(FeatureSpec.from_section(SEC)).fit(_train())
+    legacy = eng.to_dict()
+    del legacy["fallback_rates"]  # bundles saved before v3.0.0
+    old = FeatureEngineer.from_dict(eng.spec, json.loads(json.dumps(legacy)))
+    new = _train().head(2).copy()
+    new["preferred_order_cat"] = "Unseen"
+    complain_mean = sum(eng.target_rates["complain"].values()) / len(eng.target_rates["complain"])
+    assert old.transform(new)["order_cat_risk"].tolist() == pytest.approx([complain_mean] * 2)
+    assert eng.transform(new)["order_cat_risk"].tolist() != pytest.approx([complain_mean] * 2)
