@@ -63,8 +63,8 @@ def test_steady(fresh, promoted_model, settings, test_db):
     """Five drops with behaviour and acquisition held constant: churners leave by their source label (tenure-0
     churners during onboarding, never scored or graded) and each leaver is replaced by a comparable new customer
     (joiner_mix: like_for_like). The base is a closed cohort, not a stationary one: stayers age a month per drop and
-    only churners are replaced, so tenure drifts. Months 0 to 2: scoring exit 0, PSI and schema none, flagged share
-    none. Months 3 and 4: tenure_months is the only data-drift feature outside none and A4 critical fires (exit 2);
+    only churners are replaced, so tenure drifts. Months 0 to 3: scoring exit 0, PSI and schema none, flagged share
+    none. Month 4: tenure_months is the only data-drift feature outside none and A4 critical fires (exit 2);
     score PSI, flagged share and schema stay none. Every graded cohort (months 1 to 4): recall and precision none,
     labels exit 0. Measured values: config/pipeline.yaml simulator comment."""
     for month in range(5):
@@ -79,7 +79,7 @@ def test_steady(fresh, promoted_model, settings, test_db):
         )
         assert all(v[1] == "none" for k, v in rows.items() if k[0] == "schema_drift"), rows
         assert flagged_status == "none", (flagged, reference)
-        if month < 3:
+        if month < 4:
             assert result.scoring.exit_code == 0, [k for k, v in rows.items() if v[1] in ("warning", "critical")]
             assert {s for _, s in psi.values()} <= {"none", "insufficient_data"}, psi
         else:
@@ -127,7 +127,8 @@ def test_silent_decay(fresh, promoted_model, settings, test_db):
     perf = _perf_summary("silent_decay month 1 labels", _monitor(settings, test_db, later.labels.batch_run_id))
     psi = _drift_summary("silent_decay month 1 scoring", _monitor(settings, test_db, later.scoring.batch_run_id))
     assert perf["recall"][1] in ("warning", "critical")
-    assert {s for _, s in psi.values()} <= {"none", "insufficient_data"}, psi
+    # v3.0.0 (1,471 customers): the aged base shows tenure_months as the one PSI warning, every other feature none
+    assert {f: s for f, (_, s) in psi.items() if s not in ("none", "insufficient_data")} == {"tenure_months": "warning"}
     with connect(settings, "read", test_db) as conn:
         a7 = conn.execute(
             "SELECT message FROM pipeline_events WHERE batch_run_id = %s AND step = 'alert' AND message LIKE 'A7%%'",
