@@ -1,5 +1,7 @@
 # ChurnGuard P0 + P1 (skeleton and training stages 0 to 5) Implementation Plan
 
+> **Historical plan (2026-12-13).** Its numbers (2,077 customers, 1,453 / 312 / 312 split, v2.0.0) predate v3.0.0. Since 2026-12-16 the stage 1 family rule keeps 1,471 customers (1,029 / 221 / 221); current numbers are in README.md and docs/results/latest.json.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace the v1 tree on branch `restructure-local` with the local ChurnGuard skeleton (uv project, Docker Postgres 16 + MLflow, migrations, the stage runner core, CLI, CI) and the six training stages `stage0-ingest` to `stage5-evaluation_registry`. `make train` must build v2.0.0 on the 2,077 deduplicated customers, and `make test-golden` must reproduce v1.0.0 bit for bit on all 5,630 rows.

@@ -1,5 +1,7 @@
 # ChurnGuard P2 to P6 (operations, monitoring, reporting, dashboard, end to end) Implementation Plan
 
+> **Historical plan (2026-12-13).** Its numbers (2,077 customers, 1,453 / 312 / 312 split, v2.0.0) predate v3.0.0. Since 2026-12-16 the stage 1 family rule keeps 1,471 customers (1,029 / 221 / 221); current numbers are in README.md and docs/results/latest.json.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build everything after training on top of the P0+P1 core: the remaining migrations and the Pandera contract, landing and quarantine, the request-file watcher with the stale-run reaper, `stage6-batch_scoring`, `stage7-monitoring`, `stage8-reporting`, the aging-population simulator, the FastAPI `/predict` + `/health`, the Streamlit Dashboard and Pipeline run pages (real run outputs only), `make project` end to end, and a README whose numbers are generated from run outputs.
