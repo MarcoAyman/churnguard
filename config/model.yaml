@@ -139,7 +139,9 @@ stage3-feature_engineering:
   pinned_x_train_sha16: {one_per_family: 2d96a99b471e476f, keep_all: 85236f63b25a6bf4}
 
 stage4-training:
-  version: v3.0.1               # v3.0.0 with the production scoreable rule in its metrics (same model file)
+  version: v3.0.2               # same model file as v3.0.0 and v3.0.1; v3.0.1 took the production scoreable rule
+                                # into the metrics, v3.0.2 takes the monitoring score reference from the
+                                # out-of-sample train and val scores (853 customers, not 151)
   algorithm: xgboost
   hyperparameters:              # frozen v1 Optuna result, kept for v3.0.x on val (selection below);
                                 # scale_pos_weight is computed from train labels
@@ -172,7 +174,7 @@ stage4-training:
       reg_lambda: {type: float, low: 0.0001, high: 1.0, log: true}
   threshold: {recall_target: 0.80, precision_floor: 0.60}
   selection:                    # v3.0.0: one --tune run vs the v1 params, compared on val before the test look
-    versions: [v3.0.0, v3.0.1]  # the versions trained on the chosen params (the model card shows this block)
+    versions: [v3.0.0, v3.0.1, v3.0.2]  # the versions trained on the chosen params (the model card shows this block)
     tune_cv_recall: 0.462       # best mean 5-fold CV recall at the precision floor (20 trials, 7 pruned)
     trials: runs/20261218-161419_training_0909e34e/stage4-training/optuna_trials.csv  # seeded rerun, exact match
     chosen: v1
@@ -183,7 +185,8 @@ stage4-training:
   cost: {false_negative: 150, false_positive: 15}        # EUR, an assumption from the v1 spec
   legacy_cost: {false_negative: 5, false_positive: 1}    # v1 business_cost_score
   shap: {sample: 500, seed: 42}
-  reference: {bins: 10}
+  # score reference = out-of-sample scores of the scoreable train (out of fold) and val customers
+  reference: {bins: 10, oof_folds: 5, oof_seed: 42}
   mlflow: {experiment: churnguard}
 
 stage5-evaluation_registry:

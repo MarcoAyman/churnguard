@@ -7,7 +7,6 @@ from churnguard.stages.stage7_monitoring.prediction_drift import prediction_drif
 from churnguard.stages.stage7_monitoring.schema_drift import schema_drift
 
 CFG = load_pipeline_config().section("stage7-monitoring")
-METRICS = {"val_scoreable": {"n_samples": 263, "flagged": 35}}
 
 
 def test_schema_rows():
@@ -36,15 +35,21 @@ def test_schema_rows():
     assert len(rows) == 3 + 5 + 2
 
 
-def test_prediction_drift_reads_the_reference_from_the_model_metrics():
-    assert reference_flagged_share(METRICS) == pytest.approx(35 / 263)
+def test_prediction_drift_reads_the_reference_from_the_score_profile():
     profile = {
         "columns": {
-            "__score__": {"kind": "numeric", "edges": [0.1, 0.26], "shares": [0.6, 0.27, 0.13], "null_share": 0.0}
+            "__score__": {
+                "kind": "numeric",
+                "edges": [0.1, 0.26],
+                "shares": [0.6, 0.27, 0.13],
+                "null_share": 0.0,
+                "flagged_share": 35 / 263,
+            }
         }
     }
+    assert reference_flagged_share(profile) == pytest.approx(35 / 263)
     probs = np.array([0.05] * 300 + [0.5] * 100)
-    out = prediction_drift(profile, probs, high_count=100, scored=400, metrics=METRICS, cfg=CFG)
+    out = prediction_drift(profile, probs, high_count=100, scored=400, cfg=CFG)
     assert out["flagged_share"]["value"] == 0.25 and out["flagged_share"]["status"] == "warning"
     assert out["flagged_share"]["ratio"] == pytest.approx(0.25 / (35 / 263))
     assert out["score_psi"]["status"] == "critical" and out["score_psi"]["n_rows"] == 400
@@ -52,7 +57,7 @@ def test_prediction_drift_reads_the_reference_from_the_model_metrics():
 
 
 def test_prediction_drift_with_nothing_scored():
-    profile = {"columns": {"__score__": {"kind": "numeric", "edges": [0.1], "shares": [0.5, 0.5], "null_share": 0}}}
-    out = prediction_drift(profile, np.array([]), high_count=0, scored=0, metrics=METRICS, cfg=CFG)
+    score = {"kind": "numeric", "edges": [0.1], "shares": [0.5, 0.5], "null_share": 0, "flagged_share": 0.13}
+    out = prediction_drift({"columns": {"__score__": score}}, np.array([]), high_count=0, scored=0, cfg=CFG)
     assert out["flagged_share"]["status"] == "insufficient_data" and out["mean_probability"]["value"] is None
     assert out["score_psi"]["status"] == "insufficient_data"

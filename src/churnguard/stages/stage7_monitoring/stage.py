@@ -110,10 +110,6 @@ def _scoring(ctx: StageContext) -> None:
             used = json.loads(ctx.input_file(STAGE6, "model_used.json").read_text(encoding="utf-8"))
             report = json.loads(ctx.input_file(STAGE6, "contract_report.json").read_text(encoding="utf-8"))
             profile = _reference(ctx, used)
-            metrics = conn.execute(
-                "SELECT metrics FROM model_versions WHERE model_version_id = %s", (used["model_version_id"],)
-            ).fetchone()[0]
-            ctx.record_input(db_entry("model_versions", where=f"model_version_id = {used['model_version_id']}", rows=1))
             rows = _frame(
                 conn,
                 f"SELECT customer_id, {', '.join(INPUT_COLUMNS)} FROM customers WHERE last_seen_run_id = %s "
@@ -176,9 +172,7 @@ def _scoring(ctx: StageContext) -> None:
             high, scored = conn.execute(
                 "SELECT high_count, customers_scored FROM batch_runs WHERE batch_run_id = %s", (run_id,)
             ).fetchone()
-            pred = prediction_drift(
-                profile, probs, high_count=int(high or 0), scored=int(scored or 0), metrics=metrics, cfg=cfg
-            )
+            pred = prediction_drift(profile, probs, high_count=int(high or 0), scored=int(scored or 0), cfg=cfg)
             _write_json(ctx, "prediction_drift.json", pred)
             sp, fs = pred["score_psi"], pred["flagged_share"]
             s.detail = (

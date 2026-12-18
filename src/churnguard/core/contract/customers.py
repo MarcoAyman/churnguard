@@ -106,6 +106,16 @@ def violations(frame: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+GATE_COLUMNS: tuple[str, ...] = ("tenure_months", "order_count")
+
+
+def gate_complete_mask(frame: pd.DataFrame) -> pd.Series:
+    """Customers a live file may hold: tenure_months and order_count both present (the live schema rejects a NULL
+    in either, the row is quarantined). Training data has such rows and the model is fitted on them, but no live
+    population contains them, so the monitoring references and the simulator leave them out."""
+    return frame[list(GATE_COLUMNS)].notna().all(axis=1)
+
+
 def scoreable_mask(frame: pd.DataFrame) -> pd.Series:
     """Customers the model may score: tenure_months >= 1 and order_count >= 1. Everyone else goes to ONBOARDING
     and is never scored. A NULL in either column is not scoreable (live files quarantine those rows anyway).

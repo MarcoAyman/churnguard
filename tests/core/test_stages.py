@@ -61,6 +61,7 @@ EXPECTED_STEPS = {
         "medium_floor",
         "val_metrics",
         "shap_global",
+        "reference_scores",
         "reference_profile",
         "mlflow_log",
     ],

@@ -11,11 +11,17 @@ import pandas as pd
 import pandera.pandas as pa
 from pandera.errors import SchemaErrors
 
-from churnguard.core.contract.customers import INPUT_COLUMNS, INTEGER_COLUMNS, NULLABLE, RANGES, TEXT_ALLOWED
+from churnguard.core.contract.customers import (
+    GATE_COLUMNS,
+    INPUT_COLUMNS,
+    INTEGER_COLUMNS,
+    NULLABLE,
+    RANGES,
+    TEXT_ALLOWED,
+)
 
 ID_COLUMN = "customer_id"
 ID_PATTERN = r"^[A-Za-z0-9_-]{1,40}$"
-GATE_COLUMNS = ("tenure_months", "order_count")
 CHECK_NAMES = {"not_nullable": "not_null", "field_uniqueness": "unique"}
 # Pandera reports built-in checks by their call text ("in_range(1, 3)"), not by name=; map by prefix.
 CHECK_PREFIXES = (

@@ -1,6 +1,7 @@
-"""Prediction drift: PSI of this run's scores against the reference '__score__'
-column (val scoreable probabilities), flagged share against the production model's val_scoreable flagged share
-(model_versions.metrics; no copy in pipeline.yaml), and the mean probability (recorded, no band)."""
+"""Prediction drift: PSI of this run's scores against the reference '__score__' column, the flagged share against
+the flagged share of that same column, and the mean probability (recorded, no band). Both references come from one
+population, the out-of-sample scores of the scoreable train and val customers that stage 4 stored in the
+production model's reference_profile.json (hash-checked on load; no copy in pipeline.yaml)."""
 
 from __future__ import annotations
 
@@ -15,17 +16,16 @@ from churnguard.stages.stage7_monitoring.drift import psi, shares
 SCORE_COLUMN = "__score__"
 
 
-def reference_flagged_share(metrics: Mapping) -> float:
-    block = metrics["val_scoreable"]
-    return block["flagged"] / block["n_samples"]
+def reference_flagged_share(profile: Mapping) -> float:
+    return float(profile["columns"][SCORE_COLUMN]["flagged_share"])
 
 
 def prediction_drift(
-    profile: Mapping, probabilities: np.ndarray, *, high_count: int, scored: int, metrics: Mapping, cfg: Mapping
+    profile: Mapping, probabilities: np.ndarray, *, high_count: int, scored: int, cfg: Mapping
 ) -> dict:
     labels, expected, actual = shares(profile["columns"][SCORE_COLUMN], pd.Series(probabilities, dtype=float))
     value = psi(expected, actual, cfg["share_floor"])
-    reference = reference_flagged_share(metrics)
+    reference = reference_flagged_share(profile)
     flagged = high_count / scored if scored else 0.0
     ratio = flagged / reference if reference else 0.0
     f = cfg["flagged_share_ratio"]

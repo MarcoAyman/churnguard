@@ -10,10 +10,11 @@ import pandas as pd
 import xgboost as xgb
 from sklearn.metrics import roc_auc_score
 
-from churnguard.core.contract.customers import scoreable_mask
+from churnguard.core.contract.customers import gate_complete_mask, scoreable_mask
 from churnguard.core.render import fmt_int
 from churnguard.core.runner import StageContext, StageFailed
 from churnguard.stages.stage4_training.explain import global_importance, shap_summary
+from churnguard.stages.stage4_training.oof import out_of_fold_scores
 from churnguard.stages.stage4_training.policy import (
     MetricSet,
     ThresholdSelector,
@@ -179,23 +180,61 @@ def run(ctx: StageContext) -> None:
         _json(ctx, "shap_summary.json", summary)
         s.detail = "top: " + ", ".join(f"{x['feature']} {x['mean_abs_shap']:.3f}" for x in summary["top"][:3])
 
+    with ctx.step("reference_scores") as s:
+        # The score reference of stage 7 (score PSI and flagged share): every scoreable customer the pipeline can
+        # score out of sample before the test look. Train rows by 5-fold out-of-fold models, val rows by the
+        # production model.
+        ref = sec["reference"]
+        p_oof = out_of_fold_scores(
+            raw["train"],
+            ctx.config.section(S3),
+            params,
+            n_folds=ref["oof_folds"],
+            seed=ref["oof_seed"],
+            n_jobs=sec["n_jobs"],
+        )
+        train_mask = scoreable_mask(raw["train"]).to_numpy()
+        ref_scores = pd.DataFrame(
+            {
+                "customer_id": [*raw["train"]["customer_id"][train_mask], *raw_val["customer_id"][mask]],
+                "source": ["train_out_of_fold"] * int(train_mask.sum()) + ["val"] * int(mask.sum()),
+                "probability": np.concatenate([p_oof[train_mask], p_val[mask]]),
+            }
+        )
+        ref_scores["flagged"] = ref_scores["probability"] >= t
+        ref_scores.to_parquet(ctx.out("reference_scores.parquet"), index=False)
+        ctx.add_output_file(
+            "reference_scores.parquet", role="artifact", rows=len(ref_scores), columns=ref_scores.shape[1]
+        )
+        by_source = ref_scores.groupby("source", sort=False)["flagged"].agg(["size", "sum"])
+        s.detail = "; ".join(
+            f"{src} {int(r['sum'])} flagged of {fmt_int(int(r['size']))}" for src, r in by_source.iterrows()
+        )
+
     with ctx.step("reference_profile") as s:
         mapping = ctx.config.mapping
         numeric = list(mapping["numeric"]) + list(mapping["integer"])
+        # the feature reference: train customers a live file may hold (no NULL tenure or order count). The NULL
+        # rows are their own segment (one cashback band), and a live population without them is not drift.
+        live_like = raw["train"][gate_complete_mask(raw["train"]).to_numpy()]
         profile = ReferenceProfile.fit(
-            raw["train"],
+            live_like,
             numeric=numeric,
             categorical=list(mapping["text"]),
-            bins=sec["reference"]["bins"],
-            scores=p_val[mask],
+            bins=ref["bins"],
+            scores=ref_scores["probability"].to_numpy(),
             threshold=t,
         )
+        profile.columns["__score__"]["sources"] = {
+            src: {"n": int(r["size"]), "flagged": int(r["sum"])} for src, r in by_source.iterrows()
+        }
         profile.save(ctx.out("reference_profile.json"))
         ctx.add_output_file("reference_profile.json", role="artifact")
         score = profile.columns["__score__"]
         s.detail = (
-            f"{len(profile.columns) - 1} columns + __score__ ({fmt_int(score['n'])} scoreable val rows, "
-            f"mean {score['mean_probability']:.4f}, flagged {score['flagged_share']:.1%})"
+            f"{len(profile.columns) - 1} columns on {fmt_int(profile.n_rows)} train rows with both gate fields + "
+            f"__score__ ({fmt_int(score['n'])} scoreable out-of-sample rows, "
+            f"mean {score['mean_probability']:.4f}, flagged {score['flagged']} = {score['flagged_share']:.1%})"
         )
 
     with ctx.step("mlflow_log") as s:
