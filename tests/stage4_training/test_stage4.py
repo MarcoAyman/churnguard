@@ -69,7 +69,7 @@ def test_shap_reference_predictions(stage4):
 def test_manifest_mlflow_off_and_version(stage4):
     folder, text = stage4
     m = read_manifest(folder / "manifest.json")
-    assert m["model_version"] == "v3.0.0" and m["status"] == "completed"
+    assert m["model_version"] == "v3.0.1" and m["status"] == "completed"
     assert json.loads((folder / "mlflow_run.json").read_text())["status"] == "skipped"
     assert next(s for s in m["steps"] if s["name"] == "mlflow_log")["status"] == "skipped"
     assert (folder / "model.ubj").stat().st_size > 10_000

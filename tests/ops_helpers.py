@@ -18,7 +18,7 @@ def insert_model_version(
     gates_passed: bool = True,
 ) -> int:
     """A complete model_versions row (the caller rolls back). Production rows get promoted_at, and any current
-    production model (v3.0.0 from the promoted_model fixture) is archived first, inside the same transaction."""
+    production model (v3.0.1 from the promoted_model fixture) is archived first, inside the same transaction."""
     promoted = "now()" if stage == "production" else "NULL"
     if stage == "production":
         conn.execute("UPDATE model_versions SET stage = 'archived', archived_at = now() WHERE stage = 'production'")

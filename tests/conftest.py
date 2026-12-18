@@ -44,7 +44,7 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(pytest.mark.skip(reason="data/raw/E_Commerce_Dataset.xlsx missing (git-ignored)"))
         if "mlflow" in item.keywords and not mlflow_up():
             item.add_marker(pytest.mark.skip(reason="MLflow not reachable on 127.0.0.1:5000: run `make up`"))
-    # project_runs scores a simulated month into the shared test DB (customers, predictions referencing v3.0.0);
+    # project_runs scores a simulated month into the shared test DB (customers, predictions referencing v3.0.1);
     # tests that use it run last, so the tests that expect an empty operations schema still find it empty.
     items.sort(key=lambda item: "project_runs" in getattr(item, "fixturenames", ()))
 
@@ -75,7 +75,7 @@ def training_run_factory(settings, test_db, tmp_path_factory):
 
     A run that registers a model also snapshots, right after the run, its model_versions row and the registry
     event count into run.registrations[model_version_id]. The test DB is shared by the session and
-    promoted_model later promotes that same v3.0.0, so a test of what stage 5 registered must read the
+    promoted_model later promotes that same v3.0.1, so a test of what stage 5 registered must read the
     snapshot, not the live row (which depends on test order)."""
     import io
 
@@ -111,8 +111,8 @@ def training_run_factory(settings, test_db, tmp_path_factory):
 
 @pytest.fixture(scope="session")
 def promoted_model(training_run_factory, settings, test_db):
-    """v3.0.0 trained (stages 0-5, cached) and in production in the test database. The first stage-5 run of a
-    session registers v3.0.0 and copies models/registry/v3.0.0/ into its work folder; scoring runs use that
+    """v3.0.1 trained (stages 0-5, cached) and in production in the test database. The first stage-5 run of a
+    session registers v3.0.1 and copies models/registry/v3.0.1/ into its work folder; scoring runs use that
     work folder (work = run_dir.parent.parent)."""
     from types import SimpleNamespace
 
@@ -121,15 +121,15 @@ def promoted_model(training_run_factory, settings, test_db):
 
     result, _ = training_run_factory(5)
     work = result.run_dir.parent.parent
-    assert (work / "models" / "registry" / "v3.0.0" / "model.ubj").exists(), (
-        "models/registry/v3.0.0 is not in the cached stage-5 work folder; run the session from a fresh test DB"
+    assert (work / "models" / "registry" / "v3.0.1" / "model.ubj").exists(), (
+        "models/registry/v3.0.1 is not in the cached stage-5 work folder; run the session from a fresh test DB"
     )
     with connect(settings, "app", test_db) as conn:
         row = production_row(conn)
-        if row is None or row["version"] != "v3.0.0":
-            promote(conn, "v3.0.0", "pytest", "promoted_model fixture")
+        if row is None or row["version"] != "v3.0.1":
+            promote(conn, "v3.0.1", "pytest", "promoted_model fixture")
             row = production_row(conn)
-    return SimpleNamespace(work=work, version="v3.0.0", model_version_id=row["model_version_id"], training=result)
+    return SimpleNamespace(work=work, version="v3.0.1", model_version_id=row["model_version_id"], training=result)
 
 
 @pytest.fixture(scope="session")

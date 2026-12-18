@@ -139,9 +139,9 @@ stage3-feature_engineering:
   pinned_x_train_sha16: {one_per_family: 2d96a99b471e476f, keep_all: 85236f63b25a6bf4}
 
 stage4-training:
-  version: v3.0.0
+  version: v3.0.1               # v3.0.0 with the production scoreable rule in its metrics (same model file)
   algorithm: xgboost
-  hyperparameters:              # frozen v1 Optuna result, kept for v3.0.0 on val (selection below);
+  hyperparameters:              # frozen v1 Optuna result, kept for v3.0.x on val (selection below);
                                 # scale_pos_weight is computed from train labels
     max_depth: 7
     learning_rate: 0.029371577172626635

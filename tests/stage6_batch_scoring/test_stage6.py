@@ -104,7 +104,7 @@ def test_files_quarantine_and_the_moved_file(scored):
                 "predictions (this run)",
                 "stage6-batch_scoring/contract_report.json",
                 "stage6-batch_scoring/model_used.json",
-                "models/registry/v3.0.0/reference_profile.json",
+                "models/registry/v3.0.1/reference_profile.json",
             ],
         }
     ]
@@ -140,7 +140,7 @@ def test_a_tampered_model_file_stops_the_run(promoted_model, settings, tmp_path)
 
     work = tmp_path / "work"
     shutil.copytree(promoted_model.work / "models", work / "models")
-    (work / "models" / "registry" / "v3.0.0" / "model.ubj").write_bytes(b"tampered")
+    (work / "models" / "registry" / "v3.0.1" / "model.ubj").write_bytes(b"tampered")
     paths = Paths(work=work)
     path = landed_customers_file(settings, paths, as_of="2027-01-21", prefix="D13T", bad_rows=0)
     result = run_scoring(

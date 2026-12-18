@@ -1,5 +1,5 @@
 """P4 acceptance. Each scenario starts from a
-fresh simulator state on the promoted v3.0.0 in the test DB. Measured values are printed (-s) and copied into
+fresh simulator state on the promoted v3.0.1 in the test DB. Measured values are printed (-s) and copied into
 config/pipeline.yaml comments by hand once, then the README block reads them from runs (Task F10)."""
 
 import io
@@ -127,7 +127,7 @@ def test_silent_decay(fresh, promoted_model, settings, test_db):
     perf = _perf_summary("silent_decay month 1 labels", _monitor(settings, test_db, later.labels.batch_run_id))
     psi = _drift_summary("silent_decay month 1 scoring", _monitor(settings, test_db, later.scoring.batch_run_id))
     assert perf["recall"][1] in ("warning", "critical")
-    # v3.0.0 (1,471 customers): the aged base shows tenure_months as the one PSI warning, every other feature none
+    # v3.0.x (1,471 customers): the aged base shows tenure_months as the one PSI warning, every other feature none
     assert {f: s for f, (_, s) in psi.items() if s not in ("none", "insufficient_data")} == {"tenure_months": "warning"}
     with connect(settings, "read", test_db) as conn:
         a7 = conn.execute(
