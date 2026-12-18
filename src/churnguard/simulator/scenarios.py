@@ -8,7 +8,7 @@ from collections.abc import Mapping
 import numpy as np
 import pandas as pd
 
-from churnguard.simulator.population import is_scoreable
+from churnguard.core.contract.customers import scoreable_mask
 
 SCENARIOS = ("steady", "data_drift", "silent_decay", "broken_file")
 
@@ -21,7 +21,7 @@ def hazard(name: str, pop: pd.DataFrame, sim: Mapping) -> np.ndarray:
     # the source label decides for everyone, onboarding included: tenure-0 churners leave during onboarding
     out = np.where(pop["source_churn"] == 1, h["churner"], h["stayer"]).astype(float)
     if name == "silent_decay":
-        scoreable = is_scoreable(pop)
+        scoreable = scoreable_mask(pop)
         s = sim["scenarios"]["silent_decay"]
         target = (
             scoreable

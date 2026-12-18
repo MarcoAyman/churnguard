@@ -62,6 +62,22 @@ def test_each_rule_is_reported():
     assert missing[["column", "rule"]].values.tolist() == [["complain", "missing_column"]]
 
 
-def test_scoreable_mask_keeps_null_and_positive_tenure():
-    frame = pd.DataFrame({"tenure_months": [0.0, 1.0, math.nan, 0.5, 30.0]})
-    assert scoreable_mask(frame).tolist() == [False, True, True, False, True]
+def test_scoreable_mask_is_the_production_rule():
+    # scoreable = tenure_months >= 1 and order_count >= 1; a NULL in either is not scoreable
+    frame = pd.DataFrame(
+        {
+            "tenure_months": [0.0, 1.0, math.nan, 0.5, 30.0, 5.0, 5.0, 1.0, math.nan],
+            "order_count": [3.0, 1.0, 2.0, 2.0, 7.0, 0.0, math.nan, 0.0, math.nan],
+        }
+    )
+    assert scoreable_mask(frame).tolist() == [False, True, False, False, True, False, False, False, False]
+
+
+def test_scoreable_mask_handles_nullable_integer_columns():
+    frame = pd.DataFrame(
+        {
+            "tenure_months": pd.array([1, None, 2], dtype="Int64"),
+            "order_count": pd.array([1, 1, None], dtype="Int64"),
+        }
+    )
+    assert scoreable_mask(frame).tolist() == [True, False, False]

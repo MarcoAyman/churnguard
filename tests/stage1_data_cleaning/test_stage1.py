@@ -74,7 +74,7 @@ def test_stage1_outputs(training_run_factory):
     split = pd.read_csv(folder / "split_summary.csv").set_index("split")
     assert split.loc[
         ["train", "val", "test"], ["rows", "churned", "tenure0_rows", "scoreable_rows", "scoreable_churned"]
-    ].values.tolist() == [[1029, 166, 190, 839, 67], [221, 36, 38, 183, 15], [221, 36, 35, 186, 19]]
+    ].values.tolist() == [[1029, 166, 190, 702, 38], [221, 36, 38, 151, 7], [221, 36, 35, 159, 12]]
     report = json.loads((folder / "cleaning_report.json").read_text())
     assert report["leak"]["copies_removed"] == 4159 and report["dedupe"] == "one_per_family"
     assert report["families"]["sizes"] == {"2": 127, "4": 1344}

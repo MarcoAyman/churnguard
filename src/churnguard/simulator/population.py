@@ -8,7 +8,7 @@ from collections.abc import Mapping
 import numpy as np
 import pandas as pd
 
-from churnguard.core.contract.customers import INPUT_COLUMNS, RANGES
+from churnguard.core.contract.customers import INPUT_COLUMNS, RANGES, scoreable_mask
 
 GATE_FILL = ("tenure_months", "order_count")
 POP_COLUMNS = ["customer_id", "source_id", "source_churn", *INPUT_COLUMNS, "active", "joined_month"]
@@ -72,11 +72,6 @@ def draw_churn(pop: pd.DataFrame, hazard: np.ndarray, rng: np.random.Generator) 
     return pd.Series(rng.random(len(pop)) < hazard, index=pop.index)
 
 
-def is_scoreable(frame: pd.DataFrame) -> pd.Series:
-    """The scoring DB's is_scoreable: tenure_months >= 1 and order_count >= 1 (else ONBOARDING, never scored)."""
-    return (frame["tenure_months"] >= 1) & (frame["order_count"] >= 1)
-
-
 JOINER_MIXES = ("like_for_like", "onboarding")
 
 
@@ -107,9 +102,9 @@ def joiners(
             leavers if n == len(leavers) else leavers.iloc[rng.choice(len(leavers), n, replace=n > len(leavers))]
         )
         candidates = pool[pool["tenure_months"].notna()].reset_index(drop=True)
-        churn, status = candidates["source_churn"].to_numpy(), is_scoreable(candidates).to_numpy()
+        churn, status = candidates["source_churn"].to_numpy(), scoreable_mask(candidates).to_numpy()
         rows = []
-        for c, st in zip(templates["source_churn"], is_scoreable(templates), strict=True):
+        for c, st in zip(templates["source_churn"], scoreable_mask(templates), strict=True):
             options = np.flatnonzero((churn == c) & (status == st))
             if not len(options):
                 raise ValueError(f"no pool row with source_churn {c} and scoreable {st} to replace a leaver")

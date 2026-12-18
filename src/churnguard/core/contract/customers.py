@@ -107,6 +107,10 @@ def violations(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def scoreable_mask(frame: pd.DataFrame) -> pd.Series:
-    """Customers the model may score: tenure unknown or at least 1 month (tenure 0 goes to onboarding)."""
-    tenure = frame["tenure_months"]
-    return tenure.isna() | (tenure >= 1)
+    """Customers the model may score: tenure_months >= 1 and order_count >= 1. Everyone else goes to ONBOARDING
+    and is never scored. A NULL in either column is not scoreable (live files quarantine those rows anyway).
+
+    The one Python copy of the rule: training metrics (*_scoreable), monitoring references, the simulator and the
+    API all call this. It must equal customers.is_scoreable in db/migrations/0004_operations_tables.sql
+    (GENERATED ALWAYS AS (tenure_months >= 1 AND order_count >= 1)); tests/db pins the two against each other."""
+    return (frame["tenure_months"] >= 1).fillna(False) & (frame["order_count"] >= 1).fillna(False)

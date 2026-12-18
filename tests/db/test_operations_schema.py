@@ -118,3 +118,25 @@ def test_only_a_staging_model_can_be_promoted(settings, test_db):
         with pytest.raises(psycopg.errors.RaiseException, match="only a staging model"):
             conn.execute("SELECT promote_model('v9.0.0', 'pytest', 'test')")
         conn.rollback()
+
+
+def test_db_is_scoreable_equals_the_python_rule(settings, test_db):
+    """customers.is_scoreable (migration 0004) and core.contract.customers.scoreable_mask are one rule."""
+    import pandas as pd
+
+    from churnguard.core.contract.customers import scoreable_mask
+
+    cases = [(0.0, 0), (0.0, 1), (0.5, 3), (1.0, 0), (1.0, 1), (5.0, 0), (5.0, 2), (30.0, 9)]
+    with connect(settings, "admin", test_db) as conn:
+        run = insert_run(conn)
+        for i, (tenure, orders) in enumerate(cases):
+            insert_customer(conn, f"S-{i}", run, tenure=tenure, order_count=orders)
+        rows = conn.execute(
+            "SELECT tenure_months::float8, order_count, is_scoreable FROM customers WHERE customer_id LIKE 'S-%' "
+            "ORDER BY customer_id"
+        ).fetchall()
+        conn.rollback()
+    frame = pd.DataFrame(rows, columns=["tenure_months", "order_count", "is_scoreable"])
+    assert len(frame) == len(cases)
+    assert scoreable_mask(frame).tolist() == frame["is_scoreable"].tolist()
+    assert frame["is_scoreable"].tolist() == [False, False, False, False, True, False, True, True]

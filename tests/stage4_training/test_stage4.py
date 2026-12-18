@@ -42,9 +42,9 @@ def test_val_metrics(stage4):
     assert (v["true_positives"], v["false_positives"], v["false_negatives"], v["true_negatives"]) == (29, 19, 7, 166)
     assert (v["flagged"], v["cost_eur"], v["business_cost_score"]) == (48, 1335, 54)
     s = m["val_scoreable"]
-    assert (s["n_samples"], s["n_churned"], s["flagged"]) == (183, 15, 15)
-    assert s["auc_roc"] == pytest.approx(0.8460317460317461, abs=1e-10) and s["recall"] == pytest.approx(8 / 15)
-    assert s["precision"] == pytest.approx(8 / 15, abs=1e-12)
+    assert (s["n_samples"], s["n_churned"], s["flagged"]) == (151, 7, 4)
+    assert s["auc_roc"] == pytest.approx(0.7291666666666666, abs=1e-10) and s["recall"] == pytest.approx(2 / 7)
+    assert s["precision"] == pytest.approx(2 / 4, abs=1e-12)
 
 
 def test_shap_reference_predictions(stage4):
@@ -58,12 +58,12 @@ def test_shap_reference_predictions(stage4):
     ref = json.loads((folder / "reference_profile.json").read_text())
     assert "__score__" in ref["columns"] and ref["n_rows"] == 1029
     score = ref["columns"]["__score__"]
-    assert score["n"] == 183 and score["flagged_share"] == pytest.approx(15 / 183, abs=1e-15)
-    assert score["mean_probability"] == pytest.approx(0.11245641112327576, abs=1e-12)
+    assert score["n"] == 151 and score["flagged_share"] == pytest.approx(4 / 151, abs=1e-15)
+    assert score["mean_probability"] == pytest.approx(0.0703388974070549, abs=1e-12)
     assert all(min(c["shares"]) > 0 for c in ref["columns"].values() if c["kind"] == "numeric")
     preds = pd.read_parquet(folder / "val_predictions.parquet")
     assert list(preds.columns) == ["customer_id", "churn", "probability", "flagged", "scoreable"]
-    assert len(preds) == 221 and int(preds["scoreable"].sum()) == 183
+    assert len(preds) == 221 and int(preds["scoreable"].sum()) == 151
 
 
 def test_manifest_mlflow_off_and_version(stage4):

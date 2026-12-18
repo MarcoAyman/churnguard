@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 
 from churnguard.core.config import READ_SETTINGS, Settings, load_settings
-from churnguard.core.contract.customers import INPUT_COLUMNS
+from churnguard.core.contract.customers import INPUT_COLUMNS, scoreable_mask
 from churnguard.core.contract.customers_schema import ID_COLUMN, validate_customers
 from churnguard.core.manifest import to_jsonable
 from churnguard.core.paths import Paths
@@ -90,7 +90,7 @@ def create_app(*, settings: Settings | None = None, paths: Paths | None = None, 
                 "medium_floor": model.medium_floor,
                 "model_version": model.version,
             }
-            if not (row["tenure_months"] >= 1 and row["order_count"] >= 1):
+            if not scoreable_mask(result.valid).iloc[0]:
                 return {**base, "probability": None, "label": None, "tier": "ONBOARDING", "reasons": []}
             scored = score_frame(model.bundle, model.booster, live_frame(result.valid), k=TOP_REASONS)
             p = float(scored.probability[0])

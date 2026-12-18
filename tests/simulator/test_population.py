@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 
 from churnguard.core.config import load_pipeline_config
-from churnguard.core.contract.customers import INPUT_COLUMNS
-from churnguard.simulator.population import age, draw_churn, is_scoreable, joiners, start_population
+from churnguard.core.contract.customers import INPUT_COLUMNS, scoreable_mask
+from churnguard.simulator.population import age, draw_churn, joiners, start_population
 from churnguard.simulator.scenarios import apply_drop_scenario, hazard, rename_for
 from fakes import CUSTOMER_ROW
 
@@ -73,7 +73,7 @@ def test_like_for_like_joiners_replace_each_leaver_with_a_comparable_customer():
     assert new["customer_id"].tolist() == ["t-J2-0", "t-J2-1", "t-J2-2", "t-J2-3"]
     assert new["active"].all() and (new["joined_month"] == 2).all()
     assert new["source_churn"].tolist() == leavers["source_churn"].tolist()
-    assert is_scoreable(new).tolist() == is_scoreable(leavers).tolist() == [False, True, True, True]
+    assert scoreable_mask(new).tolist() == scoreable_mask(leavers).tolist() == [False, True, True, True]
     sources = pool.set_index("source_id")
     for _, row in new.iterrows():  # the source profile is kept, tenure included
         assert row["tenure_months"] == sources.loc[row["source_id"], "tenure_months"]
