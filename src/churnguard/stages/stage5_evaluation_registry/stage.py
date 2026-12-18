@@ -395,7 +395,10 @@ def run(ctx: StageContext) -> None:
         feature_tests = pd.read_csv(ctx.input_file(S3, "engineered_feature_tests.csv"))
         constants = feature_tests.loc[feature_tests["constant"], "feature"].tolist()
         if constants:
-            limits.append(f"Constant input kept for v1 parity: {', '.join(constants)}")
+            limits.append(
+                f"Constant on this dataset: {', '.join(constants)}. Kept so the feature set matches v1; XGBoost "
+                "cannot split on a constant input, so it never moves a score"
+            )
         limits.append("Unseen levels of a target-encoded column fall back to that column's own train churn rate")
         limits.append("Target encoding is not smoothed: each level gets its raw train churn rate (kept as is)")
         fam = ctx.config.section(S1)["families"]
@@ -420,7 +423,7 @@ def run(ctx: StageContext) -> None:
         passthrough = ctx.config.section(S3)["passthrough"]
         limits.append(f"The passthrough {', '.join(passthrough)} is still standard scaled")
         selection = ctx.config.section(S4).get("selection")
-        if selection is not None and selection["version"] != version:
+        if selection is not None and version not in selection["versions"]:
             selection = None
         card = render_model_card(
             version=version,

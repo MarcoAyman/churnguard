@@ -127,4 +127,10 @@ def _selection_lines(sel: Mapping, raw_rows: int | None) -> list[str]:
         "the test numbers are published as they came, with no re-selection.",
         "",
     ]
+    if sel.get("trials"):
+        lines += [
+            f"Evidence: a seeded rerun of the same --tune (stages 0 to 4, so no test look) reproduced the tuned row "
+            f"above exactly; its trials are in {sel['trials']}.",
+            "",
+        ]
     return lines
