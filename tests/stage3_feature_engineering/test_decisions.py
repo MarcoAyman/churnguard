@@ -79,6 +79,9 @@ def test_dictionary_holds_the_17_features_with_their_fitted_parameters():
         "engagement decay": 3,
     }
     assert f"{eng.address_iqr_cap:g}" in dic.loc["platform_embeddedness_score", "fitted_parameter"]
+    for dst, src in (("complain_risk", "complain"), ("order_cat_risk", "preferred_order_cat")):
+        unseen = f"unseen levels {eng.fallback_rates[src]:.4f} (the column's own train churn rate)"
+        assert dic.loc[dst, "fitted_parameter"].endswith(unseen)
     assert dic.loc["tenure_segment", "formula"] == "tenure_months 0 to 6, 6 to 24, 24+ gives 0, 1, 2"
     assert dic["business_reason"].str.len().min() > 0
 

@@ -82,7 +82,7 @@ def feature_dictionary(engineer: FeatureEngineer) -> pd.DataFrame:
     values from the fitted engineer; the full-precision values are in fitted_transforms.json."""
     spec, eps = engineer.spec, engineer.EPS
     enc = {dst: src for src, dst in spec.target_encoded.items()}
-    fallback = float(np.mean(list(engineer.target_rates["complain"].values())))
+    legacy = float(np.mean(list(engineer.target_rates["complain"].values())))  # bundles saved before v3.0.0
     _, low, high = spec.app_bins
     new, growing = spec.tenure_new_cutoff, spec.tenure_growing_cutoff
     formulas = {
@@ -113,9 +113,11 @@ def feature_dictionary(engineer: FeatureEngineer) -> pd.DataFrame:
     for f in ENGINEERED_FEATURES:
         if f in enc:
             formula = f"train churn rate of the customer's {enc[f]} level"
-            param = (
-                f"{_rates(engineer.target_rates[enc[f]])}; unseen levels {fallback:.4f} (mean of the complain rates)"
-            )
+            if enc[f] in engineer.fallback_rates:
+                unseen = f"{engineer.fallback_rates[enc[f]]:.4f} (the column's own train churn rate)"
+            else:
+                unseen = f"{legacy:.4f} (mean of the complain rates)"
+            param = f"{_rates(engineer.target_rates[enc[f]])}; unseen levels {unseen}"
         else:
             formula, param = formulas[f], fitted.get(f, "none")
         rows.append((f, FAMILIES[f], formula, ", ".join(ENGINEERED_SOURCES[f]), param, BUSINESS_REASONS[f]))
