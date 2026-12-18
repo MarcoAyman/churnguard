@@ -6,7 +6,7 @@
     "customers": 1471,
     "raw_churned": 948,
     "raw_rows": 5630,
-    "run_dir": "runs/20261218-161919_training_613ccfab/",
+    "run_dir": "runs/20261218-165111_training_3887f1b9/",
     "tenure0_churners": 137,
     "test_rows": 221,
     "train_rows": 1029,
@@ -14,26 +14,26 @@
   },
   "format": "churnguard.results/1",
   "last_cohort": {
-    "business_cost_eur": 5895.0,
+    "business_cost_eur": 6060.0,
     "n_churned": 53,
     "n_labelled": 608,
-    "precision": 0.34,
-    "recall": 0.32075471698113206,
-    "run_dir": "runs/20261218-152643_scoring_4e9d291c/"
+    "precision": 0.32,
+    "recall": 0.3018867924528302,
+    "run_dir": "runs/20261218-162125_scoring_ba70d8ba/"
   },
   "last_scoring": {
-    "alerts_raised": 2,
-    "as_of_date": "2027-08-17",
+    "alerts_raised": 1,
+    "as_of_date": "2027-09-16",
     "customers_scored": 608,
-    "high_count": 50,
-    "low_count": 508,
-    "max_psi": 0.5407634184974219,
+    "high_count": 40,
+    "low_count": 524,
+    "max_psi": 0.6609371729008934,
     "max_psi_feature": "tenure_months",
-    "medium_count": 50,
+    "medium_count": 44,
     "onboarding_count": 55,
     "rows_quarantined": 13,
     "rows_received": 676,
-    "run_dir": "runs/20261218-162125_scoring_ba70d8ba/"
+    "run_dir": "runs/20261218-165238_scoring_50b64a2c/"
   },
   "model": {
     "medium_floor": 0.23017091155052186,
@@ -88,7 +88,7 @@
       "precision": 0.5,
       "recall": 0.2857142857142857
     },
-    "version": "v3.0.1"
+    "version": "v3.0.2"
   },
   "scoring_runs": [
     {
@@ -154,6 +154,14 @@
       "max_psi": 0.5407634184974219,
       "max_psi_feature": "tenure_months",
       "share_high": 0.08223684210526316
+    },
+    {
+      "alerts_raised": 1,
+      "as_of_date": "2027-09-16",
+      "customers_scored": 608,
+      "max_psi": 0.6609371729008934,
+      "max_psi_feature": "tenure_months",
+      "share_high": 0.06578947368421052
     }
   ]
 }
