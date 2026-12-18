@@ -20,7 +20,8 @@ INGEST, CLEANING = "stage0-ingest", "stage1-data_cleaning"
 # Shown under the scoring-runs table and on the dashboard's ML tab; it must stay free of numbers.
 STEADY_NOTE = (
     "steady keeps behaviour and acquisition constant, but the simulated base is a closed cohort that gains a month "
-    "of tenure per drop, so tenure PSI rises until A4 fires; score drift and graded performance stay in band"
+    "of tenure per drop, so tenure PSI rises until A4 fires. The flagged-share reference (scoreable val customers "
+    "under the production rule) holds only a handful of flags, so A6 fires on steady months too"
 )
 
 

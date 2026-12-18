@@ -10,8 +10,9 @@ from dashboard.components import last_training, tables
 
 STEADY_NOTE = (
     "Steady keeps behaviour and acquisition constant, but the simulated base is a closed cohort that gains a month "
-    "of tenure per drop, so tenure PSI rises until the critical drift alert fires; score drift and graded "
-    "performance stay in band."
+    "of tenure per drop, so tenure PSI rises until the critical drift alert fires. The flagged-share reference "
+    "(scoreable val customers under the production rule) holds only a handful of flags, so the flagged-share alert "
+    "fires on steady months too."
 )
 
 
