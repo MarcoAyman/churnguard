@@ -53,15 +53,20 @@ def _bad_rows(active: pd.DataFrame, share: float, tag: str, month: int, rng: np.
     return bad
 
 
-def _test_split(settings: Settings, database: str) -> tuple[pd.DataFrame, dict]:
+def _pool_rows(settings: Settings, database: str, splits: list[str]) -> tuple[pd.DataFrame, dict]:
+    """The held-out customers of the dataset in use (simulator.pool_splits) and the train medians of the gate
+    fields."""
     from churnguard.core.db import connect
     from churnguard.core.training_rows import dataset_in_use, load_frame
 
+    held_out = [s for s in splits if s != "train"]
+    if not held_out or held_out != list(splits):
+        raise ValueError(f"simulator.pool_splits must name val and/or test, never train: {splits!r}")
     with connect(settings, "app", settings.database(database)) as conn:
         frame = load_frame(conn, dataset_in_use(conn))
     train = frame[frame["split"] == "train"]
     medians = {c: float(train[c].median()) for c in ("tenure_months", "order_count")}
-    return frame[frame["split"] == "test"].drop(columns=["split"]).reset_index(drop=True), medians
+    return frame[frame["split"].isin(held_out)].drop(columns=["split"]).reset_index(drop=True), medians
 
 
 def reset(paths: Paths) -> None:
@@ -80,10 +85,10 @@ def simulate_next_month(
     written: list[Path] = []
     if not state_path.exists():
         settings = settings or load_settings()
-        test_rows, medians = _test_split(settings, database)
+        pool_rows, medians = _pool_rows(settings, database, list(sim["pool_splits"]))
         tag = secrets.token_hex(2)  # new ids per reset, so a reset never collides with old rows
         rng = np.random.default_rng(sim["seed"])
-        pop = start_population(test_rows, medians, copies=sim["copies"], tag=tag, rng=rng, fill=sim["fill"])
+        pop = start_population(pool_rows, medians, copies=sim["copies"], tag=tag, rng=rng, fill=sim["fill"])
         state = {
             "format": STATE_FORMAT,
             "tag": tag,
@@ -94,7 +99,7 @@ def simulate_next_month(
             "medians": medians,
         }
         paths.sim_dir.mkdir(parents=True, exist_ok=True)
-        test_rows.to_parquet(paths.sim_dir / "pool.parquet")  # joiner profiles, with the label column churn
+        pool_rows.to_parquet(paths.sim_dir / "pool.parquet")  # joiner profiles, with the label column churn
     else:
         state = json.loads(state_path.read_text(encoding="utf-8"))
         pop = pd.read_parquet(pop_path)
@@ -116,8 +121,7 @@ def simulate_next_month(
         pop.loc[churned[churned].index, "active"] = False
         month = state["month"] + 1
         survivors = age(pop[pop["active"]], rng, sim["aging"])
-        # joiner profiles with the gate fields filled exactly like the start population (simulator.fill), so a
-        # source without a tenure still has a scoreable/onboarding status and stays in the like-for-like draw
+        # joiner profiles with the gate fields treated exactly like the start population (simulator.fill)
         pool = start_population(
             pd.read_parquet(paths.sim_dir / "pool.parquet"),
             state["medians"],

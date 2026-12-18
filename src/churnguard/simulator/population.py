@@ -1,5 +1,14 @@
-"""The simulated population (the 312 test customers drawn 3 times under new
-ids). It reads only the test split (and the train medians for the fill), never the scoring tables."""
+"""The simulated population: the held-out customers (simulator.pool_splits, val and test) drawn `copies` times
+under new ids. It reads only those splits (and the train medians for the median fill), never the scoring tables.
+
+Steady has to be the population the monitoring reference describes, so two things are held to that:
+- fill drop: a customer without a tenure or an order count is left out (gate_complete_mask), as in the monitoring
+  references. A live file with a NULL gate field is quarantined, and filling it made a scoreable customer the
+  training data has no counterpart for (v3.0.1: sources without a tenure, given a drawn tenure, were flagged 31 %
+  against 9 % for the rest of the test split).
+- pool_splits val and test: one split of 221 customers is a small draw (v3.0.1: 4 of 151 scoreable val customers
+  flagged, 14 of 159 on test), and copying it 3 times hides that. Both held-out splits together sit closer to the
+  population."""
 
 from __future__ import annotations
 
@@ -8,9 +17,9 @@ from collections.abc import Mapping
 import numpy as np
 import pandas as pd
 
-from churnguard.core.contract.customers import INPUT_COLUMNS, RANGES, scoreable_mask
+from churnguard.core.contract.customers import GATE_COLUMNS, INPUT_COLUMNS, RANGES, gate_complete_mask, scoreable_mask
 
-GATE_FILL = ("tenure_months", "order_count")
+GATE_FILL = GATE_COLUMNS
 POP_COLUMNS = ["customer_id", "source_id", "source_churn", *INPUT_COLUMNS, "active", "joined_month"]
 AGED = (
     ("day_since_last_order", True),
@@ -24,8 +33,11 @@ AGED = (
 def start_population(
     test_rows: pd.DataFrame, medians: Mapping[str, float], *, copies: int, tag: str, rng: np.random.Generator, fill: str
 ) -> pd.DataFrame:
-    """copies x test rows, ids '<tag>-<copy>-<source id>'. Null gate fields (tenure_months, order_count) are filled
-    with the train median (fill: median) or a draw from the non-null test values (fill: sample)."""
+    """copies x pool rows, ids '<tag>-<copy>-<source id>'. Rows with a null gate field (tenure_months, order_count)
+    are left out (fill: drop), or the field is filled with the train median (fill: median) or a draw from the
+    non-null pool values (fill: sample)."""
+    if fill == "drop":
+        test_rows = test_rows[gate_complete_mask(test_rows)].reset_index(drop=True)
     frames = []
     for k in range(copies):
         f = test_rows.copy()
@@ -35,13 +47,15 @@ def start_population(
     pop = pd.concat(frames, ignore_index=True).rename(columns={"churn": "source_churn"})
     for col in GATE_FILL:
         missing = pop[col].isna()
+        if fill == "drop":
+            continue
         if fill == "median":
             pop.loc[missing, col] = medians[col]
         elif fill == "sample":
             pool = test_rows[col].dropna().to_numpy()
             pop.loc[missing, col] = rng.choice(pool, int(missing.sum()))
         else:
-            raise ValueError(f"simulator.fill must be median or sample, not {fill!r}")
+            raise ValueError(f"simulator.fill must be drop, median or sample, not {fill!r}")
     pop["active"] = True
     pop["joined_month"] = 0
     return pop[POP_COLUMNS]

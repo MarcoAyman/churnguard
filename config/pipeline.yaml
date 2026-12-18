@@ -1,9 +1,10 @@
 # ChurnGuard operations config: one section per operations stage (the key is the stage folder name) plus the
 # simulator. Every monitoring band lives here and nowhere else; the DDL holds none.
-# Reference values are NOT copied here: stage 7 reads them from model_versions.metrics of the production model
-# (flagged share = val_scoreable.flagged / val_scoreable.n_samples; test_scoreable recall and precision).
-# v3.0.0, measured 2026-12-16: flagged 15 of 183 = 0.08196721311475409; test_scoreable recall 8/19 = 0.4211,
-# precision 8/22 = 0.3636.
+# Reference values are NOT copied here: stage 7 reads them from the production model. The flagged share and the
+# score bins come from the '__score__' block of its reference_profile.json (out-of-sample scores of the scoreable
+# train and val customers); recall and precision come from test_scoreable in model_versions.metrics.
+# v3.0.2, measured 2026-12-18: flagged 41 of 853 = 0.04806565064478312 (train out of fold 37 of 702, val 4 of 151);
+# test_scoreable recall 3/12 = 0.2500, precision 3/14 = 0.2143.
 stage6-batch_scoring:
   cooldown_days: 30            # as_of - last_scored_as_of >= 30 (equals the label window, so windows never overlap)
   chunk_size: 500
@@ -27,32 +28,38 @@ stage7-monitoring:
 stage8-reporting:
   expected_loss_eur: 150       # expected loss = probability x 150 EUR, an assumption from the v1 spec
 simulator:
-  # Measured 2026-12-16 (make test-scenarios, v3.0.0 on churnguard_test, joiner_mix like_for_like; the README reads
-  # its numbers from runs):
-  # steady: max PSI per drop 0.064 (order_amount_hike_from_last_year), 0.087 (tenure_months), 0.076
-  #   (day_since_last_order), 0.089 (tenure_months), all none; score PSI 0.053, 0.031, 0.050, 0.048; quarantine
-  #   1.9 %; flagged share 0.106, 0.110, 0.110, 0.112 vs 0.082 reference (none); cohorts 1 to 3 recall 0.377,
-  #   0.377, 0.453, precision 0.345, 0.299, 0.358 (53 churners each), all none; exit 0.
-  #   Drop 4 (closed cohort: stayers age, only churners are replaced): tenure_months PSI 0.302 critical (A4, exit 2),
-  #   every other feature none; score PSI 0.062; flagged share 0.104 (none); cohort 4 recall 0.453 precision 0.353.
-  # data_drift (acquisition mix): preferred_payment_mode PSI 0.535 critical, tenure_months 0.325 critical; unseen
-  #   3.0 % warning; quarantine 4.9 % warning; score PSI 0.088 none; flagged share 0.121 vs 0.082; exit 2.
-  # silent_decay: drop 0 all none; cohort 0 recall 0.280 warning (82 churners of 549), A7; drop 1 tenure_months
-  #   PSI 0.106 warning, every other feature none.
+  # Measured 2026-12-18 (make test-scenarios, v3.0.2 on churnguard_test, joiner_mix like_for_like; the README reads
+  # its numbers from runs). Pool: 383 of the 442 val and test customers, 1,149 customers per drop, 930 scoreable.
+  # steady: max PSI per drop 0.069 (cashback_amount), 0.060 (warehouse_to_home), 0.070 (cashback_amount), all none;
+  #   score PSI 0.021, 0.026, 0.021; quarantine 1.9 %; flagged share 0.058, 0.068, 0.052 vs 0.048 reference (none);
+  #   cohorts 1 and 2 recall 0.263, 0.298, precision 0.278, 0.243 (57 churners each), all none; exit 0.
+  #   Drops 3 and 4 (closed cohort: stayers age, only churners are replaced; the first tenure bin of the reference
+  #   ends at 3 months): tenure_months PSI 0.219, 0.257 critical (A4, exit 2), every other feature none; score PSI
+  #   0.027, 0.024; flagged share 0.049, 0.055 (none); cohorts 3 and 4 recall 0.298, 0.281, precision 0.315, 0.314.
+  # data_drift (acquisition mix): preferred_payment_mode PSI 0.500 critical, tenure_months 0.257 critical; unseen
+  #   2.9 % warning; quarantine 4.8 % warning; score PSI 0.025 none; flagged share 0.075 vs 0.048 (warning); exit 2.
+  # silent_decay: drop 0 all none; cohort 0 recall 0.132 vs 0.250 warning (151 churners of 930), precision 0.370
+  #   none, A7; drop 1 every feature PSI none (max 0.068 warehouse_to_home): only the graded labels catch it.
+  #   With min_tenure 10 the cohort had 107 churners and recall 0.159, a drop of 0.091, inside the 0.10 band.
   # broken_file: rejected "missing column OrderCount", A2, exit 1.
   # Before tuning: median fill gave steady drop 0 tenure PSI 0.1007 (warning); the plan's aging steps gave drop 2
   #   PSI order_count 0.97, hour_spend_on_app 0.81, coupon_used 0.65, day_since_last_order 0.34 (halved: 0.18, 0.86).
+  #   Sample fill on the test split alone (v3.0.1) gave steady drop 0 a flagged share of 0.106.
   start_date: "2027-01-19"
   cadence_days: 30
-  copies: 3                    # the 221 test customers drawn 3 times under new ids (decided 2026-12-13)
+  pool_splits: [val, test]     # the held-out customers; one split of 221 is too small a draw to stand for steady
+  copies: 3                    # the pool drawn 3 times under new ids (decided 2026-12-13)
   seed: 42
-  fill: sample                 # median | sample (E11: median put every null tenure on 8, steady month 0 PSI 0.1007)
+  # drop | median | sample: what to do with a pool customer whose tenure or order count is NULL. drop leaves the
+  # customer out, as a live file would (the row is quarantined). median and sample fill the field and so turn a
+  # never-scoreable customer into a scoreable one (sample: flagged share 0.106 against 0.088 for the same month)
+  fill: drop
   bad_row_share: 0.02
   hazard: {churner: 1.0, stayer: 0.0}  # per 30-day window, by the source label for everyone (onboarding too)
   joiners_per_leaver: 1.0
-  # like_for_like: each leaver is replaced by a comparable new customer (a fresh test-pool draw with the same
-  # source label and the same scoreable/onboarding status, source profile and tenure kept, null gate fields filled
-  # per fill) | onboarding: random pool profiles at tenure 0
+  # like_for_like: each leaver is replaced by a comparable new customer (a fresh pool draw with the same
+  # source label and the same scoreable/onboarding status, source profile and tenure kept, null gate fields
+  # treated per fill) | onboarding: random pool profiles at tenure 0
   joiner_mix: like_for_like
   aging:                       # E11: independent monthly steps drift PSI by themselves (see measured above)
     day_since_last_order: [0, 0]
@@ -63,5 +70,5 @@ simulator:
     complain_flip: 0.01
   scenarios:
     data_drift: {tenure_halved_share: 0.6, cod_share: 0.3, bnpl_share: 0.03, extra_days_since_last_order: 0}
-    silent_decay: {min_tenure: 10, city_tier: 3, hazard: 0.6}
+    silent_decay: {min_tenure: 5, city_tier: 3, hazard: 0.6}
     broken_file: {rename: {OrderCount: Order_Count}}

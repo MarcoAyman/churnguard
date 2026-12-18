@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 from churnguard.core.config import load_pipeline_config
 from churnguard.core.contract.customers import INPUT_COLUMNS, scoreable_mask
@@ -34,6 +35,17 @@ def test_start_population_copies_and_fills():
 def test_sample_fill_draws_observed_values():
     pop = start_population(_test_rows(), MEDIANS, copies=1, tag="t", rng=np.random.default_rng(1), fill="sample")
     assert pop["tenure_months"].iloc[0] in set(_test_rows()["tenure_months"].dropna())
+
+
+def test_drop_fill_leaves_out_customers_without_a_gate_field():
+    rows = _test_rows()
+    rows.loc[3, "order_count"] = np.nan
+    pop = start_population(rows, MEDIANS, copies=2, tag="t", rng=np.random.default_rng(1), fill="drop")
+    assert len(pop) == 16 and pop[["tenure_months", "order_count"]].notna().all().all()
+    assert not set(pop["source_id"]) & {50000, 50003}  # the null-tenure and the null-order-count customer
+    assert (pop["tenure_months"] == 0).sum() == 2  # tenure 0 is a known value: kept, as onboarding
+    with pytest.raises(ValueError, match="drop, median or sample"):
+        start_population(rows, MEDIANS, copies=1, tag="t", rng=np.random.default_rng(1), fill="zero")
 
 
 def test_age_keeps_values_valid():
