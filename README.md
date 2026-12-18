@@ -1,32 +1,78 @@
-# ChurnGuard
+<p align="center">
+  <img src="docs/media/banner.svg" alt="ChurnGuard: churn prediction with the full MLOps loop, running locally" width="100%">
+</p>
 
-Churn prediction with the full MLOps loop, running locally: Postgres, MLflow, a file watcher, a Streamlit
+<p align="center">
+  <a href="https://github.com/MarcoAyman/churnguard/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MarcoAyman/churnguard/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Python 3.11" src="https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white">
+  <img alt="XGBoost 3.2" src="https://img.shields.io/badge/XGBoost-3.2-EC6B23">
+  <img alt="MLflow 3.12" src="https://img.shields.io/badge/MLflow-3.12-0194E2?logo=mlflow&logoColor=white">
+  <img alt="PostgreSQL 16" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white">
+  <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white">
+  <img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white">
+  <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/Licence-MIT-2ea44f"></a>
+</p>
+
+## What it is and why
+
+Customers who are about to leave rarely say so, and a retention team can only call so many of them. ChurnGuard
+scores each month's customers for churn risk, gives the top-3 reasons behind every score and writes the list of
+who to call first with which offer. It then keeps checking that the model can still be trusted: it watches the
+incoming data for drift and grades its own predictions once the real outcomes arrive.
+
+It is churn prediction with the full MLOps loop, running locally: Postgres, MLflow, a file watcher, a Streamlit
 dashboard and a small FastAPI, all in Docker and bound to 127.0.0.1. No cloud services, no LLM code.
 
-## What it does
+## How it works
 
-A training run (stages 0 to 5) ingests the Kaggle e-commerce dataset, removes the duplicate customer copies,
-explains each feature, engineers features, trains XGBoost, picks a decision threshold and registers the model in
-a hash-checked registry. A scoring run (stages 6 to 8) validates a landed customers file against a Pandera
-contract, quarantines bad rows, scores the eligible customers with their top-3 SHAP reasons, monitors data,
-schema and prediction drift (PSI), and writes who to call with which offer. A labels run grades earlier
-predictions once their outcome windows close. Every stage writes its own folder and `manifest.json`; the
-dashboard reads only those manifests and the database.
+```mermaid
+flowchart TB
+    RAW[("Kaggle file in data/raw/")]:::data
+    LAND[("Landed customers file<br/>landing/incoming/")]:::data
+    LABELS["Labels run: outcomes<br/>after the window closes"]:::monitor
+    REG[("Model registry<br/>models/registry/vX.Y.Z/")]:::store
+    OUT["Call list with offers"]:::report
+    ALERT["Drift alerts"]:::monitor
 
-## Run it
+    subgraph TRAIN["Training run"]
+        direction LR
+        S0["0 Ingest"]:::train --> S1["1 Clean"]:::train --> S2["2 EDA"]:::train --> S3["3 Features"]:::train --> S4["4 Train"]:::train --> S5["5 Register"]:::train
+    end
 
-    make env                # writes .env with random passwords (never committed)
-    make bootstrap          # stack, migrations, data, then Run project (promotes a model when none is in production)
-    open http://127.0.0.1:8501        # Dashboard and Pipeline run pages
-    make simulate SCENARIO=data_drift && make score FILE=landing/incoming/<file>
-    make project            # train, simulate the next month, score, monitor, report
-    make readme             # regenerate the numbers below from the last real runs
-    make test && make test-golden && make test-scenarios && make e2e
+    subgraph SCORE["Scoring run"]
+        direction LR
+        S6["6 Score"]:::score --> S7["7 Monitor"]:::monitor --> S8["8 Report"]:::report
+    end
 
-Runs land in `runs/<run_id>/stageN-name/`. Registered models land in `models/registry/vX.Y.Z/`.
+    RAW --> TRAIN --> REG --> SCORE
+    LAND --> SCORE
+    LABELS --> SCORE
+    SCORE --> OUT
+    SCORE --> ALERT
 
-Exit codes of `python -m churnguard run` and `score`: 0 completed, 1 failed, 2 completed with alerts. `make project`
-and `make score` print "completed with alerts (exit code 2)" and exit 0 on code 2, so make reports no error.
+    classDef data fill:#475569,stroke:#1e293b,color:#ffffff
+    classDef train fill:#0f766e,stroke:#134e4a,color:#ffffff
+    classDef store fill:#6d28d9,stroke:#4c1d95,color:#ffffff
+    classDef score fill:#b45309,stroke:#78350f,color:#ffffff
+    classDef monitor fill:#be123c,stroke:#881337,color:#ffffff
+    classDef report fill:#1d4ed8,stroke:#1e3a8a,color:#ffffff
+```
+
+| Stage | What it does |
+|---|---|
+| **0 Ingest** | Reads the Kaggle e-commerce dataset and checks its sha256. |
+| **1 Data cleaning** | Removes the duplicate customer copies and splits train / val / test. |
+| **2 EDA** | Explains each feature. |
+| **3 Feature engineering** | Engineers the features and fits the preprocessing on the train split only. |
+| **4 Training** | Trains XGBoost, picks the decision threshold on validation and logs the run to MLflow. |
+| **5 Evaluation and registry** | Checks the promotion gates and registers the model in a hash-checked registry. |
+| **6 Batch scoring** | Validates a landed customers file against a Pandera contract, quarantines bad rows and scores the eligible customers with their top-3 SHAP reasons. |
+| **7 Monitoring** | Monitors data, schema and prediction drift (PSI) and raises alerts. |
+| **8 Reporting** | Writes who to call with which offer. |
+
+A labels run grades earlier predictions once their outcome windows close. Every stage writes its own folder and
+`manifest.json`; the dashboard reads only those manifests and the database.
 
 ## Results
 
@@ -80,7 +126,34 @@ Note: steady keeps behaviour and acquisition constant, but the simulated base is
 | Recall / precision | 0.3774 / 0.3175 |
 <!-- results:end -->
 
+Read the honesty notes below before quoting any of these numbers.
+
+## Run it
+
+    make env                # writes .env with random passwords (never committed)
+    make bootstrap          # stack, migrations, data, then Run project (promotes a model when none is in production)
+    open http://127.0.0.1:8501        # Dashboard and Pipeline run pages
+    make simulate SCENARIO=data_drift && make score FILE=landing/incoming/<file>
+    make project            # train, simulate the next month, score, monitor, report
+    make readme             # regenerate the numbers above from the last real runs
+    make test && make test-golden && make test-scenarios && make e2e
+
+Runs land in `runs/<run_id>/stageN-name/`. Registered models land in `models/registry/vX.Y.Z/`.
+
+Exit codes of `python -m churnguard run` and `score`: 0 completed, 1 failed, 2 completed with alerts. `make project`
+and `make score` print "completed with alerts (exit code 2)" and exit 0 on code 2, so make reports no error.
+
+| Service | Address |
+|---|---|
+| Dashboard (Streamlit) | http://127.0.0.1:8501 |
+| API (FastAPI: `/health`, `/predict`) | http://127.0.0.1:8000 |
+| MLflow | http://127.0.0.1:5000 |
+| Postgres | 127.0.0.1:54101 |
+
 ## Honesty notes
+
+<details open>
+<summary><b>What the numbers do and do not show</b></summary>
 
 - The Kaggle file's 5,630 rows are mostly duplicated copies of the same customers (two or four near-identical
   rows each). Stage 1 removes them, leaving 1,471 unique customers; the production model trains and tests only
@@ -107,11 +180,38 @@ Note: steady keeps behaviour and acquisition constant, but the simulated base is
 - Expected loss is the churn probability times a fixed EUR amount from `config/pipeline.yaml`: an assumption,
   not a measured value.
 
+</details>
+
 ## Data
 
 "Ecommerce Customer Churn Analysis and Prediction" by Ankit Verma, Kaggle, licensed CC BY-NC-SA 4.0.
 Put `E_Commerce_Dataset.xlsx` in `data/raw/` (git-ignored); stage 0 checks its sha256. No data rows, run
 folders or predictions are committed.
+
+## Tech stack and layout
+
+| Layer | Tools |
+|---|---|
+| Model | XGBoost, scikit-learn, Optuna (optional re-tune), TreeSHAP reasons |
+| Data contract | Pandera, pandas, PyArrow |
+| Tracking and storage | MLflow, PostgreSQL 16 |
+| Serving and UI | FastAPI, Streamlit, Altair |
+| Tooling | Docker Compose, uv, pytest, ruff, GitHub Actions |
+
+```
+config/        pipeline, model and offer settings (YAML)
+dashboard/     Streamlit app: Dashboard and Pipeline run pages
+db/migrations/ SQL migrations: tables, views, roles, triggers
+infra/         docker-compose.yml, Dockerfiles, make_env.py
+src/churnguard/
+  stages/      stage0_ingest ... stage8_reporting
+  core/        runner, manifests, contract, database, offers
+  simulator/   simulated months and drift scenarios
+  api/         FastAPI app
+  watch.py     the landing-folder watcher
+tests/         one folder per stage, plus golden, scenarios and e2e
+docs/          results/latest.json and media/
+```
 
 ## Timeline
 

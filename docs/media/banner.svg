@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="ChurnGuard: churn prediction with the full MLOps loop, running locally">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141826"/>
+      <stop offset="0.6" stop-color="#1d2136"/>
+      <stop offset="1" stop-color="#3a1524"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff6b81"/>
+      <stop offset="1" stop-color="#c4324a"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="0.62" stop-color="#f5b942"/>
+      <stop offset="1" stop-color="#ff6b81"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="320" rx="18" fill="url(#bg)"/>
+  <g opacity="0.07" stroke="#ffffff" stroke-width="1">
+    <path d="M0 80H1280M0 160H1280M0 240H1280M160 0V320M320 0V320M480 0V320M640 0V320M800 0V320M960 0V320M1120 0V320"/>
+  </g>
+  <!-- shield mark -->
+  <g transform="translate(72,70)">
+    <path d="M44 0 L88 16 V52 C88 82 68 102 44 112 C20 102 0 82 0 52 V16 Z" fill="url(#accent)"/>
+    <path d="M22 62 L36 48 L48 58 L68 34" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="68" cy="34" r="6" fill="#ffffff"/>
+  </g>
+  <text x="190" y="128" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="72" font-weight="700" fill="#ffffff" letter-spacing="-1">Churn<tspan fill="#ff6b81">Guard</tspan></text>
+  <text x="192" y="174" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="25" fill="#d6d9e6">Churn prediction with the full MLOps loop, running locally.</text>
+  <!-- the nine stages -->
+  <path d="M96 252 H1184" stroke="url(#line)" stroke-width="4" stroke-linecap="round"/>
+  <g font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#c3c7d9" text-anchor="middle">
+    <g fill="#2dd4bf"><circle cx="96" cy="252" r="9"/><circle cx="232" cy="252" r="9"/><circle cx="368" cy="252" r="9"/><circle cx="504" cy="252" r="9"/><circle cx="640" cy="252" r="9"/><circle cx="776" cy="252" r="9"/></g>
+    <g fill="#f5b942"><circle cx="912" cy="252" r="9"/></g>
+    <g fill="#ff6b81"><circle cx="1048" cy="252" r="9"/><circle cx="1184" cy="252" r="9"/></g>
+    <text x="96" y="286">0 ingest</text><text x="232" y="286">1 clean</text><text x="368" y="286">2 EDA</text><text x="504" y="286">3 features</text><text x="640" y="286">4 train</text><text x="776" y="286">5 registry</text><text x="912" y="286">6 score</text><text x="1048" y="286">7 monitor</text><text x="1184" y="286">8 report</text>
+  </g>
+  <g font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="middle">
+    <g fill="#ffffff" fill-opacity="0.09" stroke="#ffffff" stroke-opacity="0.25"><rect x="866" y="72" width="96" height="32" rx="16"/><rect x="972" y="72" width="86" height="32" rx="16"/><rect x="1068" y="72" width="116" height="32" rx="16"/><rect x="866" y="114" width="96" height="32" rx="16"/><rect x="972" y="114" width="106" height="32" rx="16"/><rect x="1088" y="114" width="96" height="32" rx="16"/></g>
+    <g fill="#eef0f8"><text x="914" y="93">XGBoost</text><text x="1015" y="93">MLflow</text><text x="1126" y="93">PostgreSQL</text><text x="914" y="135">FastAPI</text><text x="1025" y="135">Streamlit</text><text x="1136" y="135">PSI drift</text></g>
+  </g>
+</svg>
