@@ -1,4 +1,4 @@
-"""The request file (STAGE_PIPELINE_PLAN.md 7.4, decision 2). The Pipeline run page creates
+"""The request file. The Pipeline run page creates
 landing/requests/pending.json with O_CREAT | O_EXCL (the fixed name is the double-click guard); the watcher
 claims it by renaming it, then the runner moves it to runs/<run_id>/request.json."""
 

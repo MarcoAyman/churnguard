@@ -1,4 +1,4 @@
-"""Prediction drift (RESTRUCTURE_PLAN.md 6.4): PSI of this run's scores against the reference '__score__'
+"""Prediction drift: PSI of this run's scores against the reference '__score__'
 column (val scoreable probabilities), flagged share against the production model's val_scoreable flagged share
 (model_versions.metrics; no copy in pipeline.yaml), and the mean probability (recorded, no band)."""
 

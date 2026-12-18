@@ -1,4 +1,4 @@
-"""Who to call, why, and with which offer (STAGE_PIPELINE_PLAN.md 5.8). Reads the views; never writes tables."""
+"""Who to call, why, and with which offer. Reads the views; never writes tables."""
 
 from __future__ import annotations
 

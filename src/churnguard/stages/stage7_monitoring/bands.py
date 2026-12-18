@@ -1,4 +1,4 @@
-"""Status bands. Every number comes from pipeline.yaml: stage7-monitoring (RESTRUCTURE_PLAN.md 6.2 to 6.5).
+"""Status bands. Every number comes from pipeline.yaml: stage7-monitoring.
 Edges follow the design text: 'none < 0.10, warning 0.10 to 0.20, critical > 0.20'."""
 
 from __future__ import annotations

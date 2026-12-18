@@ -1,4 +1,4 @@
-"""stage7-monitoring (STAGE_PIPELINE_PLAN.md 5.7). Scoring runs: drift_data, drift_schema, drift_prediction,
+"""stage7-monitoring. Scoring runs: drift_data, drift_schema, drift_prediction,
 alert. Labels runs: land_outcomes, validate_outcomes, labels, performance, alert."""
 
 from __future__ import annotations
@@ -258,7 +258,10 @@ def _scoring(ctx: StageContext) -> None:
         alerts=len(alerts),
     )
     ctx.decision(
-        "bands", "read from config/pipeline.yaml: stage7-monitoring", "RESTRUCTURE_PLAN.md 5.1", f"psi {cfg['psi']}"
+        "bands",
+        "read from config/pipeline.yaml: stage7-monitoring",
+        "config/pipeline.yaml: stage7-monitoring",
+        f"psi {cfg['psi']}",
     )
     ctx.set_next(
         NEXT_STAGE,
@@ -499,7 +502,7 @@ def _labels(ctx: StageContext) -> None:
     ctx.decision(
         "label window",
         f"{cfg['label_window_days']} days from the prediction as_of, or before observed_through when unlinked",
-        "RESTRUCTURE_PLAN.md 6.5",
+        "config/pipeline.yaml: stage7-monitoring",
         f"{linked} linked, {unlinked} unlinked",
     )
     ctx.set_next(

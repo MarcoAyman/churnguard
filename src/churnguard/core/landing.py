@@ -1,4 +1,4 @@
-"""The landing seam (STAGE_PIPELINE_PLAN.md 2.3): landing/incoming holds only work still to do. A processed
+"""The landing seam: landing/incoming holds only work still to do. A processed
 file moves to landing/processed/<run_id>/, a refused one to landing/rejected/ with a .reason.txt beside it."""
 
 from __future__ import annotations

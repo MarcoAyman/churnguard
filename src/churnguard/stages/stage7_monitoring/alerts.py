@@ -1,4 +1,4 @@
-"""Alert rules A3 to A7 (RESTRUCTURE_PLAN.md 6.6; A1 and A2 come from the runner and stage 6; A8 and dedupe are
+"""Alert rules A3 to A7 (A1 and A2 come from the runner and stage 6; A8 and dedupe are
 cut). An alert is written as a `step` event (step 'alert', level warn or critical) and into alerts.json."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""The Pipeline run page's model (STAGE_PIPELINE_PLAN.md 7.3): one StageView per stage, built only from stage
+"""The Pipeline run page's model: one StageView per stage, built only from stage
 manifests (finished stages), pipeline_events (the running stage) and the stage contract in core/stages.py (what a
 stage that has not started will read and write). Pure; dashboard/components only draws it.
 

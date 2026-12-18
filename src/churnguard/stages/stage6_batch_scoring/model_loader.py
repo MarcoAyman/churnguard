@@ -1,5 +1,5 @@
 """Load the production model from models/registry/<version>/ after checking every hash against
-model_versions and the registry manifest (STAGE_PIPELINE_PLAN.md 5.6 step 4)."""
+model_versions and the registry manifest."""
 
 from __future__ import annotations
 

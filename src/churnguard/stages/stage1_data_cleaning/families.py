@@ -1,4 +1,4 @@
-"""Duplicate families (STAGE_PIPELINE_PLAN.md 9.2): the file stores most customers 2 or 4 times.
+"""Duplicate families: the file stores most customers 2 or 4 times.
 
 Rule, on the canonical frame sorted by customer_id (position i):
   1. copy link: row i and row i + copy_offset (2,815) are the same customer.

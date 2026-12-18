@@ -13,7 +13,7 @@ from churnguard.core.stages import (
     stages_for,
 )
 
-# STAGE_PIPELINE_PLAN.md section 6.2, verbatim.
+# The fixed step list of every stage, pinned verbatim.
 EXPECTED_STEPS = {
     "stage0-ingest": ["check_file", "sha256", "read_sheet", "profile", "write"],
     "stage1-data_cleaning": [

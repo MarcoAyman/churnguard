@@ -1,4 +1,4 @@
-"""The watcher (STAGE_PIPELINE_PLAN.md 7.4, RESTRUCTURE_PLAN.md 5.8). At start it reaps stale runs under the
+"""The watcher. At start it reaps stale runs under the
 run lock. Then, once per interval: a pending request first, else the oldest landed file. A duplicate or
 unknown file and a bad request move to landing/rejected/ with a reason; no run opens for those. A file whose run
 failed moves there too, so it is not run again on every poll."""

@@ -1,4 +1,4 @@
-"""Pipeline run page (STAGE_PIPELINE_PLAN.md 7): Run project through a request file, one terminal pane per stage
+"""Pipeline run page: Run project through a request file, one terminal pane per stage
 from manifests and pipeline_events, a polling fragment while a run is running, replay of any past run. Every
 number on this page comes from batch_runs, pipeline_events or a stage manifest of a real run."""
 

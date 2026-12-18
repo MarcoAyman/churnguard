@@ -1,4 +1,4 @@
-"""Repo paths, the work folder for run outputs, and the run id rule (STAGE_PIPELINE_PLAN.md 2.2)."""
+"""Repo paths, the work folder for run outputs, and the run id rule."""
 
 from __future__ import annotations
 

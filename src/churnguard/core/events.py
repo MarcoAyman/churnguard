@@ -1,4 +1,4 @@
-"""pipeline_events: stage_start, one step event per step, stage_end (STAGE_PIPELINE_PLAN.md 6.2).
+"""pipeline_events: stage_start, one step event per step, stage_end.
 
 PgEventSink writes on the run's autocommit connection, so events survive a stage whose data transaction
 rolls back. MemoryEventSink keeps events in a list for tests.

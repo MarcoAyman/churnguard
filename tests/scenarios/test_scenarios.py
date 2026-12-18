@@ -1,4 +1,4 @@
-"""P4 acceptance (RESTRUCTURE_PLAN.md 10.1, STAGE_PIPELINE_PLAN.md 5.7 MEASURES). Each scenario starts from a
+"""P4 acceptance. Each scenario starts from a
 fresh simulator state on the promoted v3.0.0 in the test DB. Measured values are printed (-s) and copied into
 config/pipeline.yaml comments by hand once, then the README block reads them from runs (Task F10)."""
 

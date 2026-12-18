@@ -78,7 +78,7 @@ stage1-data_cleaning:
     CashbackAmount: [0, 10000]
   label_values: [0, 1]
   max_rejected_share: 0.01
-  families:                      # STAGE_PIPELINE_PLAN.md 9.2 (canonical names)
+  families:                      # canonical names
     copy_offset: 2815
     near_offset: 1470
     min_shared_numeric: 6

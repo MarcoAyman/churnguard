@@ -1,5 +1,5 @@
 # ChurnGuard operations config: one section per operations stage (the key is the stage folder name) plus the
-# simulator. Every monitoring band lives here and nowhere else (RESTRUCTURE_PLAN.md 5.1); the DDL holds none.
+# simulator. Every monitoring band lives here and nowhere else; the DDL holds none.
 # Reference values are NOT copied here: stage 7 reads them from model_versions.metrics of the production model
 # (flagged share = val_scoreable.flagged / val_scoreable.n_samples; test_scoreable recall and precision).
 # v3.0.0, measured 2026-12-16: flagged 15 of 183 = 0.08196721311475409; test_scoreable recall 8/19 = 0.4211,

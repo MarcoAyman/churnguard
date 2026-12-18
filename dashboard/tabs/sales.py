@@ -1,4 +1,4 @@
-"""Sales and marketing tab (RESTRUCTURE_PLAN.md 7.2; the campaign-size and segment panels are cut). Offers are
+"""Sales and marketing tab (the campaign-size and segment panels are cut). Offers are
 chosen live from config/offers.yaml; expected loss is labelled an assumption from config."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""EDA and features tab (RESTRUCTURE_PLAN.md 7.4) from feature_stats and training_rows of the dataset in use."""
+"""EDA and features tab from feature_stats and training_rows of the dataset in use."""
 
 from __future__ import annotations
 

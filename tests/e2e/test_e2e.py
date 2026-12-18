@@ -13,7 +13,7 @@ from churnguard.core.requests import submit_request
 
 pytestmark = [pytest.mark.e2e, pytest.mark.db]
 REQUEST = {"kind": "project", "tune": False, "scenario": "steady", "pace_seconds": 1}
-POLL = 1.5  # the page's poll interval (STAGE_PIPELINE_PLAN.md 7.6)
+POLL = 1.5  # the page's poll interval
 
 
 def _poll(conn, sql, params, timeout, every=0.2):

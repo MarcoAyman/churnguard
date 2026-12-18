@@ -1,4 +1,4 @@
-"""Database tab (RESTRUCTURE_PLAN.md 7.5): any of the 10 tables or 6 views, read role, row limit, run filter.
+"""Database tab: any of the 10 tables or 6 views, read role, row limit, run filter.
 The object name in the SQL comes only from the fixed OBJECTS list, so the composed SQL cannot be injected."""
 
 from __future__ import annotations

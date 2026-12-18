@@ -1,4 +1,4 @@
-"""Dashboard page: status strip and four tabs over the read role (RESTRUCTURE_PLAN.md 7)."""
+"""Dashboard page: status strip and four tabs over the read role."""
 
 import streamlit as st
 

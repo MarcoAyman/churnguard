@@ -2,7 +2,7 @@
 (tests/dashboard/test_no_literals.py). No metric, count or result lives here."""
 
 PAGE_TITLE = "ChurnGuard"
-POLL_SECONDS = 1.5  # STAGE_PIPELINE_PLAN.md 7.6
+POLL_SECONDS = 1.5
 WATCHER_TIMEOUT_SECONDS = 10  # 7.4: pending.json older than this means the watcher is not running
 PACE_CHOICES = (0.0, 1.0, 2.0, 5.0)
 DEFAULT_PACE = 2.0  # slow mode for Run project (decision 3)
@@ -23,7 +23,7 @@ PROB_FORMAT = "%.3f"
 EUR_FORMAT = "%.0f EUR"
 PCT_FORMAT = "%.1f %%"
 ENCODING = "utf-8"  # text files the dashboard reads (manifests, reports)
-PANE_COLUMNS = 3  # Pipeline run grid: three panes per row (STAGE_PIPELINE_PLAN.md 7.3)
+PANE_COLUMNS = 3  # Pipeline run grid: three panes per row
 PANE_HEIGHT = 380  # pixels; a pane scrolls inside its border
 PANE_CHARS = 30  # characters per pane line: at 1280 px (sidebar open) a pane's code is 223 px wide
 PANE_FONT_PX = 12  # pane code type: 7.2 px per Source Code Pro character, so 30 x 7.2 = 216 px fits

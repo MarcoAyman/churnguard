@@ -36,7 +36,13 @@ def cleaning_steps_frame(
         rows.append(("dedupe_families", "", "keep all rows (golden)", families_removed, "dedupe: keep_all"))
     else:
         rows.append(
-            ("dedupe_families", "", "keep first row per family", families_removed, "STAGE_PIPELINE_PLAN.md 9.2")
+            (
+                "dedupe_families",
+                "",
+                "keep first row per family",
+                families_removed,
+                "config/model.yaml: stage1-data_cleaning families",
+            )
         )
     return pd.DataFrame(rows, columns=STEP_COLUMNS)
 

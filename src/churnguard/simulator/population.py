@@ -1,4 +1,4 @@
-"""The simulated population (RESTRUCTURE_PLAN.md 6.7, decision: the 312 test customers drawn 3 times under new
+"""The simulated population (the 312 test customers drawn 3 times under new
 ids). It reads only the test split (and the train medians for the fill), never the scoring tables."""
 
 from __future__ import annotations

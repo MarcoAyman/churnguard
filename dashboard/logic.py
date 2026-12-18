@@ -1,4 +1,4 @@
-"""Pure page logic for the Pipeline run page (STAGE_PIPELINE_PLAN.md 7.4 to 7.6) and the display formats every
+"""Pure page logic for the Pipeline run page and the display formats every
 table and caption uses. No Streamlit import."""
 
 from __future__ import annotations

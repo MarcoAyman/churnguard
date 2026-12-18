@@ -1,4 +1,4 @@
-"""manifest.json, one schema for all nine stages: churnguard.stage_manifest/2 (STAGE_PIPELINE_PLAN.md 6.1).
+"""manifest.json, one schema for all nine stages: churnguard.stage_manifest/2.
 
 Own output paths are relative to the stage folder, same-run inputs relative to the run folder, everything
 else relative to the repo root. metrics is flat key -> number so the dashboard can chart it.

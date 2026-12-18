@@ -1,4 +1,4 @@
-"""ML engineer tab (RESTRUCTURE_PLAN.md 7.3; rollback history is cut)."""
+"""ML engineer tab (rollback history is cut)."""
 
 from __future__ import annotations
 

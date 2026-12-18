@@ -1,4 +1,4 @@
-"""One closed 30-day window per outcome row (RESTRUCTURE_PLAN.md 6.5). Linked: the customer's latest prediction
+"""One closed 30-day window per outcome row. Linked: the customer's latest prediction
 whose window has closed (as_of + 30 <= observed_through) and has no outcome yet; the window is
 [as_of, as_of + 30). Unlinked (ONBOARDING, never scored): [observed_through - 30, observed_through)."""
 

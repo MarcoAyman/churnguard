@@ -1,4 +1,4 @@
-"""Scenarios (RESTRUCTURE_PLAN.md 6.7; resend and overlap are cut). data_drift (an acquisition-mix shift) and
+"""Scenarios (resend and overlap are cut). data_drift (an acquisition-mix shift) and
 broken_file change only the drop file; silent_decay changes only the hazard of the window that starts at the drop."""
 
 from __future__ import annotations

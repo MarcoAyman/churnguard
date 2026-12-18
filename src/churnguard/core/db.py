@@ -17,7 +17,7 @@ from psycopg.conninfo import make_conninfo
 from churnguard.core.config import ROLE_APP, ROLE_READ, Settings, SettingsError
 from churnguard.core.hashing import sha256_file
 
-ADVISORY_LOCK_KEY = 7_412_026  # one session lock shared by every ChurnGuard run (RESTRUCTURE_PLAN.md 5.8)
+ADVISORY_LOCK_KEY = 7_412_026  # one session lock shared by every ChurnGuard run
 PROJECT_TABLES = (
     "pipeline_events",
     "monitor_results",

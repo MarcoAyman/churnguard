@@ -1,4 +1,4 @@
-"""stage6-batch_scoring (STAGE_PIPELINE_PLAN.md 5.6): land, validate, quarantine, load, select_model,
+"""stage6-batch_scoring: land, validate, quarantine, load, select_model,
 eligibility, score, write. One data transaction from quarantine to write; the file moves only after commit."""
 
 from __future__ import annotations
@@ -318,7 +318,7 @@ def run(ctx: StageContext) -> None:
     ctx.decision(
         "tiers",
         "computed by tier_of() in SQL",
-        "RESTRUCTURE_PLAN.md 5.1",
+        "db/migrations/0004_operations_tables.sql: tier_of()",
         f"threshold {model.threshold}, medium floor {model.medium_floor}",
     )
     ctx.set_next(

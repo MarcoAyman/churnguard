@@ -1,4 +1,4 @@
-"""Schema drift (RESTRUCTURE_PLAN.md 6.3): quarantine rate, added and missing columns, unseen category share per
+"""Schema drift: quarantine rate, added and missing columns, unseen category share per
 text column (counted by stage 6 on every received row, before quarantine), missing rate per nullable input
 against the training null share. Rows are monitor_results-shaped dicts."""
 

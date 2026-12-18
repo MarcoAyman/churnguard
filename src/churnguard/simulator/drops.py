@@ -23,7 +23,7 @@ from churnguard.simulator.scenarios import SCENARIOS, apply_drop_scenario, hazar
 
 STATE_FORMAT = "churnguard.sim_state/1"
 # Planted contract failures, cycled. Range failures only: an unseen category (the design's "unknown gender")
-# would raise A5 in every steady month, and steady must stay all none (RESTRUCTURE_PLAN.md 6.7 table).
+# would raise A5 in every steady month, and steady must stay all none.
 BAD_KINDS = (("city_tier", 4), ("tenure_months", -1.0), ("satisfaction_score", 6))
 
 

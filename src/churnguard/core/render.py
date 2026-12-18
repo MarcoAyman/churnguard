@@ -1,4 +1,4 @@
-"""Terminal blocks (STAGE_PIPELINE_PLAN.md 8.2-8.3), rendered from the stage contract, the live step lines
+"""Terminal blocks, rendered from the stage contract, the live step lines
 and the finished manifest. One header per stage, `..` step lines while it runs, then input / output / wrote /
 next / status."""
 

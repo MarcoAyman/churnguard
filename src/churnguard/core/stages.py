@@ -1,4 +1,4 @@
-"""THE list of the nine ChurnGuard stages (STAGE_PIPELINE_PLAN.md sections 2.1, 4 and 6.2).
+"""THE list of the nine ChurnGuard stages.
 
 The runner, the CLI, the terminal renderer and the migration test read this module. A stage has two
 spellings: the hyphen form (run folders, YAML keys, pipeline_events.stage, block headers) and the
@@ -316,7 +316,7 @@ def all_step_names() -> set[str]:
     return {step for spec in STAGES for step in spec.steps} | set(NO_STAGE_STEPS)
 
 
-# Stages that run in two kinds execute a subset of their steps (STAGE_PIPELINE_PLAN.md 6.2, 5.7, 5.8).
+# Stages that run in two kinds execute a subset of their steps.
 KIND_STEPS: dict[tuple[str, str], tuple[str, ...]] = {
     ("stage7-monitoring", "scoring"): ("drift_data", "drift_schema", "drift_prediction", "alert"),
     ("stage7-monitoring", "labels"): ("land_outcomes", "validate_outcomes", "labels", "performance", "alert"),

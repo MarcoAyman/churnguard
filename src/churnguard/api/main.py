@@ -1,4 +1,4 @@
-"""The thin API (RESTRUCTURE_PLAN.md 7.8): stateless, read role, 127.0.0.1 only. The dashboard does not use it.
+"""The thin API: stateless, read role, 127.0.0.1 only. The dashboard does not use it.
 /predict uses the same Pandera contract and the same scorer as stage 6; the tier comes from SQL tier_of()."""
 
 from __future__ import annotations

@@ -1,5 +1,5 @@
 """Stage 6 database writes and reads. Every write runs on the stage's one data transaction (the caller
-commits), so a failed run leaves nothing half written (STAGE_PIPELINE_PLAN.md 7.5)."""
+commits), so a failed run leaves nothing half written."""
 
 from __future__ import annotations
 

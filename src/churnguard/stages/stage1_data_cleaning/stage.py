@@ -91,7 +91,7 @@ def run(ctx: StageContext) -> None:
         ctx.decision(
             "duplicate families",
             mode,
-            "STAGE_PIPELINE_PLAN.md 9.2",
+            "config/model.yaml: stage1-data_cleaning families",
             f"{removed} copies in {int(fam.kept_mask.sum())} families",
         )
     with ctx.step("split") as s:

@@ -1,4 +1,4 @@
-"""Deployment truth in model_versions (STAGE_PIPELINE_PLAN.md 2.4): which model is in production, and
+"""Deployment truth in model_versions: which model is in production, and
 promotion through the SQL function promote_model() (one transaction, two registry events)."""
 
 from __future__ import annotations

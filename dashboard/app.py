@@ -1,4 +1,4 @@
-"""ChurnGuard dashboard: two pages (STAGE_PIPELINE_PLAN.md 7.1). Run with: streamlit run dashboard/app.py"""
+"""ChurnGuard dashboard: two pages. Run with: streamlit run dashboard/app.py"""
 
 import sys
 from pathlib import Path

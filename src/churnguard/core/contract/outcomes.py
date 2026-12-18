@@ -1,4 +1,4 @@
-"""The outcomes file contract (STAGE_PIPELINE_PLAN.md 5.7): customer_id, churn_date (date or empty),
+"""The outcomes file contract: customer_id, churn_date (date or empty),
 observed_through (date). A missing column rejects the file; a failing row goes to quarantine_rows."""
 
 from __future__ import annotations

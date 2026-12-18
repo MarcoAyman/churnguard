@@ -1,4 +1,4 @@
-"""stage8-reporting (STAGE_PIPELINE_PLAN.md 5.8). Scoring runs: top20, offers, call_list, campaign_sizes,
+"""stage8-reporting. Scoring runs: top20, offers, call_list, campaign_sizes,
 onboarding_list, run_report, finish. Labels runs: run_report, finish. The runner closes batch_runs."""
 
 from __future__ import annotations
@@ -156,6 +156,6 @@ def run(ctx: StageContext) -> None:
     ctx.decision(
         "offers",
         "chosen at display time; never stored",
-        "STAGE_PIPELINE_PLAN.md 5.8",
+        "src/churnguard/core/offers.py over config/offers.yaml",
         "the CSVs are labelled snapshots",
     )

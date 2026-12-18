@@ -1,4 +1,4 @@
-"""Batch scoring (STAGE_PIPELINE_PLAN.md 5.6 step 6): bundle (raw imputer, engineer, preprocessor), booster,
+"""Batch scoring: bundle (raw imputer, engineer, preprocessor), booster,
 probability; SHAP per input summed per source column; top 3 positive reasons; the snapshot of the 18 validated
 raw inputs plus the list of imputed fields. The frame dtypes equal core.training_rows.coerce_frame's, which is
 what makes live probabilities equal the training-time ones (test_scorer.py)."""

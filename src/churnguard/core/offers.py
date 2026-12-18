@@ -1,4 +1,4 @@
-"""The offer rule engine over config/offers.yaml (RESTRUCTURE_PLAN.md 7.7). Used by stage 8 and the dashboard."""
+"""The offer rule engine over config/offers.yaml. Used by stage 8 and the dashboard."""
 
 from __future__ import annotations
 

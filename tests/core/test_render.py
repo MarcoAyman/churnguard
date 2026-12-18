@@ -27,7 +27,7 @@ def test_formatters():
 
 
 def test_lines_match_the_design_examples():
-    # Copied verbatim from STAGE_PIPELINE_PLAN.md section 8.3.
+    # The reference terminal lines, pinned character for character.
     assert header_line("stage1-data_cleaning", "training 2 of 6") == (
         "--- stage1-data_cleaning ---------------------------------------------- training 2 of 6"
     )

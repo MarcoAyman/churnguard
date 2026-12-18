@@ -1,4 +1,4 @@
-"""Draws one StageView as a terminal pane, and the drawer for the selected stage (STAGE_PIPELINE_PLAN.md 7.3):
+"""Draws one StageView as a terminal pane, and the drawer for the selected stage:
 INPUT, WHAT IT DID AND MEASURED, OUTPUT, then a chart or a preview. Charts and previews are drawn only for
 finished stages and only from stage files whose sha256 matches the manifest; band text comes from the manifest."""
 
