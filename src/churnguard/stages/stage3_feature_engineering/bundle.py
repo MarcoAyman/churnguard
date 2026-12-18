@@ -1,6 +1,6 @@
 """FeatureBundle: raw imputer + feature engineering + preprocessor in ONE artifact (the training/serving skew guard).
 
-Port of AGENTIC/features/bundle.py, upgraded to format /2: the raw imputer runs first (a null hour_spend_on_app no
+Port of the v1 feature bundle, upgraded to format /2: the raw imputer runs first (a null hour_spend_on_app no
 longer crashes the engineer at scoring time) and frames may carry a customer_id column. Written once by stage 3,
 read by every scorer, so a scorer cannot pair a preprocessor with the wrong engineer.
 """

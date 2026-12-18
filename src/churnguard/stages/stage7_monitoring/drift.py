@@ -1,6 +1,6 @@
 """PSI per raw input against models/registry/<version>/reference_profile.json (built by stage 4 from the train
 split: numeric quantile inner edges and bin shares on non-null values, categorical level shares, null_share).
-PSI = sum((a - e) * ln(a / e)), shares floored (ported from AGENTIC/drift/psi.py lines 94-97). Unseen levels
+PSI = sum((a - e) * ln(a / e)), shares floored (ported from the v1 PSI code). Unseen levels
 go to an '__other__' bucket whose expected share is 0 (floored). Numeric bins are [edge_k-1, edge_k), the same
 searchsorted(side='right') rule stage 4 used to build the reference shares."""
 

@@ -1,4 +1,4 @@
-"""Drift reference profile (port of AGENTIC/drift/psi.py:35-85).
+"""Drift reference profile (port of the v1 PSI reference profile).
 
 Changed: NaN is dropped before computing edges and shares, each column records its null_share, categorical shares
 are a {level: share} mapping, and the model score is profiled as the column '__score__' with its n, mean probability

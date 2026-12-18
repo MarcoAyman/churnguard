@@ -1,4 +1,4 @@
-"""Marco's rule: the dashboard shows only real outputs. Outside dashboard/layout.py no numeric literal other than
+"""Project rule: the dashboard shows only real outputs. Outside dashboard/layout.py no numeric literal other than
 0 and 1, no digits inside string literals (SQL limits and formats go through layout.py or query parameters), and
 no name or string that smells of invented data. Docstrings and f-string format specs are skipped."""
 

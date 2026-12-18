@@ -1,4 +1,4 @@
-"""Per-customer reasons (ported from AGENTIC/explain/reasons.py, English only). The SHAP values of every model
+"""Per-customer reasons (ported from the v1 reasons module, English only). The SHAP values of every model
 input that comes from one source column are summed into one contribution per column; columns are ranked and only
 positive ones are kept; each is rendered with the customer's own value."""
 

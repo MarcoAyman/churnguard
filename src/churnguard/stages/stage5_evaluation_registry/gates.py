@@ -1,4 +1,4 @@
-"""Promotion gates on VALIDATION metrics (port of AGENTIC/training/policy.py:103-147).
+"""Promotion gates on VALIDATION metrics (port of the v1 gate evaluator).
 
 The train-val AUC gap moved out of the gates: it is a WARN, not a gate (decided 2026-12-13).
 """

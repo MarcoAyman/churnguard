@@ -1,6 +1,7 @@
 # Run with: docker compose --project-directory . --env-file .env -f infra/docker-compose.yml ...
 # (the Makefile's $(COMPOSE)). Every published port binds to 127.0.0.1 only. Project name churnguard-local: the
-# agentic_rebuild compose already owns the name churnguard and its volumes; this stack names only its own pgdata.
+# suffix keeps this stack's containers and volumes apart from any other compose project named churnguard on the
+# same host; this stack names only its own pgdata.
 # watcher, dashboard and api share one image (infra/app.Dockerfile) and run as the host user, so run folders,
 # landing files and registry copies stay owned by you.
 name: churnguard-local

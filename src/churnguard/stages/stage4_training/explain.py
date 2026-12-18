@@ -1,4 +1,4 @@
-"""Global SHAP importance (port of AGENTIC/explain/reasons.py:162-178): xgboost's own TreeSHAP, no shap package."""
+"""Global SHAP importance (port of the v1 global importance): xgboost's own TreeSHAP, no shap package."""
 
 from __future__ import annotations
 

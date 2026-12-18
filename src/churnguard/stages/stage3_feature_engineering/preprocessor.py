@@ -1,4 +1,4 @@
-"""Scaler + one-hot preprocessor with an exact, pickle-free serving path (port of AGENTIC/features/preprocessor.py).
+"""Scaler + one-hot preprocessor with an exact, pickle-free serving path (port of the v1 preprocessor).
 
 fit() uses scikit-learn (median imputer + StandardScaler on numeric columns, most-frequent imputer + OneHotEncoder
 on object columns, numeric block first) exactly like v1's PreprocessorBuilder, then copies the fitted numbers out.

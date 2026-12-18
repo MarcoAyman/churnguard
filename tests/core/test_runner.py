@@ -68,7 +68,7 @@ def test_a_failing_step_fails_the_stage_and_blocks_the_rest(tmp_path):
         with ctx.step("schema") as s:
             s.detail = "20 columns present"
         with ctx.step("families"):
-            raise StageFailed("family rule found 2,076 families, expected 2,077")
+            raise StageFailed("family rule found 1,470 families, expected 1,471")
 
     result, store, sink, text = _run(tmp_path, {1: stage1})
     assert (result.exit_code, result.failed_stage) == (1, "stage1-data_cleaning")

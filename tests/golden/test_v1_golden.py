@@ -70,7 +70,7 @@ def test_v1_features_and_shap(golden_run):
 
 
 def test_v1_eda_on_all_rows(golden_run):
-    """v1 ran EDA on all 5,630 rows after full-file median imputation (AGENTIC/cleaning/cleaner.py:64-76)."""
+    """v1 ran EDA on all 5,630 rows after full-file median imputation."""
     cfg = load_model_config()
     s2, s3 = cfg.section("stage2-eda"), cfg.section("stage3-feature_engineering")
     clean = pd.read_parquet(golden_run[0].run_dir / "stage1-data_cleaning/clean.parquet")

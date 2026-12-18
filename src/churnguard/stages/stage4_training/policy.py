@@ -1,6 +1,6 @@
 """Training policy: threshold selection on VAL, the metric set, the threshold curve, risk tiers and versioning.
 
-ThresholdChoice, ThresholdSelector and MetricSet are ports of AGENTIC/training/policy.py:41-101.
+ThresholdChoice, ThresholdSelector and MetricSet are ports of the v1 training policy.
 """
 
 from __future__ import annotations

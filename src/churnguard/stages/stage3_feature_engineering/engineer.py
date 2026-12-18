@@ -1,4 +1,4 @@
-"""Feature engineering (port of AGENTIC/features/engineer.py:1-136; the pydantic config became FeatureSpec).
+"""Feature engineering (port of the v1 feature engineer; the pydantic config became FeatureSpec).
 
 fit() learns the train-only parameters (target-encoding rates, warehouse log median, address IQR cap);
 transform() applies the five feature groups. The fitted parameters round-trip through to_dict()/from_dict()

@@ -1,7 +1,7 @@
 """Stage 1 cleaning steps on the raw frame (raw column names until to_canonical).
 
-Ports of AGENTIC/cleaning/cleaner.py (aliases 51-63, clip 77-87, reject 88-98, canonical frame 110-140) and
-AUDIT/common.py:42-46 (pg_numeric). Imputation is NOT here: stage 3 imputes on the train split only.
+Ports of the v1 cleaner (aliases, clip, reject, canonical frame) and of the v1 audit helper pg_numeric.
+Imputation is NOT here: stage 3 imputes on the train split only.
 """
 
 from __future__ import annotations
@@ -103,7 +103,7 @@ def reject_rows(
 
 
 def pg_numeric(v: float, scale: str) -> float:
-    """AUDIT/common.py:42-46: round like Postgres numeric(.., scale) does, so the DB round trip is exact."""
+    """Round like Postgres numeric(.., scale) does, so the DB round trip is exact."""
     if v != v:
         return v
     return float(Decimal(repr(float(v))).quantize(Decimal(scale)))

@@ -81,7 +81,7 @@ def content_sha256(frame: pd.DataFrame) -> str:
 
 
 def stratified_split(frame: pd.DataFrame, split: Mapping) -> dict[str, pd.DataFrame]:
-    """Port of AGENTIC/training/policy.py:30-37 (StratifiedSplitter). Input: rows without `split`.
+    """The v1 stratified splitter (StratifiedSplitter). Input: rows without `split`.
 
     The frame is sorted by customer_id first; the returned frames keep train_test_split's shuffled order.
     """

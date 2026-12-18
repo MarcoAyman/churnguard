@@ -1,4 +1,4 @@
-"""Raw imputer: train medians for six columns, 0 for coupon_used (logic of AUDIT/v1pipe.py:14-24).
+"""Raw imputer: train medians for six columns, 0 for coupon_used (the v1 imputation logic).
 
 Runs first in the feature bundle, so scoring never sees a null in a column the engineer reads.
 """

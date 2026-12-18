@@ -1,7 +1,7 @@
 # Retention offers: an ordered rule table, the first match wins (RESTRUCTURE_PLAN.md 7.7). Reason features are the
 # reason groups of stage 6 (source columns, or a multi-source engineered feature). Rules never read gender or
 # marital_status; OfferBook.load refuses such a rule. Offers are chosen at display time and never stored.
-# Costs and texts are placeholders for Marco to set.
+# Costs and texts are placeholders: set them to the real campaign values before use.
 rules:
   - {id: R01, name: complaint_recovery, when: {tiers: [HIGH, MEDIUM], any_reason: [complain, complaint_satisfaction_interaction]},
      action: "Service recovery call within 48 h, before any discount", channel: phone, owner: customer service, cost_eur: 0}
