@@ -36,3 +36,4 @@ web/node_modules/
 web/dist/
 web/e2e/.results/
 web/e2e/screenshots/
+web/*.tsbuildinfo
