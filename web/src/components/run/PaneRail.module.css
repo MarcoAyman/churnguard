@@ -1,4 +1,4 @@
-/* Pipeline.dc.html state rail: nine segments, a 6 px track each. Three rows of three under 720 px. */
+/* Pipeline run design state rail: nine segments, a 6 px track each. Three rows of three under 720 px. */
 .rail { display: grid; grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); gap: 8px 6px; margin: 0; padding: 0; list-style: none; }
 .seg { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .track { height: 6px; border-radius: 99px; background: var(--tone); transition: background-color var(--settle-ms) ease-out; }

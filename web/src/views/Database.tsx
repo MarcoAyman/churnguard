@@ -1,4 +1,4 @@
-/** Database.dc.html: ten table cards in their fixed colours (PK chip, FK chips in the target's colour), the selected
+/** Database design: ten table cards in their fixed colours (PK chip, FK chips in the target's colour), the selected
  * object's columns and relations, six dashed view cards, its rows (live) and, on predictions, the lineage lookup.
  * Bodies: /api/db/schema, /api/db/{object} and /api/lineage/{id} (live), data/db/schema.json and data/lineage/ (snapshot). */
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';

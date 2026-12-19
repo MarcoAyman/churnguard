@@ -1,4 +1,4 @@
-/** Training.dc.html: the production model's training run in five numbered sections (stages 1 to 5). Bodies:
+/** Training design: the production model's training run in five numbered sections (stages 1 to 5). Bodies:
  * /api/training, /api/eda, /api/model (and /api/runs for the newest Run project's id). */
 import { useId } from 'react';
 import { useClient } from '../app/ConsoleContext';

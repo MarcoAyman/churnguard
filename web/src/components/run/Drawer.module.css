@@ -1,4 +1,4 @@
-/* Pipeline.dc.html drawer: a surface card under the panes; three columns of ruled mono rows, then the preview. */
+/* Pipeline run design drawer: a surface card under the panes; three columns of ruled mono rows, then the preview. */
 .drawer { margin-top: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 24px; display: flex; flex-direction: column; gap: 20px; outline: none; scroll-margin-top: 16px; }
 .drawer:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }

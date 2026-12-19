@@ -25,12 +25,22 @@ def worst_grade(*grades: str | None) -> str | None:
     return max(found, key=GRADE_ORDER.index) if found else None
 
 
+def registry_sha(folder, name: str) -> str | None:
+    """sha256 the registry manifest.json lists for one file (None when the manifest or the entry is missing)."""
+    manifest = folder / "manifest.json"
+    if not manifest.is_file():
+        return None
+    entry = files.read_json(manifest).get("files", {}).get(name)
+    return entry.get("sha256") if isinstance(entry, dict) else entry
+
+
 def model_body(reader: Reader) -> dict:
     production = common.production(reader)
     shap = None
     if production is not None:
-        path = reader.paths.base / production["artifact_dir"] / "shap_summary.json"
-        if path.is_file():
+        folder = reader.paths.base / str(production["artifact_dir"]).rstrip("/")
+        path = folder / "shap_summary.json"
+        if path.is_file() and registry_sha(folder, "shap_summary.json") == files.file_sha(path):
             data = files.read_json(path)
             top = sorted(data["top"], key=lambda r: (-r["mean_abs_shap"], r["feature"]))[:SHAP_TOP]
             shap = {"method": data.get("method"), "sample": data.get("sample"), "seed": data.get("seed"), "top": top}

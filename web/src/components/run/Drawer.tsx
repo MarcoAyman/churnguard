@@ -1,4 +1,4 @@
-/** The stage drawer (Pipeline.dc.html lower half): header, warnings, three columns (input | what it did and
+/** The stage drawer (lower half of the Pipeline run design): header, warnings, three columns (input | what it did and
  * measured | output with next: lines), then the verified preview of the primary output and, for stage 7, the PSI
  * bars. A pane that has not finished shows its contract or its live steps from the pane itself. */
 import { useEffect, useRef } from 'react';

@@ -1,4 +1,4 @@
-/** Pipeline.dc.html: run line, controls, notice, state rail, 3 x 3 panes, labels strip, drawer. */
+/** Pipeline run design: run line, controls, notice, state rail, 3 x 3 panes, labels strip, drawer. */
 import type { ReactNode } from 'react';
 import { useClient } from '../../app/ConsoleContext';
 import type { Pane as PaneBody } from '../../api/types';

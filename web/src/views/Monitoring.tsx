@@ -1,4 +1,4 @@
-/** Monitoring.dc.html: the alert banner, data and prediction drift, the file contract, cohorts graded against the
+/** Monitoring design: the alert banner, data and prediction drift, the file contract, cohorts graded against the
  * reference of the model that scored them, the registry and the run heartbeat. Bodies: /api/monitoring,
  * /api/cohorts, /api/model and /api/trend. */
 import { useRef } from 'react';

@@ -1,4 +1,4 @@
-/* Main.dc.html. The hero carries the page's only gradient (the banner's: ground, hero-mid, wine) over an 80 px grid. */
+/* Overview design. The hero carries the page's only gradient (the banner's: ground, hero-mid, wine) over an 80 px grid. */
 .hero { margin-top: 4px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line);
   background: linear-gradient(135deg, var(--ground) 0%, var(--hero-mid) 60%, var(--wine) 100%); }
 .heroGrid { display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: center; justify-content: space-between; padding: 56px 48px;

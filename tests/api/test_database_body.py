@@ -72,6 +72,14 @@ def test_rows_respect_the_allow_list_limit_and_run_filter(console_reader):
         database.rows_body(console_reader, "model_versions", 5, run)
 
 
+def test_rows_accept_any_uuid_spelling_and_page_in_primary_key_order(console_reader):
+    run = console_reader.scalar("SELECT batch_run_id::text FROM predictions ORDER BY prediction_id LIMIT 1")
+    body = database.rows_body(console_reader, "predictions", 5, f"urn:uuid:{run.upper()}")
+    assert body["run"] == run and body["rows"]
+    ids = [r[0] for r in database.rows_body(console_reader, "predictions", 50, None)["rows"]]
+    assert ids == sorted(ids)
+
+
 def test_lineage(console_reader):
     pid = console_reader.scalar("SELECT prediction_id FROM predictions ORDER BY prediction_id LIMIT 1")
     assert database.lineage_body(console_reader, pid)["prediction_id"] == pid

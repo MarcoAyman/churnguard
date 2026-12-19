@@ -1,4 +1,4 @@
-/** The state rail (Pipeline.dc.html): one segment per pane, its track in the pane's state colour (filling in 200 ms
+/** The state rail (Pipeline run design): one segment per pane, its track in the pane's state colour (filling in 200 ms
  * when a stage ends), with the stage number and short name. */
 import type { Pane } from '../../api/types';
 import { runCopy } from '../../copy/run';

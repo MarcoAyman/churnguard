@@ -253,8 +253,10 @@ and `make score` print "completed with alerts (exit code 2)" and exit 0 on code 
 ## Data
 
 "Ecommerce Customer Churn Analysis and Prediction" by Ankit Verma, Kaggle, licensed CC BY-NC-SA 4.0.
-Put `E_Commerce_Dataset.xlsx` in `data/raw/` (git-ignored); stage 0 checks its sha256. No data rows, run
-folders or predictions are committed.
+Put `E_Commerce_Dataset.xlsx` in `data/raw/` (git-ignored); stage 0 checks its sha256. The raw file and the
+run folders are not committed. The console snapshot in `web/public/data/` holds derived outputs of one recorded
+run (scores, per-customer reasons and aggregates); it is shared under the same CC BY-NC-SA 4.0 licence, with the
+attribution above.
 
 ## Tech stack and layout
 

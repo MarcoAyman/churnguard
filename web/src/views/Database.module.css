@@ -1,4 +1,4 @@
-/* Database.dc.html. --c is the object's fixed table colour (tokens); views are dashed white cards. */
+/* Database design. --c is the object's fixed table colour (tokens); views are dashed white cards. */
 .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 40px; padding-top: 8px; }
 .headText { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 .eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--coral); }

@@ -41,15 +41,16 @@ def test_the_api_gets_only_the_read_role():
 
 def test_the_api_serves_the_console_on_loopback_with_runs_read_only():
     """Spec decision 16: one process on 127.0.0.1:8000. Runs are mounted read-only (the console only reads verified
-    stage files); landing is writable for the one write route, POST /api/run (landing/requests/pending.json)."""
+    stage files); only landing/requests is writable, for the one write route, POST /api/run (pending.json)."""
     svc = _compose()["services"]["api"]
     assert svc["command"][-5:] == ["serve-api", "--host", "0.0.0.0", "--port", "8000"]
     assert svc["ports"] == ["127.0.0.1:8000:8000"]
     volumes = svc["volumes"]
     assert "./runs:/app/runs:ro" in volumes
-    assert "./landing:/app/landing" in volumes
+    assert "./landing/requests:/app/landing/requests" in volumes
+    assert not any(v.startswith("./landing:") for v in volumes), volumes
     assert "./models:/app/models:ro" in volumes and "./config:/app/config:ro" in volumes
-    assert all(v.endswith(":ro") for v in volumes if not v.startswith("./landing:")), volumes
+    assert all(v.endswith(":ro") for v in volumes if not v.startswith("./landing/requests:")), volumes
 
 
 def test_compose_uses_only_its_own_named_volume():

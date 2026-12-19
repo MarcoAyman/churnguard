@@ -1,4 +1,4 @@
-/** Monitoring.dc.html derivations: plain arithmetic on /api/monitoring, /api/cohorts, /api/model and /api/trend
+/** Monitoring design derivations: plain arithmetic on /api/monitoring, /api/cohorts, /api/model and /api/trend
  * fields (counts, shares, scales, the model switch points). Nothing here invents a number. */
 import type { Alert, Cohort, CohortsBody, DriftRow, HeartbeatRun, ModelBody, MonitoringBody, TrendRun } from '../api/types';
 import type { Point } from './charts';

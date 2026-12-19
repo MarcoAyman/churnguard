@@ -1,4 +1,4 @@
-/* Pipeline.dc.html pane: a terminal card on the pane ground, a surface header, mono lines grouped by label. */
+/* Pipeline run design pane: a terminal card on the pane ground, a surface header, mono lines grouped by label. */
 .pane { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 300px; background: var(--pane); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-family: var(--font-mono); transition: border-color var(--settle-ms) ease-out, opacity var(--settle-ms) ease-out; }
 .compact { min-height: 0; }
 .RUNNING { border-color: var(--ice); }

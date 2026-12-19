@@ -1,4 +1,4 @@
-/** Database.dc.html derivations over /api/db/schema: card order, relations, column keys and the lineage groups. */
+/** Database design derivations over /api/db/schema: card order, relations, column keys and the lineage groups. */
 import type { Column, DbSchemaBody, DbTable, DbView, LineageRow, Scalar } from '../api/types';
 import { TABLE_COLOURS } from '../styles/tokens';
 

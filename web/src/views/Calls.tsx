@@ -1,4 +1,4 @@
-/** Calls.dc.html: who to call first and what to say, from the newest completed scoring run. Bodies: /api/risk,
+/** Who to call design: who to call first and what to say, from the newest completed scoring run. Bodies: /api/risk,
  * /api/trend, /api/eda (the tenure-0 churn rate of the training split) and /api/model (how many test flags were
  * churners; optional, its failure does not block the page). Under 600 px the call rows become stacked cards. */
 import { useId, useState } from 'react';

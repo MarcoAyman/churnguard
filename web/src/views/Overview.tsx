@@ -1,4 +1,4 @@
-/** Main.dc.html: hero, latest scoring card, three plain-word cards, the duplicate-customer leak with the honest
+/** Overview design: hero, latest scoring card, three plain-word cards, the duplicate-customer leak with the honest
  * test numbers, and nine stage cards in three families. Every number comes from /api/overview. */
 import { useClient } from '../app/ConsoleContext';
 import { useCountUp } from '../app/useCountUp';

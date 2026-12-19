@@ -1,4 +1,4 @@
-/** The pane's lines by state (Pipeline.dc.html `lines()`), from the API pane. The API keeps the terminal's text
+/** The pane's lines by state (the Pipeline run design), from the API pane. The API keeps the terminal's text
  * (core.stage_view); runs of two or more spaces separate a line's parts. */
 import type { Pane } from '../api/types';
 import { runCopy } from '../copy/run';

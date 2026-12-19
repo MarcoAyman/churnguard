@@ -102,6 +102,13 @@ describe('who-to-call mappers on the committed snapshot', () => {
     const rows = parseCsv(callCsv(tricky));
     expect(rows[1].slice(4, 7)).toEqual(['a, b', 'say "hi"', 'x\ny']);
   });
+
+  it('prefixes text cells that start like a spreadsheet formula, never numbers', () => {
+    const tricky = { ...risk, call_list: [{ ...risk.call_list[0], reasons: ['=1+1', '@SUM(A1)', '-2+3'] }] };
+    const rows = parseCsv(callCsv(tricky));
+    expect(rows[1].slice(4, 7)).toEqual(["'=1+1", "'@SUM(A1)", "'-2+3"]);
+    expect(rows[1][2]).toBe(String(risk.call_list[0].probability));
+  });
 });
 
 describe('flags that were real churners', () => {

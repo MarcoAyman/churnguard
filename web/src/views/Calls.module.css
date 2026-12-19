@@ -1,4 +1,4 @@
-/* Calls.dc.html: heading with the CSV button, five tier KPIs, the ranked call table, then campaigns, onboarding and
+/* Who to call design: heading with the CSV button, five tier KPIs, the ranked call table, then campaigns, onboarding and
    the share-HIGH trend. Tiers are words; the square beside each is only a key. */
 .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 32px; }
 .head > section { flex: 1 1 560px; min-width: 0; }

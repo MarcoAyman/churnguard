@@ -93,7 +93,7 @@ services:
       CHURNGUARD_PG_PORT: "5432"
     volumes:
       - ./runs:/app/runs:ro  # stage files, read only when their sha256 matches the manifest
-      - ./landing:/app/landing  # POST /api/run drops landing/requests/pending.json for the watcher
+      - ./landing/requests:/app/landing/requests  # only POST /api/run writes here: landing/requests/pending.json
       - ./models:/app/models:ro
       - ./config:/app/config:ro
     ports: ["127.0.0.1:8000:8000"]  # loopback only; the app also refuses any Host but 127.0.0.1 or localhost

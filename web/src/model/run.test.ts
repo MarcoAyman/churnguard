@@ -87,7 +87,7 @@ describe('replay schedule', () => {
   });
 });
 
-describe('pane lines (Pipeline.dc.html line model)', () => {
+describe('pane lines (Pipeline run line model)', () => {
   it('splits terminal lines on runs of spaces', () => {
     expect(splitLine('landing/incoming/c.csv 676 x 19     sha256 7310...   from the landing folder')).toEqual({
       text: 'landing/incoming/c.csv 676 x 19', rest: ['sha256 7310...', 'from the landing folder'],

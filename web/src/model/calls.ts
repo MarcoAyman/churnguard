@@ -103,7 +103,8 @@ const CSV_COLUMNS = [
 ] as const;
 
 const cell = (v: string | number): string => {
-  const s = String(v);
+  // A text cell that starts like a formula is prefixed with ' so a spreadsheet shows it instead of running it.
+  const s = typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v);
   return /[",\n\r]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
 };
 

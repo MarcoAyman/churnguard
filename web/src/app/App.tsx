@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { TopBar } from '../components/TopBar';
 import { StageRail } from '../components/StageRail';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import { ErrorState, Loading } from '../components/States';
 import { copy } from '../copy';
 import { overviewCopy } from '../copy/overview';
@@ -34,9 +35,11 @@ function Shell() {
         <TopBar route={route} mode={client.mode} />
         <StageRail lit={LIT[route.view]} />
         <main id="main" ref={main} tabIndex={-1} className={`${css.main} cg-in`} key={route.view}>
-          <View route={route} />
+          <ErrorBoundary>
+            <View route={route} />
+          </ErrorBoundary>
         </main>
-        {/* Overview (Main.dc.html): the stack chips and the footer line share one row */}
+        {/* Overview (the Overview design): the stack chips and the footer line share one row */}
         <footer className={`${css.footer} ${route.view === 'overview' ? css.footerRow : ''}`}>
           {route.view === 'overview' && (
             <div className={css.stack} aria-label={overviewCopy.stackLabel} role="group">

@@ -1,4 +1,4 @@
-/* Training.dc.html: five numbered sections; cards, ruled tables with effect bars, the threshold curve and SHAP bars.
+/* Training design: five numbered sections; cards, ruled tables with effect bars, the threshold curve and SHAP bars.
    Stage-family teal only on the section numbers (the stage numbers 1 to 5). */
 .kicker { display: inline-flex; align-items: center; gap: 10px; }
 .n { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--teal); color: var(--ground); font-size: 14px; font-weight: 700; letter-spacing: 0; }

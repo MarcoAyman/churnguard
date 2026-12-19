@@ -109,7 +109,7 @@ test.describe('who to call', () => {
     await expect(kpis).toContainText(fmtInt(risk.call_list_total.expected_loss_eur));
     await expect(kpis).toContainText(`${fmtInt(risk.loss_per_customer_eur)} EUR (assumption)`);
     await expect(page.getByTestId('call-table').locator(CALL_ROWS)).toHaveCount(8);
-    await expect(page.getByText(/^Simulated customers: the monthly files are generated/)).toBeVisible();
+    await expect(page.getByText(/^Simulated customers: the monthly files redraw the held-out customers/)).toBeVisible();
     const t = model.production!.metrics.test!;
     await expect(page.getByTestId('call-flags')).toContainText(`were real churners (${fmtInt(t.true_positives)} of ${fmtInt(t.flagged)})`);
     // the reasons and the action stay visible on a phone too (cards there)

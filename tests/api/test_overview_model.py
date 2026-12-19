@@ -95,6 +95,20 @@ def test_model_body_is_the_production_row_with_shap(console_reader):
     assert all(e["message"] for e in body["registry_events"])
 
 
+def test_model_body_drops_shap_when_the_file_differs_from_the_registry_manifest(console_reader, monkeypatch):
+    """The SHAP fallback is shown only when shap_summary.json matches the sha256 the registry manifest lists."""
+    monkeypatch.setattr(model.files, "file_sha", lambda path: "0" * 64)
+    assert model.model_body(console_reader)["shap"] is None
+
+
+def test_registry_sha_reads_dict_and_plain_entries(tmp_path):
+    (tmp_path / "manifest.json").write_text('{"files": {"a.json": {"sha256": "aa"}, "b.json": "bb"}}')
+    assert model.registry_sha(tmp_path, "a.json") == "aa"
+    assert model.registry_sha(tmp_path, "b.json") == "bb"
+    assert model.registry_sha(tmp_path, "c.json") is None
+    assert model.registry_sha(tmp_path / "missing", "a.json") is None
+
+
 def test_overview_names_the_run_that_trained_the_production_model(console_reader):
     body = overview.overview_body(console_reader)["model"]
     prod = console_reader.one(

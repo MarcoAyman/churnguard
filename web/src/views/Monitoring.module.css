@@ -1,4 +1,4 @@
-/* Monitoring.dc.html: banner, a 3 : 2 split for drift, contract and registry rows, cohort bars with two ticks. */
+/* Monitoring design: banner, a 3 : 2 split for drift, contract and registry rows, cohort bars with two ticks. */
 .page { display: flex; flex-direction: column; gap: 24px; margin-top: 28px; }
 .page > section:not(.banner) { margin-top: 40px; }
 .split { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }

@@ -156,14 +156,19 @@ def rows_body(reader: Reader, name: str, limit: int, run: str | None) -> dict:
         if "batch_run_id" not in names:
             raise BadRows(f"{name} has no batch_run_id")
         try:
-            uuid.UUID(run)
+            run = str(uuid.UUID(run))
         except ValueError:
             raise BadRows("run must be a batch_run_id (a uuid)") from None
     where = sql.SQL(" WHERE batch_run_id = %s") if run else sql.SQL("")
     params = (run,) if run else ()
     table = sql.Identifier(name)
     total = reader.scalar(sql.SQL("SELECT count(*) FROM {}{}").format(table, where), params or None)
-    found = reader.rows(sql.SQL("SELECT * FROM {}{} ORDER BY 1 LIMIT %s").format(table, where), (*params, limit))
+    # A stable page: primary-key order for tables, every column for views (ORDER BY 1 ties on composite keys).
+    keys = [k["column_name"] for k in reader.rows(KEYS_SQL) if k["table_name"] == name and k["kind"] == "p"]
+    order = sql.SQL(", ").join(sql.Identifier(c) for c in (keys or names))
+    found = reader.rows(
+        sql.SQL("SELECT * FROM {}{} ORDER BY {} LIMIT %s").format(table, where, order), (*params, limit)
+    )
     return {
         "object": name,
         "total": total,

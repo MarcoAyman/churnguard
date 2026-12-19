@@ -1,4 +1,4 @@
-/* Pipeline.dc.html: heading row with the run line, the controls card, the state rail, the pane grid, the drawer. */
+/* Pipeline run design: heading row with the run line, the controls card, the state rail, the pane grid, the drawer. */
 .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 32px; padding-top: 4px; }
 .titles { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--coral); }

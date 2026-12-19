@@ -1,4 +1,4 @@
-/** One terminal pane (Pipeline.dc.html): header with number, stage folder, duration and state chip, then the lines
+/** One terminal pane (Pipeline run design): header with number, stage folder, duration and state chip, then the lines
  * of paneLines(). The whole pane is one button that pins the drawer. Lines added since the last render fade in
  * 120 ms apart (all of them when the state changed); the first render shows all lines at once. */
 import { useEffect, useRef } from 'react';
