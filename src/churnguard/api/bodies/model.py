@@ -5,10 +5,18 @@ from __future__ import annotations
 
 from churnguard.api import files
 from churnguard.api.bodies import common
+from churnguard.api.bodies.monitoring import REFERENCE_KEYS
 from churnguard.api.reader import Reader, jsonable
 
 SHAP_TOP = 10
 GRADE_ORDER = ("none", "insufficient_data", "warning", "critical")  # monitor_status, mildest first
+
+
+def reference_fields(reference: dict | None) -> dict:
+    """ref_<key>: the scoring model's scoreable-test recall and precision and the counts they rest on (the keys the
+    monitoring body's `reference` uses)."""
+    reference = reference or {}
+    return {f"ref_{k}": reference.get(k) for k in REFERENCE_KEYS}
 
 
 def worst_grade(*grades: str | None) -> str | None:
@@ -69,8 +77,7 @@ def cohorts_body(reader: Reader) -> dict:
         "WHERE b.status = 'completed' ORDER BY v.as_of_date, v.cohort_batch_run_id"
     )
     for c in cohorts:
-        reference = c.pop("reference") or {}
-        c["ref_recall"], c["ref_precision"] = reference.get("recall"), reference.get("precision")
+        c.update(reference_fields(c.pop("reference")))
         c["status"] = worst_grade(c["recall_status"], c["precision_status"])
     waiting = reader.rows(
         "SELECT as_of_date FROM batch_runs WHERE run_type = 'scoring' AND status = 'completed' "

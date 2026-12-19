@@ -1,10 +1,32 @@
 import pytest
 
 from churnguard.api import files
-from churnguard.api.bodies import model, overview, risk
+from churnguard.api.bodies import model, monitoring, overview, risk
 from churnguard.core import results
 
 pytestmark = [pytest.mark.db, pytest.mark.data]
+
+
+def test_a_cohort_reference_carries_the_counts_it_rests_on():
+    ref = {
+        "set": "test_scoreable",
+        "recall": 0.42,
+        "precision": 0.36,
+        "n_samples": 186,
+        "n_churned": 19,
+        "flagged": 22,
+        "true_positives": 8,
+        "f1": 0.39,
+    }
+    assert model.reference_fields(ref) == {
+        "ref_recall": 0.42,
+        "ref_precision": 0.36,
+        "ref_n_samples": 186,
+        "ref_n_churned": 19,
+        "ref_flagged": 22,
+        "ref_true_positives": 8,
+    }
+    assert model.reference_fields(None) == dict.fromkeys(model.reference_fields({}), None)
 
 
 @pytest.mark.parametrize(
@@ -115,11 +137,8 @@ def test_cohorts_carry_the_scoring_model_its_reference_and_the_grade(console_rea
             (c["cohort_run_id"],),
         )
         ref = mv["metrics"]["test_scoreable"]
-        assert (c["model_version"], c["ref_recall"], c["ref_precision"]) == (
-            mv["version"],
-            ref["recall"],
-            ref["precision"],
-        )
+        assert c["model_version"] == mv["version"]
+        assert {k: c[f"ref_{k}"] for k in monitoring.REFERENCE_KEYS} == {k: ref[k] for k in monitoring.REFERENCE_KEYS}
         grades = {
             r["metric"]: r["status"]
             for r in console_reader.rows(

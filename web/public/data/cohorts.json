@@ -18,6 +18,10 @@
    "precision_status": "none",
    "ref_recall": 0.42105263157894735,
    "ref_precision": 0.36363636363636365,
+   "ref_n_samples": 186,
+   "ref_n_churned": 19,
+   "ref_flagged": 22,
+   "ref_true_positives": 8,
    "status": "none",
    "run_id": "20261216-091505_scoring_a3287278"
   },
@@ -39,6 +43,10 @@
    "precision_status": "none",
    "ref_recall": 0.42105263157894735,
    "ref_precision": 0.36363636363636365,
+   "ref_n_samples": 186,
+   "ref_n_churned": 19,
+   "ref_flagged": 22,
+   "ref_true_positives": 8,
    "status": "none",
    "run_id": "20261216-091514_scoring_0f55c985"
   },
@@ -60,6 +68,10 @@
    "precision_status": "none",
    "ref_recall": 0.42105263157894735,
    "ref_precision": 0.36363636363636365,
+   "ref_n_samples": 186,
+   "ref_n_churned": 19,
+   "ref_flagged": 22,
+   "ref_true_positives": 8,
    "status": "none",
    "run_id": "20261216-091538_scoring_4f4c0c06"
   },
@@ -81,6 +93,10 @@
    "precision_status": "none",
    "ref_recall": 0.42105263157894735,
    "ref_precision": 0.36363636363636365,
+   "ref_n_samples": 186,
+   "ref_n_churned": 19,
+   "ref_flagged": 22,
+   "ref_true_positives": 8,
    "status": "none",
    "run_id": "20261216-091604_scoring_f1baa458"
   },
@@ -102,6 +118,10 @@
    "precision_status": "none",
    "ref_recall": 0.42105263157894735,
    "ref_precision": 0.36363636363636365,
+   "ref_n_samples": 186,
+   "ref_n_churned": 19,
+   "ref_flagged": 22,
+   "ref_true_positives": 8,
    "status": "none",
    "run_id": "20261216-091630_scoring_3f860869"
   },
@@ -123,6 +143,10 @@
    "precision_status": "none",
    "ref_recall": 0.42105263157894735,
    "ref_precision": 0.36363636363636365,
+   "ref_n_samples": 186,
+   "ref_n_churned": 19,
+   "ref_flagged": 22,
+   "ref_true_positives": 8,
    "status": "none",
    "run_id": "20261216-091656_scoring_0481a606"
   },
@@ -144,6 +168,10 @@
    "precision_status": "none",
    "ref_recall": 0.42105263157894735,
    "ref_precision": 0.36363636363636365,
+   "ref_n_samples": 186,
+   "ref_n_churned": 19,
+   "ref_flagged": 22,
+   "ref_true_positives": 8,
    "status": "warning",
    "run_id": "20261218-152643_scoring_4e9d291c"
   },
@@ -165,6 +193,10 @@
    "precision_status": "none",
    "ref_recall": 0.25,
    "ref_precision": 0.21428571428571427,
+   "ref_n_samples": 159,
+   "ref_n_churned": 12,
+   "ref_flagged": 14,
+   "ref_true_positives": 3,
    "status": "none",
    "run_id": "20261218-162125_scoring_ba70d8ba"
   }
