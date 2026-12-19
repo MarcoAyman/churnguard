@@ -194,7 +194,7 @@ function Tenure({ eda }: { eda: EdaBody }) {
     <Card className={css.cardStack}>
       <div className={css.cardHead}>
         <span className={css.cardTitle}>{c.tenure}</span>
-        <span className={css.monoNote}>{c.tenureNote(eda.tenure_bucket)}</span>
+        <span className={css.monoNote}>{c.tenureNote(eda.tenure_bucket, avg)}</span>
       </div>
       <div className={css.bars}>
         {rows.map((r) => (

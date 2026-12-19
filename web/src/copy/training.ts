@@ -78,7 +78,8 @@ export const trainingCopy = {
     `${fmtInt(churned)} churners among ${fmtInt(rows)} training rows: a ${fmtDec(ratio, 2)} : 1 ratio, rated ${severity}.`,
   strategy: (strategy: string) => `Strategy: ${words(strategy)}.`,
   tenure: 'Churn by tenure segment',
-  tenureNote: (bucket: number) => `Training split, ${bucket}-month segments`,
+  tenureNote: (bucket: number, average: number | null) =>
+    `Training split, ${bucket}-month segments${average === null ? '' : ` · dashed line: average ${fmtPct(average)}`}`,
   tenureLabel: (seg: { from: number; to: number } | null) => (seg ? `${seg.from} to ${seg.to} months` : 'tenure unknown'),
   tenureValue: (rate: number, churned: number, n: number) => `${fmtPct(rate)} · ${fmtInt(churned)} of ${fmtInt(n)}`,
   tenureTotal: (total: number, unknown: number | null) =>
