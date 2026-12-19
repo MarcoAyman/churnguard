@@ -1,0 +1,2436 @@
+{
+ "tables": [
+  {
+   "name": "batch_runs",
+   "columns": [
+    {
+     "name": "batch_run_id",
+     "type": "uuid",
+     "nullable": false,
+     "pk": true,
+     "fk": null
+    },
+    {
+     "name": "run_type",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "triggered_by",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "status",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "run_dir",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "failed_stage",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "failed_step",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "error_message",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "as_of_date",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "source_file",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "source_sha256",
+     "type": "character",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "model_version_id",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": {
+      "table": "model_versions",
+      "column": "model_version_id"
+     }
+    },
+    {
+     "name": "config_sha256",
+     "type": "character",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "code_version",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "started_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "completed_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "duration_seconds",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "rows_received",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "rows_quarantined",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "rows_loaded",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "customers_eligible",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "customers_scored",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "onboarding_count",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "cooldown_skipped",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "high_count",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "medium_count",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "low_count",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "outcomes_loaded",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "outcomes_skipped",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "max_psi_feature",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "max_psi",
+     "type": "double precision",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "drift_alert",
+     "type": "boolean",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "alerts_raised",
+     "type": "smallint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    }
+   ],
+   "primary_key": [
+    "batch_run_id"
+   ],
+   "foreign_keys": [
+    {
+     "column": "model_version_id",
+     "table": "model_versions",
+     "ref_column": "model_version_id"
+    }
+   ],
+   "rows": 25,
+   "insert_only": false,
+   "writers": [
+    "stage6-batch_scoring",
+    "stage7-monitoring",
+    "stage8-reporting"
+   ],
+   "has_run_filter": true
+  },
+  {
+   "name": "customer_outcomes",
+   "columns": [
+    {
+     "name": "outcome_id",
+     "type": "bigint",
+     "nullable": false,
+     "pk": true,
+     "fk": null
+    },
+    {
+     "name": "customer_id",
+     "type": "text",
+     "nullable": false,
+     "pk": false,
+     "fk": {
+      "table": "customers",
+      "column": "customer_id"
+     }
+    },
+    {
+     "name": "prediction_id",
+     "type": "bigint",
+     "nullable": true,
+     "pk": false,
+     "fk": {
+      "table": "predictions",
+      "column": "prediction_id"
+     }
+    },
+    {
+     "name": "window_start",
+     "type": "date",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "window_end",
+     "type": "date",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "churned",
+     "type": "boolean",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "churn_date",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "source",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "observed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "labels_batch_run_id",
+     "type": "uuid",
+     "nullable": false,
+     "pk": false,
+     "fk": {
+      "table": "batch_runs",
+      "column": "batch_run_id"
+     }
+    }
+   ],
+   "primary_key": [
+    "outcome_id"
+   ],
+   "foreign_keys": [
+    {
+     "column": "customer_id",
+     "table": "customers",
+     "ref_column": "customer_id"
+    },
+    {
+     "column": "labels_batch_run_id",
+     "table": "batch_runs",
+     "ref_column": "batch_run_id"
+    },
+    {
+     "column": "prediction_id",
+     "table": "predictions",
+     "ref_column": "prediction_id"
+    }
+   ],
+   "rows": 5304,
+   "insert_only": true,
+   "writers": [
+    "stage7-monitoring"
+   ],
+   "has_run_filter": false
+  },
+  {
+   "name": "customers",
+   "columns": [
+    {
+     "name": "customer_id",
+     "type": "text",
+     "nullable": false,
+     "pk": true,
+     "fk": null
+    },
+    {
+     "name": "gender",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "city_tier",
+     "type": "smallint",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "marital_status",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "preferred_payment_mode",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "preferred_login_device",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "preferred_order_cat",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "tenure_months",
+     "type": "numeric",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "order_count",
+     "type": "smallint",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "day_since_last_order",
+     "type": "smallint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "hour_spend_on_app",
+     "type": "numeric",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "number_of_address",
+     "type": "smallint",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "number_of_device_registered",
+     "type": "smallint",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "coupon_used",
+     "type": "smallint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "cashback_amount",
+     "type": "numeric",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "order_amount_hike_from_last_year",
+     "type": "numeric",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "warehouse_to_home",
+     "type": "numeric",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "satisfaction_score",
+     "type": "smallint",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "complain",
+     "type": "boolean",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "features_as_of",
+     "type": "date",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "is_scoreable",
+     "type": "boolean",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "is_active",
+     "type": "boolean",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "deactivated_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "first_seen_run_id",
+     "type": "uuid",
+     "nullable": false,
+     "pk": false,
+     "fk": {
+      "table": "batch_runs",
+      "column": "batch_run_id"
+     }
+    },
+    {
+     "name": "last_seen_run_id",
+     "type": "uuid",
+     "nullable": false,
+     "pk": false,
+     "fk": {
+      "table": "batch_runs",
+      "column": "batch_run_id"
+     }
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    }
+   ],
+   "primary_key": [
+    "customer_id"
+   ],
+   "foreign_keys": [
+    {
+     "column": "first_seen_run_id",
+     "table": "batch_runs",
+     "ref_column": "batch_run_id"
+    },
+    {
+     "column": "last_seen_run_id",
+     "table": "batch_runs",
+     "ref_column": "batch_run_id"
+    }
+   ],
+   "rows": 1527,
+   "insert_only": false,
+   "writers": [
+    "stage6-batch_scoring",
+    "stage7-monitoring"
+   ],
+   "has_run_filter": false
+  },
+  {
+   "name": "feature_stats",
+   "columns": [
+    {
+     "name": "dataset_sha256",
+     "type": "character",
+     "nullable": false,
+     "pk": true,
+     "fk": null
+    },
+    {
+     "name": "feature",
+     "type": "text",
+     "nullable": false,
+     "pk": true,
+     "fk": null
+    },
+    {
+     "name": "kind",
+     "type": "text",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "computed_on",
+     "type": "text",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "test",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "statistic",
+     "type": "double precision",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "p_value",
+     "type": "double precision",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "effect_size_name",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "effect_size",
+     "type": "double precision",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "effect_band",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "churn_mean",
+     "type": "double precision",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "stay_mean",
+     "type": "double precision",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "decision",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "decision_reason",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "narrative",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "details",
+     "type": "jsonb",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "computed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    }
+   ],
+   "primary_key": [
+    "dataset_sha256",
+    "feature"
+   ],
+   "foreign_keys": [],
+   "rows": 35,
+   "insert_only": false,
+   "writers": [
+    "stage2-eda",
+    "stage3-feature_engineering"
+   ],
+   "has_run_filter": false
+  },
+  {
+   "name": "model_versions",
+   "columns": [
+    {
+     "name": "model_version_id",
+     "type": "integer",
+     "nullable": false,
+     "pk": true,
+     "fk": null
+    },
+    {
+     "name": "version",
+     "type": "text",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "stage",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "algorithm",
+     "type": "text",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "artifact_dir",
+     "type": "text",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "manifest_sha256",
+     "type": "character",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "model_sha256",
+     "type": "character",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "bundle_sha256",
+     "type": "character",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "reference_profile_sha256",
+     "type": "character",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "feature_set_sha256",
+     "type": "character",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "decision_threshold",
+     "type": "double precision",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "threshold_method",
+     "type": "text",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "medium_floor",
+     "type": "double precision",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "cost_fn_eur",
+     "type": "numeric",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "cost_fp_eur",
+     "type": "numeric",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "metrics",
+     "type": "jsonb",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "gate_results",
+     "type": "jsonb",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "gates_passed",
+     "type": "boolean",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "params",
+     "type": "jsonb",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "train_rows",
+     "type": "integer",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "val_rows",
+     "type": "integer",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "test_rows",
+     "type": "integer",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "data_source_sha256",
+     "type": "character",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "mlflow_run_id",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "git_sha",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "trained_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "registered_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "promoted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "archived_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "trained_by_run_id",
+     "type": "uuid",
+     "nullable": true,
+     "pk": false,
+     "fk": {
+      "table": "batch_runs",
+      "column": "batch_run_id"
+     }
+    }
+   ],
+   "primary_key": [
+    "model_version_id"
+   ],
+   "foreign_keys": [
+    {
+     "column": "trained_by_run_id",
+     "table": "batch_runs",
+     "ref_column": "batch_run_id"
+    }
+   ],
+   "rows": 3,
+   "insert_only": false,
+   "writers": [
+    "stage5-evaluation_registry"
+   ],
+   "has_run_filter": false
+  },
+  {
+   "name": "monitor_results",
+   "columns": [
+    {
+     "name": "result_id",
+     "type": "bigint",
+     "nullable": false,
+     "pk": true,
+     "fk": null
+    },
+    {
+     "name": "batch_run_id",
+     "type": "uuid",
+     "nullable": false,
+     "pk": false,
+     "fk": {
+      "table": "batch_runs",
+      "column": "batch_run_id"
+     }
+    },
+    {
+     "name": "cohort_batch_run_id",
+     "type": "uuid",
+     "nullable": true,
+     "pk": false,
+     "fk": {
+      "table": "batch_runs",
+      "column": "batch_run_id"
+     }
+    },
+    {
+     "name": "model_version_id",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": {
+      "table": "model_versions",
+      "column": "model_version_id"
+     }
+    },
+    {
+     "name": "monitor",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "subject",
+     "type": "text",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "metric",
+     "type": "text",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "value",
+     "type": "double precision",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "reference_value",
+     "type": "double precision",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "n_rows",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "status",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "details",
+     "type": "jsonb",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    }
+   ],
+   "primary_key": [
+    "result_id"
+   ],
+   "foreign_keys": [
+    {
+     "column": "batch_run_id",
+     "table": "batch_runs",
+     "ref_column": "batch_run_id"
+    },
+    {
+     "column": "cohort_batch_run_id",
+     "table": "batch_runs",
+     "ref_column": "batch_run_id"
+    },
+    {
+     "column": "model_version_id",
+     "table": "model_versions",
+     "ref_column": "model_version_id"
+    }
+   ],
+   "rows": 362,
+   "insert_only": true,
+   "writers": [
+    "stage7-monitoring"
+   ],
+   "has_run_filter": true
+  },
+  {
+   "name": "pipeline_events",
+   "columns": [
+    {
+     "name": "event_id",
+     "type": "bigint",
+     "nullable": false,
+     "pk": true,
+     "fk": null
+    },
+    {
+     "name": "batch_run_id",
+     "type": "uuid",
+     "nullable": true,
+     "pk": false,
+     "fk": {
+      "table": "batch_runs",
+      "column": "batch_run_id"
+     }
+    },
+    {
+     "name": "model_version_id",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": {
+      "table": "model_versions",
+      "column": "model_version_id"
+     }
+    },
+    {
+     "name": "seq",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "stage",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "kind",
+     "type": "text",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "step",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "level",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "message",
+     "type": "text",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "payload",
+     "type": "jsonb",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "duration_ms",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    }
+   ],
+   "primary_key": [
+    "event_id"
+   ],
+   "foreign_keys": [
+    {
+     "column": "batch_run_id",
+     "table": "batch_runs",
+     "ref_column": "batch_run_id"
+    },
+    {
+     "column": "model_version_id",
+     "table": "model_versions",
+     "ref_column": "model_version_id"
+    }
+   ],
+   "rows": 803,
+   "insert_only": true,
+   "writers": [
+    "stage5-evaluation_registry"
+   ],
+   "has_run_filter": true
+  },
+  {
+   "name": "predictions",
+   "columns": [
+    {
+     "name": "prediction_id",
+     "type": "bigint",
+     "nullable": false,
+     "pk": true,
+     "fk": null
+    },
+    {
+     "name": "batch_run_id",
+     "type": "uuid",
+     "nullable": false,
+     "pk": false,
+     "fk": {
+      "table": "batch_runs",
+      "column": "batch_run_id"
+     }
+    },
+    {
+     "name": "customer_id",
+     "type": "text",
+     "nullable": false,
+     "pk": false,
+     "fk": {
+      "table": "customers",
+      "column": "customer_id"
+     }
+    },
+    {
+     "name": "model_version_id",
+     "type": "integer",
+     "nullable": false,
+     "pk": false,
+     "fk": {
+      "table": "model_versions",
+      "column": "model_version_id"
+     }
+    },
+    {
+     "name": "as_of_date",
+     "type": "date",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "churn_probability",
+     "type": "double precision",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "threshold_used",
+     "type": "double precision",
+     "nullable": false,
+     "pk": false,
+     "fk": {
+      "table": "model_versions",
+      "column": "decision_threshold"
+     }
+    },
+    {
+     "name": "medium_floor_used",
+     "type": "double precision",
+     "nullable": false,
+     "pk": false,
+     "fk": {
+      "table": "model_versions",
+      "column": "medium_floor"
+     }
+    },
+    {
+     "name": "churn_label",
+     "type": "boolean",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "risk_tier",
+     "type": "USER-DEFINED",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "shap_top_reasons",
+     "type": "jsonb",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "features_snapshot",
+     "type": "jsonb",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "predicted_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    }
+   ],
+   "primary_key": [
+    "prediction_id"
+   ],
+   "foreign_keys": [
+    {
+     "column": "batch_run_id",
+     "table": "batch_runs",
+     "ref_column": "batch_run_id"
+    },
+    {
+     "column": "customer_id",
+     "table": "customers",
+     "ref_column": "customer_id"
+    },
+    {
+     "column": "model_version_id",
+     "table": "model_versions",
+     "ref_column": "model_version_id"
+    },
+    {
+     "column": "threshold_used",
+     "table": "model_versions",
+     "ref_column": "decision_threshold"
+    },
+    {
+     "column": "medium_floor_used",
+     "table": "model_versions",
+     "ref_column": "medium_floor"
+    }
+   ],
+   "rows": 5413,
+   "insert_only": true,
+   "writers": [
+    "stage6-batch_scoring"
+   ],
+   "has_run_filter": true
+  },
+  {
+   "name": "quarantine_rows",
+   "columns": [
+    {
+     "name": "quarantine_id",
+     "type": "bigint",
+     "nullable": false,
+     "pk": true,
+     "fk": null
+    },
+    {
+     "name": "batch_run_id",
+     "type": "uuid",
+     "nullable": false,
+     "pk": false,
+     "fk": {
+      "table": "batch_runs",
+      "column": "batch_run_id"
+     }
+    },
+    {
+     "name": "row_number",
+     "type": "integer",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "customer_id",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "raw_record",
+     "type": "jsonb",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "failed_checks",
+     "type": "jsonb",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "quarantined_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    }
+   ],
+   "primary_key": [
+    "quarantine_id"
+   ],
+   "foreign_keys": [
+    {
+     "column": "batch_run_id",
+     "table": "batch_runs",
+     "ref_column": "batch_run_id"
+    }
+   ],
+   "rows": 117,
+   "insert_only": true,
+   "writers": [
+    "stage6-batch_scoring"
+   ],
+   "has_run_filter": true
+  },
+  {
+   "name": "training_rows",
+   "columns": [
+    {
+     "name": "dataset_sha256",
+     "type": "character",
+     "nullable": false,
+     "pk": true,
+     "fk": null
+    },
+    {
+     "name": "source_row_id",
+     "type": "integer",
+     "nullable": false,
+     "pk": true,
+     "fk": null
+    },
+    {
+     "name": "split",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "churned",
+     "type": "boolean",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "gender",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "city_tier",
+     "type": "smallint",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "marital_status",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "preferred_payment_mode",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "preferred_login_device",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "preferred_order_cat",
+     "type": "USER-DEFINED",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "tenure_months",
+     "type": "numeric",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "order_count",
+     "type": "smallint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "day_since_last_order",
+     "type": "smallint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "hour_spend_on_app",
+     "type": "numeric",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "number_of_address",
+     "type": "smallint",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "number_of_device_registered",
+     "type": "smallint",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "coupon_used",
+     "type": "smallint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "cashback_amount",
+     "type": "numeric",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "order_amount_hike_from_last_year",
+     "type": "numeric",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "warehouse_to_home",
+     "type": "numeric",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "satisfaction_score",
+     "type": "smallint",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "complain",
+     "type": "boolean",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "loaded_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "pk": false,
+     "fk": null
+    }
+   ],
+   "primary_key": [
+    "dataset_sha256",
+    "source_row_id"
+   ],
+   "foreign_keys": [],
+   "rows": 1471,
+   "insert_only": true,
+   "writers": [
+    "stage1-data_cleaning"
+   ],
+   "has_run_filter": false
+  }
+ ],
+ "views": [
+  {
+   "name": "v_customer_ml_features",
+   "columns": [
+    {
+     "name": "customer_id",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "gender",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "city_tier",
+     "type": "smallint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "marital_status",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "preferred_payment_mode",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "preferred_login_device",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "preferred_order_cat",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "tenure_months",
+     "type": "numeric",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "order_count",
+     "type": "smallint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "day_since_last_order",
+     "type": "smallint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "hour_spend_on_app",
+     "type": "numeric",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "number_of_address",
+     "type": "smallint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "number_of_device_registered",
+     "type": "smallint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "coupon_used",
+     "type": "smallint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "cashback_amount",
+     "type": "numeric",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "order_amount_hike_from_last_year",
+     "type": "numeric",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "warehouse_to_home",
+     "type": "numeric",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "satisfaction_score",
+     "type": "smallint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "complain",
+     "type": "boolean",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "features_as_of",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "is_scoreable",
+     "type": "boolean",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "last_seen_run_id",
+     "type": "uuid",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "days_until_scoreable",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "last_scored_as_of",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    }
+   ],
+   "reads": [
+    "customers",
+    "predictions"
+   ],
+   "rows": 663
+  },
+  {
+   "name": "v_customer_latest_risk",
+   "columns": [
+    {
+     "name": "customer_id",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "prediction_id",
+     "type": "bigint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "batch_run_id",
+     "type": "uuid",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "as_of_date",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "churn_probability",
+     "type": "double precision",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "churn_label",
+     "type": "boolean",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "risk_tier",
+     "type": "USER-DEFINED",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "shap_top_reasons",
+     "type": "jsonb",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "model_version_id",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "model_version",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "features_as_of",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "is_scoreable",
+     "type": "boolean",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "tenure_months",
+     "type": "numeric",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "last_seen_run_id",
+     "type": "uuid",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "outcome_churned",
+     "type": "boolean",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "outcome_churn_date",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    }
+   ],
+   "reads": [
+    "customer_outcomes",
+    "customers",
+    "model_versions",
+    "predictions"
+   ],
+   "rows": 663
+  },
+  {
+   "name": "v_top_at_risk",
+   "columns": [
+    {
+     "name": "rank",
+     "type": "bigint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "customer_id",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "prediction_id",
+     "type": "bigint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "batch_run_id",
+     "type": "uuid",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "as_of_date",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "churn_probability",
+     "type": "double precision",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "churn_label",
+     "type": "boolean",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "risk_tier",
+     "type": "USER-DEFINED",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "shap_top_reasons",
+     "type": "jsonb",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "model_version_id",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "model_version",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "features_as_of",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "is_scoreable",
+     "type": "boolean",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "tenure_months",
+     "type": "numeric",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "last_seen_run_id",
+     "type": "uuid",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "outcome_churned",
+     "type": "boolean",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "outcome_churn_date",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    }
+   ],
+   "reads": [
+    "v_customer_latest_risk"
+   ],
+   "rows": 20
+  },
+  {
+   "name": "v_churn_trend",
+   "columns": [
+    {
+     "name": "batch_run_id",
+     "type": "uuid",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "run_dir",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "as_of_date",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "completed_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "customers_scored",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "high_count",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "medium_count",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "low_count",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "onboarding_count",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "share_high",
+     "type": "double precision",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "drift_alert",
+     "type": "boolean",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "max_psi",
+     "type": "double precision",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "max_psi_feature",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "alerts_raised",
+     "type": "smallint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "duration_seconds",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    }
+   ],
+   "reads": [
+    "batch_runs"
+   ],
+   "rows": 9
+  },
+  {
+   "name": "v_cohort_performance",
+   "columns": [
+    {
+     "name": "cohort_batch_run_id",
+     "type": "uuid",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "as_of_date",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "run_dir",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "model_version_id",
+     "type": "integer",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "n_labelled",
+     "type": "bigint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "n_churned",
+     "type": "bigint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "tp",
+     "type": "bigint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "fp",
+     "type": "bigint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "fn",
+     "type": "bigint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "tn",
+     "type": "bigint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "recall",
+     "type": "double precision",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "precision",
+     "type": "double precision",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "business_cost_eur",
+     "type": "numeric",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    }
+   ],
+   "reads": [
+    "batch_runs",
+    "customer_outcomes",
+    "model_versions",
+    "predictions"
+   ],
+   "rows": 8
+  },
+  {
+   "name": "v_prediction_lineage",
+   "columns": [
+    {
+     "name": "prediction_id",
+     "type": "bigint",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "customer_id",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "as_of_date",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "churn_probability",
+     "type": "double precision",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "risk_tier",
+     "type": "USER-DEFINED",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "batch_run_id",
+     "type": "uuid",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "run_dir",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "source_file",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "source_sha256",
+     "type": "character",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "config_sha256",
+     "type": "character",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "code_version",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "model_version",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "model_sha256",
+     "type": "character",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "bundle_sha256",
+     "type": "character",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "reference_profile_sha256",
+     "type": "character",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "feature_set_sha256",
+     "type": "character",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "mlflow_run_id",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "git_sha",
+     "type": "text",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "data_source_sha256",
+     "type": "character",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "trained_by_run_id",
+     "type": "uuid",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "outcome_churned",
+     "type": "boolean",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "outcome_churn_date",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "window_start",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    },
+    {
+     "name": "window_end",
+     "type": "date",
+     "nullable": true,
+     "pk": false,
+     "fk": null
+    }
+   ],
+   "reads": [
+    "batch_runs",
+    "customer_outcomes",
+    "model_versions",
+    "predictions"
+   ],
+   "rows": 5413
+  }
+ ]
+}

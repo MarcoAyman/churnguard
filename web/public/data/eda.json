@@ -1,0 +1,56 @@
+{
+ "dataset_sha256": "db70f1e34bc5326887ea3fb3d2a0854e82c577d55ef3a76fdfb25328631bd44d",
+ "split": "train",
+ "cramers_v_rule": 0.15,
+ "tenure_bucket": 6,
+ "tenure_segments": [
+  {
+   "tenure_from": 0,
+   "n": 351,
+   "churned": 110,
+   "tenure_to": 5,
+   "churn_rate": 0.31339031339031337
+  },
+  {
+   "tenure_from": 6,
+   "n": 226,
+   "churned": 13,
+   "tenure_to": 11,
+   "churn_rate": 0.05752212389380531
+  },
+  {
+   "tenure_from": 12,
+   "n": 161,
+   "churned": 9,
+   "tenure_to": 17,
+   "churn_rate": 0.055900621118012424
+  },
+  {
+   "tenure_from": 18,
+   "n": 115,
+   "churned": 7,
+   "tenure_to": 23,
+   "churn_rate": 0.06086956521739131
+  },
+  {
+   "tenure_from": 24,
+   "n": 68,
+   "churned": 0,
+   "tenure_to": 29,
+   "churn_rate": 0.0
+  },
+  {
+   "tenure_from": 30,
+   "n": 17,
+   "churned": 0,
+   "tenure_to": 35,
+   "churn_rate": 0.0
+  }
+ ],
+ "tenure0": {
+  "n": 190,
+  "churned": 99,
+  "rate": 0.5210526315789473
+ },
+ "churn_rate": 0.16132167152575316
+}

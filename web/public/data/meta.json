@@ -1,0 +1,34 @@
+{
+ "format": "churnguard.console-snapshot/1",
+ "snapshot_of": "2026-12-18T16:52:38.536237+00:00",
+ "code_version": "acd7c8b",
+ "model_version": "v3.0.2",
+ "project_run_id": "20261218-165233_training_ccac1cca",
+ "runs": [
+  "20261218-165233_training_ccac1cca",
+  "20261218-165238_scoring_50b64a2c",
+  "20261218-165237_labels_b87ab107"
+ ],
+ "lineage_ids": [
+  4820,
+  4885,
+  4905,
+  4989,
+  4992,
+  5036,
+  5090,
+  5176,
+  5177,
+  5215,
+  5221,
+  5255,
+  5273,
+  5283,
+  5308,
+  5369,
+  5371,
+  5386,
+  5397,
+  5404
+ ]
+}

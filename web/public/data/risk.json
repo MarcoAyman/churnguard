@@ -1,0 +1,1930 @@
+{
+ "run_id": "20261218-165238_scoring_50b64a2c",
+ "as_of_date": "2027-09-16",
+ "model_version": "v3.0.2",
+ "threshold": 0.38017091155052185,
+ "medium_floor": 0.23017091155052186,
+ "scored": 608,
+ "tiers": {
+  "HIGH": 40,
+  "MEDIUM": 44,
+  "LOW": 524,
+  "ONBOARDING": 55
+ },
+ "loss_per_customer_eur": 150,
+ "call_list": [
+  {
+   "rank": 1,
+   "customer_id": "0aa5-1-50865",
+   "probability": 0.8881186246871948,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Cashback amount: 124",
+    "Platform embeddedness: 5 (8 addresses, 3 devices)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 133.22,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 2,
+   "customer_id": "0aa5-J8-2",
+   "probability": 0.883797287940979,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 3 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 132.57,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 3,
+   "customer_id": "0aa5-J8-21",
+   "probability": 0.883797287940979,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 3 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 132.57,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 4,
+   "customer_id": "0aa5-J8-5",
+   "probability": 0.883797287940979,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 3 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 132.57,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 5,
+   "customer_id": "0aa5-J8-70",
+   "probability": 0.883797287940979,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 3 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 132.57,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 6,
+   "customer_id": "0aa5-J8-81",
+   "probability": 0.883797287940979,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 3 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 132.57,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 7,
+   "customer_id": "0aa5-2-50422",
+   "probability": 0.862687885761261,
+   "tier": "HIGH",
+   "reasons": [
+    "Cashback amount: 117.56",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 10 months)",
+    "Days since last order: 0"
+   ],
+   "rule_id": "R98",
+   "action": "Personal call by an account manager",
+   "channel": "phone",
+   "owner": "sales",
+   "expected_loss_eur": 129.4,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 8,
+   "customer_id": "0aa5-0-50703",
+   "probability": 0.8370151519775391,
+   "tier": "HIGH",
+   "reasons": [
+    "Cashback amount: 122.54",
+    "Filed a complaint",
+    "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 125.55,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 9,
+   "customer_id": "0aa5-2-50703",
+   "probability": 0.8353621363639832,
+   "tier": "HIGH",
+   "reasons": [
+    "Cashback amount: 121.49",
+    "Filed a complaint",
+    "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 125.3,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 10,
+   "customer_id": "0aa5-2-50846",
+   "probability": 0.8273338079452515,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Days since last order: 0",
+    "Addresses per month of tenure: 1 (9 addresses, tenure 8 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 124.1,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 11,
+   "customer_id": "0aa5-2-50366",
+   "probability": 0.8028330206871033,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Cashback amount: 124.13",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 19 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 120.42,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 12,
+   "customer_id": "0aa5-2-50040",
+   "probability": 0.7530871629714966,
+   "tier": "HIGH",
+   "reasons": [
+    "Cashback amount: 121.16",
+    "Filed a complaint",
+    "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 112.96,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 13,
+   "customer_id": "0aa5-0-51494",
+   "probability": 0.7478999495506287,
+   "tier": "HIGH",
+   "reasons": [
+    "Cashback amount: 111.13",
+    "Filed a complaint",
+    "Satisfaction score: 5"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 112.18,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 14,
+   "customer_id": "0aa5-1-50040",
+   "probability": 0.7005854249000549,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Cashback amount: 123.70",
+    "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 105.09,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 15,
+   "customer_id": "0aa5-1-50422",
+   "probability": 0.6438820362091064,
+   "tier": "HIGH",
+   "reasons": [
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 10 months)",
+    "Cashback amount: 124.37",
+    "Days since last order: 0"
+   ],
+   "rule_id": "R03",
+   "action": "Win-back email with a 10 % voucher",
+   "channel": "email",
+   "owner": "marketing",
+   "expected_loss_eur": 96.58,
+   "cost_eur": 15.0
+  },
+  {
+   "rank": 16,
+   "customer_id": "0aa5-2-50028",
+   "probability": 0.6290518641471863,
+   "tier": "HIGH",
+   "reasons": [
+    "Cashback amount: 119.55",
+    "Filed a complaint",
+    "City tier: 3"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 94.36,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 17,
+   "customer_id": "0aa5-2-51082",
+   "probability": 0.6179574728012085,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Cashback amount: 119.76",
+    "Marital status: Single"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 92.69,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 18,
+   "customer_id": "0aa5-2-50925",
+   "probability": 0.5625046491622925,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "City tier: 3",
+    "Addresses per month of tenure: 0.75 (9 addresses, tenure 11 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 84.38,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 19,
+   "customer_id": "0aa5-0-50865",
+   "probability": 0.546631932258606,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Platform embeddedness: 5 (8 addresses, 3 devices)",
+    "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 81.99,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 20,
+   "customer_id": "0aa5-0-50170",
+   "probability": 0.5252954363822937,
+   "tier": "HIGH",
+   "reasons": [
+    "Cashback amount: 117.80",
+    "Filed a complaint",
+    "Preferred order category: Mobile"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 78.79,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 21,
+   "customer_id": "0aa5-2-50374",
+   "probability": 0.5231186747550964,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Cashback amount: 122.26",
+    "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 78.47,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 22,
+   "customer_id": "0aa5-0-50960",
+   "probability": 0.508428692817688,
+   "tier": "HIGH",
+   "reasons": [
+    "Coupons used: 7",
+    "Filed a complaint",
+    "City tier: 3"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 76.26,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 23,
+   "customer_id": "0aa5-1-50960",
+   "probability": 0.508428692817688,
+   "tier": "HIGH",
+   "reasons": [
+    "Coupons used: 7",
+    "Filed a complaint",
+    "City tier: 3"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 76.26,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 24,
+   "customer_id": "0aa5-2-50960",
+   "probability": 0.508428692817688,
+   "tier": "HIGH",
+   "reasons": [
+    "Coupons used: 7",
+    "Filed a complaint",
+    "City tier: 3"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 76.26,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 25,
+   "customer_id": "0aa5-1-50170",
+   "probability": 0.5079768300056458,
+   "tier": "HIGH",
+   "reasons": [
+    "Cashback amount: 121.42",
+    "Filed a complaint",
+    "Preferred order category: Mobile"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 76.2,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 26,
+   "customer_id": "0aa5-2-50170",
+   "probability": 0.5079768300056458,
+   "tier": "HIGH",
+   "reasons": [
+    "Cashback amount: 121.42",
+    "Filed a complaint",
+    "Preferred order category: Mobile"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 76.2,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 27,
+   "customer_id": "0aa5-J8-12",
+   "probability": 0.5049362182617188,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Addresses per month of tenure: 1.17 (7 addresses, tenure 5 months)",
+    "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 75.74,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 28,
+   "customer_id": "0aa5-J8-26",
+   "probability": 0.5049362182617188,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Addresses per month of tenure: 1.17 (7 addresses, tenure 5 months)",
+    "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 75.74,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 29,
+   "customer_id": "0aa5-J8-38",
+   "probability": 0.5049362182617188,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Addresses per month of tenure: 1.17 (7 addresses, tenure 5 months)",
+    "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 75.74,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 30,
+   "customer_id": "0aa5-J8-45",
+   "probability": 0.5049362182617188,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Addresses per month of tenure: 1.17 (7 addresses, tenure 5 months)",
+    "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 75.74,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 31,
+   "customer_id": "0aa5-J8-68",
+   "probability": 0.5049362182617188,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Addresses per month of tenure: 1.17 (7 addresses, tenure 5 months)",
+    "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 75.74,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 32,
+   "customer_id": "0aa5-J8-78",
+   "probability": 0.5049362182617188,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Addresses per month of tenure: 1.17 (7 addresses, tenure 5 months)",
+    "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 75.74,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 33,
+   "customer_id": "0aa5-1-50479",
+   "probability": 0.4926920235157013,
+   "tier": "HIGH",
+   "reasons": [
+    "Cashback amount: 120.49",
+    "Marital status: Single",
+    "Days since last order: 0"
+   ],
+   "rule_id": "R98",
+   "action": "Personal call by an account manager",
+   "channel": "phone",
+   "owner": "sales",
+   "expected_loss_eur": 73.9,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 34,
+   "customer_id": "0aa5-0-50028",
+   "probability": 0.4770200252532959,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Cashback amount: 124.30",
+    "City tier: 3"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 71.55,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 35,
+   "customer_id": "0aa5-0-50801",
+   "probability": 0.4653880298137665,
+   "tier": "HIGH",
+   "reasons": [
+    "Cashback amount: 118.50",
+    "Filed a complaint",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 23 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 69.81,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 36,
+   "customer_id": "0aa5-1-51249",
+   "probability": 0.461540937423706,
+   "tier": "HIGH",
+   "reasons": [
+    "Cashback amount: 116.08",
+    "Filed a complaint",
+    "Complaint x low satisfaction: 2 (complaint, satisfaction 4)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 69.23,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 37,
+   "customer_id": "0aa5-2-50865",
+   "probability": 0.4573869705200195,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Platform embeddedness: 5 (8 addresses, 3 devices)",
+    "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 68.61,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 38,
+   "customer_id": "0aa5-1-51384",
+   "probability": 0.4296451210975647,
+   "tier": "HIGH",
+   "reasons": [
+    "Filed a complaint",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 17 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 64.45,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 39,
+   "customer_id": "0aa5-0-50479",
+   "probability": 0.3959204852581024,
+   "tier": "HIGH",
+   "reasons": [
+    "Cashback amount: 123.59",
+    "Marital status: Single",
+    "Days since last order: 0"
+   ],
+   "rule_id": "R98",
+   "action": "Personal call by an account manager",
+   "channel": "phone",
+   "owner": "sales",
+   "expected_loss_eur": 59.39,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 40,
+   "customer_id": "0aa5-0-50366",
+   "probability": 0.3951330780982971,
+   "tier": "HIGH",
+   "reasons": [
+    "Cashback amount: 123.81",
+    "Days since last order: 0",
+    "Marital status: Single"
+   ],
+   "rule_id": "R98",
+   "action": "Personal call by an account manager",
+   "channel": "phone",
+   "owner": "sales",
+   "expected_loss_eur": 59.27,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 41,
+   "customer_id": "0aa5-2-50488",
+   "probability": 0.3738349080085754,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Coupons used: 7",
+    "Filed a complaint",
+    "City tier: 3"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 56.08,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 42,
+   "customer_id": "0aa5-0-50488",
+   "probability": 0.3607230186462402,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Coupons used: 7",
+    "Filed a complaint",
+    "City tier: 3"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 54.11,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 43,
+   "customer_id": "0aa5-1-50488",
+   "probability": 0.3607230186462402,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Coupons used: 7",
+    "Filed a complaint",
+    "City tier: 3"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 54.11,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 44,
+   "customer_id": "0aa5-1-51349",
+   "probability": 0.3569645285606384,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 14 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 53.54,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 45,
+   "customer_id": "0aa5-J8-18",
+   "probability": 0.3495097160339355,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Coupons used: 9",
+    "Orders per month of tenure: 3 (15 orders, tenure 4 months)",
+    "Marital status: Divorced"
+   ],
+   "rule_id": "R99",
+   "action": "Nurture email sequence",
+   "channel": "email",
+   "owner": "marketing",
+   "expected_loss_eur": 52.43,
+   "cost_eur": 2.0
+  },
+  {
+   "rank": 46,
+   "customer_id": "0aa5-J8-54",
+   "probability": 0.3495097160339355,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Coupons used: 9",
+    "Orders per month of tenure: 3 (15 orders, tenure 4 months)",
+    "Marital status: Divorced"
+   ],
+   "rule_id": "R99",
+   "action": "Nurture email sequence",
+   "channel": "email",
+   "owner": "marketing",
+   "expected_loss_eur": 52.43,
+   "cost_eur": 2.0
+  },
+  {
+   "rank": 47,
+   "customer_id": "0aa5-J8-57",
+   "probability": 0.3495097160339355,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Coupons used: 9",
+    "Orders per month of tenure: 3 (15 orders, tenure 4 months)",
+    "Marital status: Divorced"
+   ],
+   "rule_id": "R99",
+   "action": "Nurture email sequence",
+   "channel": "email",
+   "owner": "marketing",
+   "expected_loss_eur": 52.43,
+   "cost_eur": 2.0
+  },
+  {
+   "rank": 48,
+   "customer_id": "0aa5-1-50260",
+   "probability": 0.3447623252868652,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Coupons used: 9",
+    "City tier: 3",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 17 months)"
+   ],
+   "rule_id": "R99",
+   "action": "Nurture email sequence",
+   "channel": "email",
+   "owner": "marketing",
+   "expected_loss_eur": 51.71,
+   "cost_eur": 2.0
+  },
+  {
+   "rank": 49,
+   "customer_id": "0aa5-0-50196",
+   "probability": 0.3444153070449829,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "Coupons per order: 1.00 (1 coupons, 1 orders)",
+    "Marital status: Single"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 51.66,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 50,
+   "customer_id": "0aa5-0-50260",
+   "probability": 0.3418123424053192,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Coupons used: 9",
+    "City tier: 3",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 17 months)"
+   ],
+   "rule_id": "R99",
+   "action": "Nurture email sequence",
+   "channel": "email",
+   "owner": "marketing",
+   "expected_loss_eur": 51.27,
+   "cost_eur": 2.0
+  },
+  {
+   "rank": 51,
+   "customer_id": "0aa5-2-50260",
+   "probability": 0.3418123424053192,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Coupons used: 9",
+    "City tier: 3",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 17 months)"
+   ],
+   "rule_id": "R99",
+   "action": "Nurture email sequence",
+   "channel": "email",
+   "owner": "marketing",
+   "expected_loss_eur": 51.27,
+   "cost_eur": 2.0
+  },
+  {
+   "rank": 52,
+   "customer_id": "0aa5-0-51387",
+   "probability": 0.3406707942485809,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Cashback amount: 120.48",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 8 months)"
+   ],
+   "rule_id": "R99",
+   "action": "Nurture email sequence",
+   "channel": "email",
+   "owner": "marketing",
+   "expected_loss_eur": 51.1,
+   "cost_eur": 2.0
+  },
+  {
+   "rank": 53,
+   "customer_id": "0aa5-1-50196",
+   "probability": 0.3404671847820282,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "Coupons per order: 1.00 (1 coupons, 1 orders)",
+    "Marital status: Single"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 51.07,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 54,
+   "customer_id": "0aa5-2-50196",
+   "probability": 0.3404671847820282,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "Coupons per order: 1.00 (1 coupons, 1 orders)",
+    "Marital status: Single"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 51.07,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 55,
+   "customer_id": "0aa5-0-51384",
+   "probability": 0.326447457075119,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 17 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 48.97,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 56,
+   "customer_id": "0aa5-2-50351",
+   "probability": 0.3222559690475464,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "Coupons per order: 1.00 (1 coupons, 1 orders)",
+    "City tier: 3"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 48.34,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 57,
+   "customer_id": "0aa5-2-51384",
+   "probability": 0.3171657919883728,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 17 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 47.57,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 58,
+   "customer_id": "0aa5-1-50703",
+   "probability": 0.3167994320392608,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "Complaint x low satisfaction: 3 (complaint, satisfaction 3)",
+    "Coupons per order: 1.00 (1 coupons, 1 orders)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 47.52,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 59,
+   "customer_id": "0aa5-2-50479",
+   "probability": 0.3084614276885986,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Marital status: Single",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 19 months)"
+   ],
+   "rule_id": "R99",
+   "action": "Nurture email sequence",
+   "channel": "email",
+   "owner": "marketing",
+   "expected_loss_eur": 46.27,
+   "cost_eur": 2.0
+  },
+  {
+   "rank": 60,
+   "customer_id": "0aa5-0-50422",
+   "probability": 0.3012075424194336,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 10 months)",
+    "Days since last order: 0",
+    "Marital status: Single"
+   ],
+   "rule_id": "R03",
+   "action": "Win-back email with a 10 % voucher",
+   "channel": "email",
+   "owner": "marketing",
+   "expected_loss_eur": 45.18,
+   "cost_eur": 15.0
+  },
+  {
+   "rank": 61,
+   "customer_id": "0aa5-0-51219",
+   "probability": 0.300490528345108,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Cashback amount: 119.46",
+    "Marital status: Single",
+    "Preferred payment mode: Debit Card"
+   ],
+   "rule_id": "R99",
+   "action": "Nurture email sequence",
+   "channel": "email",
+   "owner": "marketing",
+   "expected_loss_eur": 45.07,
+   "cost_eur": 2.0
+  },
+  {
+   "rank": 62,
+   "customer_id": "0aa5-J8-15",
+   "probability": 0.3001022338867187,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "City tier: 3",
+    "Preferred order category: Mobile"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 45.02,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 63,
+   "customer_id": "0aa5-J8-24",
+   "probability": 0.3001022338867187,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "City tier: 3",
+    "Preferred order category: Mobile"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 45.02,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 64,
+   "customer_id": "0aa5-J8-27",
+   "probability": 0.3001022338867187,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "City tier: 3",
+    "Preferred order category: Mobile"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 45.02,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 65,
+   "customer_id": "0aa5-J8-48",
+   "probability": 0.3001022338867187,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "City tier: 3",
+    "Preferred order category: Mobile"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 45.02,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 66,
+   "customer_id": "0aa5-J8-71",
+   "probability": 0.3001022338867187,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "City tier: 3",
+    "Preferred order category: Mobile"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 45.02,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 67,
+   "customer_id": "0aa5-J8-93",
+   "probability": 0.3001022338867187,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "City tier: 3",
+    "Preferred order category: Mobile"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 45.02,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 68,
+   "customer_id": "0aa5-2-51349",
+   "probability": 0.29390549659729,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 14 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 44.09,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 69,
+   "customer_id": "0aa5-1-50101",
+   "probability": 0.2663789987564087,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Cashback amount: 123.34",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 16 months)"
+   ],
+   "rule_id": "R99",
+   "action": "Nurture email sequence",
+   "channel": "email",
+   "owner": "marketing",
+   "expected_loss_eur": 39.96,
+   "cost_eur": 2.0
+  },
+  {
+   "rank": 70,
+   "customer_id": "0aa5-1-50314",
+   "probability": 0.2618526220321655,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 16 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 39.28,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 71,
+   "customer_id": "0aa5-0-50314",
+   "probability": 0.2612198889255523,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 16 months)",
+    "Days since last order: 0"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 39.18,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 72,
+   "customer_id": "0aa5-2-50314",
+   "probability": 0.2612198889255523,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 16 months)",
+    "Days since last order: 0"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 39.18,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 73,
+   "customer_id": "0aa5-2-51249",
+   "probability": 0.261015236377716,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Cashback amount: 121.84",
+    "Filed a complaint",
+    "Complaint x low satisfaction: 2 (complaint, satisfaction 4)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 39.15,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 74,
+   "customer_id": "0aa5-1-50517",
+   "probability": 0.2601918578147888,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "City tier: 3",
+    "Days since last order relative to tenure: 0.21 (3 days since last order, tenure 13 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 39.03,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 75,
+   "customer_id": "0aa5-0-50429",
+   "probability": 0.2564539313316345,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Cashback amount: 121.12",
+    "Filed a complaint",
+    "Marital status: Single"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 38.47,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 76,
+   "customer_id": "0aa5-1-50429",
+   "probability": 0.2564539313316345,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Cashback amount: 122.07",
+    "Filed a complaint",
+    "Marital status: Single"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 38.47,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 77,
+   "customer_id": "0aa5-0-50758",
+   "probability": 0.255058079957962,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "Coupons used: 5",
+    "Devices registered: 5"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 38.26,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 78,
+   "customer_id": "0aa5-2-51387",
+   "probability": 0.2513750195503235,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Cashback amount: 122.96",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 8 months)"
+   ],
+   "rule_id": "R99",
+   "action": "Nurture email sequence",
+   "channel": "email",
+   "owner": "marketing",
+   "expected_loss_eur": 37.71,
+   "cost_eur": 2.0
+  },
+  {
+   "rank": 79,
+   "customer_id": "0aa5-2-50623",
+   "probability": 0.2457142621278762,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "City tier: 3",
+    "Marital status: Single"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 36.86,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 80,
+   "customer_id": "0aa5-0-50802",
+   "probability": 0.2428780645132064,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Coupons used: 10",
+    "City tier: 3",
+    "Marital status: Single"
+   ],
+   "rule_id": "R99",
+   "action": "Nurture email sequence",
+   "channel": "email",
+   "owner": "marketing",
+   "expected_loss_eur": 36.43,
+   "cost_eur": 2.0
+  },
+  {
+   "rank": 81,
+   "customer_id": "0aa5-0-51349",
+   "probability": 0.2399591207504272,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "Days since last order: 0",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 14 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 35.99,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 82,
+   "customer_id": "0aa5-2-50499",
+   "probability": 0.2368866950273513,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "Addresses per month of tenure: 0.83 (10 addresses, tenure 11 months)",
+    "Platform embeddedness: 6.20 (10 addresses, 4 devices)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 35.53,
+   "cost_eur": 0.0
+  },
+  {
+   "rank": 83,
+   "customer_id": "0aa5-2-51219",
+   "probability": 0.2368316650390625,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Cashback amount: 121.05",
+    "Marital status: Single",
+    "Preferred payment mode: Debit Card"
+   ],
+   "rule_id": "R99",
+   "action": "Nurture email sequence",
+   "channel": "email",
+   "owner": "marketing",
+   "expected_loss_eur": 35.52,
+   "cost_eur": 2.0
+  },
+  {
+   "rank": 84,
+   "customer_id": "0aa5-0-50623",
+   "probability": 0.2347983866930008,
+   "tier": "MEDIUM",
+   "reasons": [
+    "Filed a complaint",
+    "City tier: 3",
+    "Days since last order relative to tenure: 0 (0 days since last order, tenure 19 months)"
+   ],
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "channel": "phone",
+   "owner": "customer service",
+   "expected_loss_eur": 35.22,
+   "cost_eur": 0.0
+  }
+ ],
+ "call_list_total": {
+  "customers": 84,
+  "expected_loss_eur": 5711.81
+ },
+ "campaigns": [
+  {
+   "rule_id": "R01",
+   "action": "Service recovery call within 48 h, before any discount",
+   "customers": 65,
+   "total_offer_cost_eur": 0.0,
+   "cost_basis": "assumption, config/offers.yaml"
+  },
+  {
+   "rule_id": "R03",
+   "action": "Win-back email with a 10 % voucher",
+   "customers": 2,
+   "total_offer_cost_eur": 30.0,
+   "cost_basis": "assumption, config/offers.yaml"
+  },
+  {
+   "rule_id": "R98",
+   "action": "Personal call by an account manager",
+   "customers": 4,
+   "total_offer_cost_eur": 0.0,
+   "cost_basis": "assumption, config/offers.yaml"
+  },
+  {
+   "rule_id": "R99",
+   "action": "Nurture email sequence",
+   "customers": 13,
+   "total_offer_cost_eur": 26.0,
+   "cost_basis": "assumption, config/offers.yaml"
+  }
+ ],
+ "offer_cost_eur": 56.0,
+ "offer_rules": 8,
+ "onboarding": {
+  "customers": [
+   {
+    "customer_id": "0aa5-J8-1",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-10",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-100",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-101",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-103",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-105",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-106",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-11",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-13",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-14",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-17",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-19",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-22",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-23",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-25",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-28",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-29",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-31",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-33",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-36",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-37",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-4",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-40",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-43",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-44",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-46",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-47",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-49",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-50",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-51",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-53",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-55",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-58",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-59",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-61",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-64",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-65",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-67",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-69",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-7",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-73",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-76",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-79",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-8",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-80",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-82",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-83",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-85",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-86",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-89",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-90",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-91",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-94",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-95",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   },
+   {
+    "customer_id": "0aa5-J8-97",
+    "tenure_months": 0.0,
+    "features_as_of": "2027-09-16",
+    "rule_id": "R02",
+    "action": "Welcome call in week 1 plus a first-order guide",
+    "owner": "sales"
+   }
+  ],
+  "rule": {
+   "rule_id": "R02",
+   "action": "Welcome call in week 1 plus a first-order guide",
+   "owner": "sales"
+  }
+ }
+}

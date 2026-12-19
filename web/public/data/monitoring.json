@@ -1,0 +1,820 @@
+{
+ "run_id": "20261218-165238_scoring_50b64a2c",
+ "as_of_date": "2027-09-16",
+ "level": "critical",
+ "exit_code": 2,
+ "alerts": [
+  {
+   "rule": "A4",
+   "level": "critical",
+   "subject": "tenure_months",
+   "value": 0.6609371729008934,
+   "threshold": "> 0.2",
+   "message": "A4 critical: tenure_months PSI 0.661 > 0.2"
+  }
+ ],
+ "bands": {
+  "psi": {
+   "warning": 0.1,
+   "critical": 0.2
+  },
+  "quarantine_rate": {
+   "warning": 0.02,
+   "critical": 0.1
+  },
+  "performance": {
+   "warning_drop": 0.1,
+   "critical_drop": 0.2,
+   "min_churners": 30
+  }
+ },
+ "drift": [
+  {
+   "feature": "tenure_months",
+   "kind": "numeric",
+   "psi": 0.6609371729008934,
+   "status": "critical",
+   "n_rows": 663
+  },
+  {
+   "feature": "order_amount_hike_from_last_year",
+   "kind": "numeric",
+   "psi": 0.0893319275954117,
+   "status": "none",
+   "n_rows": 645
+  },
+  {
+   "feature": "cashback_amount",
+   "kind": "numeric",
+   "psi": 0.0766805795634637,
+   "status": "none",
+   "n_rows": 663
+  },
+  {
+   "feature": "day_since_last_order",
+   "kind": "numeric",
+   "psi": 0.0614007690484072,
+   "status": "none",
+   "n_rows": 642
+  },
+  {
+   "feature": "hour_spend_on_app",
+   "kind": "numeric",
+   "psi": 0.0512105857621841,
+   "status": "none",
+   "n_rows": 604
+  },
+  {
+   "feature": "number_of_address",
+   "kind": "numeric",
+   "psi": 0.0476665855833467,
+   "status": "none",
+   "n_rows": 663
+  },
+  {
+   "feature": "warehouse_to_home",
+   "kind": "numeric",
+   "psi": 0.0390284143237673,
+   "status": "none",
+   "n_rows": 589
+  },
+  {
+   "feature": "coupon_used",
+   "kind": "numeric",
+   "psi": 0.0299275162542335,
+   "status": "none",
+   "n_rows": 639
+  },
+  {
+   "feature": "complain",
+   "kind": "numeric",
+   "psi": 0.0281186078242893,
+   "status": "none",
+   "n_rows": 663
+  },
+  {
+   "feature": "order_count",
+   "kind": "numeric",
+   "psi": 0.0244192225754661,
+   "status": "none",
+   "n_rows": 663
+  },
+  {
+   "feature": "satisfaction_score",
+   "kind": "numeric",
+   "psi": 0.021062537196907,
+   "status": "none",
+   "n_rows": 663
+  },
+  {
+   "feature": "preferred_order_cat",
+   "kind": "categorical",
+   "psi": 0.0173346211623945,
+   "status": "none",
+   "n_rows": 663
+  },
+  {
+   "feature": "preferred_payment_mode",
+   "kind": "categorical",
+   "psi": 0.005006941880479,
+   "status": "none",
+   "n_rows": 663
+  },
+  {
+   "feature": "number_of_device_registered",
+   "kind": "numeric",
+   "psi": 0.0033742994647972,
+   "status": "none",
+   "n_rows": 663
+  },
+  {
+   "feature": "gender",
+   "kind": "categorical",
+   "psi": 0.0018792132988132,
+   "status": "none",
+   "n_rows": 663
+  },
+  {
+   "feature": "city_tier",
+   "kind": "numeric",
+   "psi": 0.0014168925142044,
+   "status": "none",
+   "n_rows": 663
+  },
+  {
+   "feature": "marital_status",
+   "kind": "categorical",
+   "psi": 0.0008617254024378,
+   "status": "none",
+   "n_rows": 663
+  },
+  {
+   "feature": "preferred_login_device",
+   "kind": "categorical",
+   "psi": 0.0004880285348943,
+   "status": "none",
+   "n_rows": 663
+  }
+ ],
+ "prediction": {
+  "score_psi": 0.03640029908800409,
+  "score_psi_status": "none",
+  "flagged_share": 0.06578947368421052,
+  "flagged_share_reference": 0.04806565064478312,
+  "mean_probability": 0.1080741799022163
+ },
+ "schema": [
+  {
+   "subject": "file",
+   "metric": "quarantine_rate",
+   "value": 0.019231,
+   "reference": null,
+   "status": "none"
+  },
+  {
+   "subject": "file",
+   "metric": "column_added",
+   "value": 0.0,
+   "reference": 0.0,
+   "status": "none"
+  },
+  {
+   "subject": "file",
+   "metric": "column_missing",
+   "value": 0.0,
+   "reference": 0.0,
+   "status": "none"
+  },
+  {
+   "subject": "preferred_payment_mode",
+   "metric": "unseen_share",
+   "value": 0.0,
+   "reference": 0.0,
+   "status": "none"
+  },
+  {
+   "subject": "preferred_login_device",
+   "metric": "unseen_share",
+   "value": 0.0,
+   "reference": 0.0,
+   "status": "none"
+  },
+  {
+   "subject": "preferred_order_cat",
+   "metric": "unseen_share",
+   "value": 0.0,
+   "reference": 0.0,
+   "status": "none"
+  },
+  {
+   "subject": "gender",
+   "metric": "unseen_share",
+   "value": 0.0,
+   "reference": 0.0,
+   "status": "none"
+  },
+  {
+   "subject": "marital_status",
+   "metric": "unseen_share",
+   "value": 0.0,
+   "reference": 0.0,
+   "status": "none"
+  },
+  {
+   "subject": "day_since_last_order",
+   "metric": "missing_rate",
+   "value": 0.031674,
+   "reference": 0.0269360269360269,
+   "status": "none"
+  },
+  {
+   "subject": "hour_spend_on_app",
+   "metric": "missing_rate",
+   "value": 0.088989,
+   "reference": 0.1099887766554433,
+   "status": "none"
+  },
+  {
+   "subject": "coupon_used",
+   "metric": "missing_rate",
+   "value": 0.036199,
+   "reference": 0.074074074074074,
+   "status": "none"
+  },
+  {
+   "subject": "order_amount_hike_from_last_year",
+   "metric": "missing_rate",
+   "value": 0.027149,
+   "reference": 0.0246913580246913,
+   "status": "none"
+  },
+  {
+   "subject": "warehouse_to_home",
+   "metric": "missing_rate",
+   "value": 0.111614,
+   "reference": 0.1054994388327721,
+   "status": "none"
+  }
+ ],
+ "quarantine": {
+  "rows_received": 676,
+  "rows_quarantined": 13,
+  "rows": [
+   {
+    "row_number": 665,
+    "customer_id": "0aa5-BAD8-0",
+    "failed_checks": [
+     {
+      "check": "range",
+      "value": "4.0",
+      "column": "city_tier"
+     }
+    ]
+   },
+   {
+    "row_number": 666,
+    "customer_id": "0aa5-BAD8-1",
+    "failed_checks": [
+     {
+      "check": "range",
+      "value": "-1.0",
+      "column": "tenure_months"
+     }
+    ]
+   },
+   {
+    "row_number": 667,
+    "customer_id": "0aa5-BAD8-2",
+    "failed_checks": [
+     {
+      "check": "range",
+      "value": "6.0",
+      "column": "satisfaction_score"
+     }
+    ]
+   },
+   {
+    "row_number": 668,
+    "customer_id": "0aa5-BAD8-3",
+    "failed_checks": [
+     {
+      "check": "range",
+      "value": "4.0",
+      "column": "city_tier"
+     }
+    ]
+   },
+   {
+    "row_number": 669,
+    "customer_id": "0aa5-BAD8-4",
+    "failed_checks": [
+     {
+      "check": "range",
+      "value": "-1.0",
+      "column": "tenure_months"
+     }
+    ]
+   },
+   {
+    "row_number": 670,
+    "customer_id": "0aa5-BAD8-5",
+    "failed_checks": [
+     {
+      "check": "range",
+      "value": "6.0",
+      "column": "satisfaction_score"
+     }
+    ]
+   },
+   {
+    "row_number": 671,
+    "customer_id": "0aa5-BAD8-6",
+    "failed_checks": [
+     {
+      "check": "range",
+      "value": "4.0",
+      "column": "city_tier"
+     }
+    ]
+   },
+   {
+    "row_number": 672,
+    "customer_id": "0aa5-BAD8-7",
+    "failed_checks": [
+     {
+      "check": "range",
+      "value": "-1.0",
+      "column": "tenure_months"
+     }
+    ]
+   },
+   {
+    "row_number": 673,
+    "customer_id": "0aa5-BAD8-8",
+    "failed_checks": [
+     {
+      "check": "range",
+      "value": "6.0",
+      "column": "satisfaction_score"
+     }
+    ]
+   },
+   {
+    "row_number": 674,
+    "customer_id": "0aa5-BAD8-9",
+    "failed_checks": [
+     {
+      "check": "range",
+      "value": "4.0",
+      "column": "city_tier"
+     }
+    ]
+   },
+   {
+    "row_number": 675,
+    "customer_id": "0aa5-BAD8-10",
+    "failed_checks": [
+     {
+      "check": "range",
+      "value": "-1.0",
+      "column": "tenure_months"
+     }
+    ]
+   },
+   {
+    "row_number": 676,
+    "customer_id": "0aa5-BAD8-11",
+    "failed_checks": [
+     {
+      "check": "range",
+      "value": "6.0",
+      "column": "satisfaction_score"
+     }
+    ]
+   },
+   {
+    "row_number": 677,
+    "customer_id": "0aa5-BAD8-12",
+    "failed_checks": [
+     {
+      "check": "range",
+      "value": "4.0",
+      "column": "city_tier"
+     }
+    ]
+   }
+  ]
+ },
+ "reference": {
+  "recall": 0.25,
+  "precision": 0.21428571428571427
+ },
+ "heartbeat": {
+  "completed": 25,
+  "failed": 0,
+  "last_finished": "2026-12-18T16:52:38.536237+00:00",
+  "runs": [
+   {
+    "run_id": "20261218-165238_scoring_50b64a2c",
+    "run_type": "scoring",
+    "status": "completed",
+    "started_at": "2026-12-18T16:52:38.031026+00:00",
+    "rows_received": 676,
+    "rows_quarantined": 13,
+    "customers_scored": 608,
+    "onboarding_count": 55,
+    "cooldown_skipped": 0,
+    "outcomes_loaded": null,
+    "alerts_raised": 1,
+    "duration_seconds": 1,
+    "model_version": "v3.0.2",
+    "level": "critical"
+   },
+   {
+    "run_id": "20261218-165237_labels_b87ab107",
+    "run_type": "labels",
+    "status": "completed",
+    "started_at": "2026-12-18T16:52:37.825000+00:00",
+    "rows_received": 663,
+    "rows_quarantined": 0,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": 663,
+    "alerts_raised": 0,
+    "duration_seconds": 0,
+    "model_version": null,
+    "level": "ok"
+   },
+   {
+    "run_id": "20261218-165233_training_ccac1cca",
+    "run_type": "training",
+    "status": "completed",
+    "started_at": "2026-12-18T16:52:33.191755+00:00",
+    "rows_received": null,
+    "rows_quarantined": null,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": null,
+    "alerts_raised": null,
+    "duration_seconds": 5,
+    "model_version": "v3.0.2",
+    "level": "warn"
+   },
+   {
+    "run_id": "20261218-165111_training_3887f1b9",
+    "run_type": "training",
+    "status": "completed",
+    "started_at": "2026-12-18T16:51:11.104334+00:00",
+    "rows_received": null,
+    "rows_quarantined": null,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": null,
+    "alerts_raised": null,
+    "duration_seconds": 5,
+    "model_version": "v3.0.2",
+    "level": "warn"
+   },
+   {
+    "run_id": "20261218-162125_scoring_ba70d8ba",
+    "run_type": "scoring",
+    "status": "completed",
+    "started_at": "2026-12-18T16:21:25.519603+00:00",
+    "rows_received": 676,
+    "rows_quarantined": 13,
+    "customers_scored": 608,
+    "onboarding_count": 55,
+    "cooldown_skipped": 0,
+    "outcomes_loaded": null,
+    "alerts_raised": 2,
+    "duration_seconds": 1,
+    "model_version": "v3.0.1",
+    "level": "critical"
+   },
+   {
+    "run_id": "20261218-162125_labels_6f7861ad",
+    "run_type": "labels",
+    "status": "completed",
+    "started_at": "2026-12-18T16:21:25.294798+00:00",
+    "rows_received": 663,
+    "rows_quarantined": 0,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": 663,
+    "alerts_raised": 1,
+    "duration_seconds": 0,
+    "model_version": null,
+    "level": "warn"
+   },
+   {
+    "run_id": "20261218-162120_training_6423f8d9",
+    "run_type": "training",
+    "status": "completed",
+    "started_at": "2026-12-18T16:21:20.789816+00:00",
+    "rows_received": null,
+    "rows_quarantined": null,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": null,
+    "alerts_raised": null,
+    "duration_seconds": 4,
+    "model_version": "v3.0.1",
+    "level": "warn"
+   },
+   {
+    "run_id": "20261218-161919_training_613ccfab",
+    "run_type": "training",
+    "status": "completed",
+    "started_at": "2026-12-18T16:19:19.435672+00:00",
+    "rows_received": null,
+    "rows_quarantined": null,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": null,
+    "alerts_raised": null,
+    "duration_seconds": 4,
+    "model_version": "v3.0.1",
+    "level": "warn"
+   },
+   {
+    "run_id": "20261218-161419_training_0909e34e",
+    "run_type": "training",
+    "status": "completed",
+    "started_at": "2026-12-18T16:14:19.348497+00:00",
+    "rows_received": null,
+    "rows_quarantined": null,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": null,
+    "alerts_raised": null,
+    "duration_seconds": 9,
+    "model_version": null,
+    "level": "warn"
+   },
+   {
+    "run_id": "20261218-152643_scoring_4e9d291c",
+    "run_type": "scoring",
+    "status": "completed",
+    "started_at": "2026-12-18T15:26:43.444631+00:00",
+    "rows_received": 676,
+    "rows_quarantined": 13,
+    "customers_scored": 608,
+    "onboarding_count": 55,
+    "cooldown_skipped": 0,
+    "outcomes_loaded": null,
+    "alerts_raised": 1,
+    "duration_seconds": 1,
+    "model_version": "v3.0.0",
+    "level": "critical"
+   },
+   {
+    "run_id": "20261218-152643_labels_aa5313fc",
+    "run_type": "labels",
+    "status": "completed",
+    "started_at": "2026-12-18T15:26:43.098220+00:00",
+    "rows_received": 663,
+    "rows_quarantined": 0,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": 663,
+    "alerts_raised": 0,
+    "duration_seconds": 0,
+    "model_version": null,
+    "level": "ok"
+   },
+   {
+    "run_id": "20261218-152637_training_a5448d6d",
+    "run_type": "training",
+    "status": "completed",
+    "started_at": "2026-12-18T15:26:37.678054+00:00",
+    "rows_received": null,
+    "rows_quarantined": null,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": null,
+    "alerts_raised": null,
+    "duration_seconds": 5,
+    "model_version": "v3.0.0",
+    "level": "warn"
+   },
+   {
+    "run_id": "20261216-091656_scoring_0481a606",
+    "run_type": "scoring",
+    "status": "completed",
+    "started_at": "2026-12-16T09:16:56.374166+00:00",
+    "rows_received": 676,
+    "rows_quarantined": 13,
+    "customers_scored": 608,
+    "onboarding_count": 55,
+    "cooldown_skipped": 0,
+    "outcomes_loaded": null,
+    "alerts_raised": 1,
+    "duration_seconds": 0,
+    "model_version": "v3.0.0",
+    "level": "critical"
+   },
+   {
+    "run_id": "20261216-091656_labels_d41c5f4c",
+    "run_type": "labels",
+    "status": "completed",
+    "started_at": "2026-12-16T09:16:56.200540+00:00",
+    "rows_received": 663,
+    "rows_quarantined": 0,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": 663,
+    "alerts_raised": 0,
+    "duration_seconds": 0,
+    "model_version": null,
+    "level": "ok"
+   },
+   {
+    "run_id": "20261216-091630_scoring_3f860869",
+    "run_type": "scoring",
+    "status": "completed",
+    "started_at": "2026-12-16T09:16:30.726542+00:00",
+    "rows_received": 676,
+    "rows_quarantined": 13,
+    "customers_scored": 608,
+    "onboarding_count": 55,
+    "cooldown_skipped": 0,
+    "outcomes_loaded": null,
+    "alerts_raised": 1,
+    "duration_seconds": 0,
+    "model_version": "v3.0.0",
+    "level": "critical"
+   },
+   {
+    "run_id": "20261216-091630_labels_05bbe829",
+    "run_type": "labels",
+    "status": "completed",
+    "started_at": "2026-12-16T09:16:30.557791+00:00",
+    "rows_received": 663,
+    "rows_quarantined": 0,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": 663,
+    "alerts_raised": 0,
+    "duration_seconds": 0,
+    "model_version": null,
+    "level": "ok"
+   },
+   {
+    "run_id": "20261216-091604_scoring_f1baa458",
+    "run_type": "scoring",
+    "status": "completed",
+    "started_at": "2026-12-16T09:16:04.105006+00:00",
+    "rows_received": 676,
+    "rows_quarantined": 13,
+    "customers_scored": 608,
+    "onboarding_count": 55,
+    "cooldown_skipped": 0,
+    "outcomes_loaded": null,
+    "alerts_raised": 0,
+    "duration_seconds": 0,
+    "model_version": "v3.0.0",
+    "level": "ok"
+   },
+   {
+    "run_id": "20261216-091603_labels_3eb029c9",
+    "run_type": "labels",
+    "status": "completed",
+    "started_at": "2026-12-16T09:16:03.929736+00:00",
+    "rows_received": 663,
+    "rows_quarantined": 0,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": 663,
+    "alerts_raised": 0,
+    "duration_seconds": 0,
+    "model_version": null,
+    "level": "ok"
+   },
+   {
+    "run_id": "20261216-091538_scoring_4f4c0c06",
+    "run_type": "scoring",
+    "status": "completed",
+    "started_at": "2026-12-16T09:15:38.365952+00:00",
+    "rows_received": 676,
+    "rows_quarantined": 13,
+    "customers_scored": 608,
+    "onboarding_count": 55,
+    "cooldown_skipped": 0,
+    "outcomes_loaded": null,
+    "alerts_raised": 0,
+    "duration_seconds": 1,
+    "model_version": "v3.0.0",
+    "level": "ok"
+   },
+   {
+    "run_id": "20261216-091538_labels_b7cb5689",
+    "run_type": "labels",
+    "status": "completed",
+    "started_at": "2026-12-16T09:15:38.197729+00:00",
+    "rows_received": 663,
+    "rows_quarantined": 0,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": 663,
+    "alerts_raised": 0,
+    "duration_seconds": 0,
+    "model_version": null,
+    "level": "ok"
+   },
+   {
+    "run_id": "20261216-091514_scoring_0f55c985",
+    "run_type": "scoring",
+    "status": "completed",
+    "started_at": "2026-12-16T09:15:14.650903+00:00",
+    "rows_received": 676,
+    "rows_quarantined": 13,
+    "customers_scored": 608,
+    "onboarding_count": 55,
+    "cooldown_skipped": 0,
+    "outcomes_loaded": null,
+    "alerts_raised": 0,
+    "duration_seconds": 0,
+    "model_version": "v3.0.0",
+    "level": "ok"
+   },
+   {
+    "run_id": "20261216-091513_labels_1b90b2dd",
+    "run_type": "labels",
+    "status": "completed",
+    "started_at": "2026-12-16T09:15:13.323001+00:00",
+    "rows_received": 663,
+    "rows_quarantined": 0,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": 663,
+    "alerts_raised": 0,
+    "duration_seconds": 1,
+    "model_version": null,
+    "level": "ok"
+   },
+   {
+    "run_id": "20261216-091505_scoring_a3287278",
+    "run_type": "scoring",
+    "status": "completed",
+    "started_at": "2026-12-16T09:15:05.103338+00:00",
+    "rows_received": 676,
+    "rows_quarantined": 13,
+    "customers_scored": 549,
+    "onboarding_count": 114,
+    "cooldown_skipped": 0,
+    "outcomes_loaded": null,
+    "alerts_raised": 0,
+    "duration_seconds": 0,
+    "model_version": "v3.0.0",
+    "level": "ok"
+   },
+   {
+    "run_id": "20261216-091500_training_c8359c39",
+    "run_type": "training",
+    "status": "completed",
+    "started_at": "2026-12-16T09:15:00.822505+00:00",
+    "rows_received": null,
+    "rows_quarantined": null,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": null,
+    "alerts_raised": null,
+    "duration_seconds": 4,
+    "model_version": "v3.0.0",
+    "level": "warn"
+   },
+   {
+    "run_id": "20261216-091458_training_f7d040e7",
+    "run_type": "training",
+    "status": "completed",
+    "started_at": "2026-12-16T09:14:58.166389+00:00",
+    "rows_received": null,
+    "rows_quarantined": null,
+    "customers_scored": null,
+    "onboarding_count": null,
+    "cooldown_skipped": null,
+    "outcomes_loaded": null,
+    "alerts_raised": null,
+    "duration_seconds": 2,
+    "model_version": null,
+    "level": "warn"
+   }
+  ]
+ },
+ "steady_note": "steady keeps behaviour and acquisition constant, but the simulated base is a closed cohort that gains a month of tenure per drop, so tenure PSI rises until A4 fires. The flagged-share reference is the out-of-sample scores of the scoreable train and val customers (train out of fold); a month monitored before that reference was compared with the val customers alone and raised the flagged-share alert as well"
+}

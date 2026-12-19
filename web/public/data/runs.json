@@ -1,0 +1,56 @@
+{
+ "runs": [
+  {
+   "run_id": "20261218-165233_training_ccac1cca",
+   "batch_run_id": "ccac1cca-8c49-49d5-a13d-2d10e4d69354",
+   "run_type": "training",
+   "status": "completed",
+   "started_at": "2026-12-18T16:52:33.191755+00:00",
+   "completed_at": "2026-12-18T16:52:37.767689+00:00",
+   "as_of_date": null,
+   "failed_stage": null,
+   "failed_step": null,
+   "is_project": true,
+   "project": {
+    "format": "churnguard.project/1",
+    "training": "20261218-165233_training_ccac1cca",
+    "labels": "20261218-165237_labels_b87ab107",
+    "scoring": "20261218-165238_scoring_50b64a2c",
+    "status": "completed",
+    "blocked_by": null
+   },
+   "request": null
+  },
+  {
+   "run_id": "20261218-165238_scoring_50b64a2c",
+   "batch_run_id": "50b64a2c-bf80-4cf2-93a1-65e291c9d986",
+   "run_type": "scoring",
+   "status": "completed",
+   "started_at": "2026-12-18T16:52:38.031026+00:00",
+   "completed_at": "2026-12-18T16:52:38.536237+00:00",
+   "as_of_date": "2027-09-16",
+   "failed_stage": null,
+   "failed_step": null,
+   "is_project": false,
+   "project": null,
+   "request": null
+  },
+  {
+   "run_id": "20261218-165237_labels_b87ab107",
+   "batch_run_id": "b87ab107-9432-4ec3-babc-26d3bf4a0250",
+   "run_type": "labels",
+   "status": "completed",
+   "started_at": "2026-12-18T16:52:37.825000+00:00",
+   "completed_at": "2026-12-18T16:52:38.014358+00:00",
+   "as_of_date": "2027-09-16",
+   "failed_stage": null,
+   "failed_step": null,
+   "is_project": false,
+   "project": null,
+   "request": null
+  }
+ ],
+ "running": null,
+ "latest_project": "20261218-165233_training_ccac1cca",
+ "default": "20261218-165233_training_ccac1cca"
+}
