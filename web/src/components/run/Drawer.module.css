@@ -1,0 +1,56 @@
+/* Pipeline.dc.html drawer: a surface card under the panes; three columns of ruled mono rows, then the preview. */
+.drawer { margin-top: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 24px; display: flex; flex-direction: column; gap: 20px; outline: none; scroll-margin-top: 16px; }
+.drawer:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.n { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border-radius: 8px; color: var(--ground); font-family: var(--font-mono); font-weight: 700; }
+.bg-teal { background: var(--teal); }
+.bg-amber { background: var(--amber); }
+.bg-coral { background: var(--coral); }
+.title { font-size: 26px; font-weight: 700; overflow-wrap: anywhere; min-width: 0; }
+.note { font-family: var(--font-mono); font-size: 13px; color: var(--dim); }
+.banner { font-family: var(--font-mono); font-size: 13px; color: var(--tone); border: 1px solid color-mix(in srgb, var(--tone) 60%, transparent); border-radius: 8px; padding: 10px 14px; overflow-wrap: anywhere; }
+.b-teal { --tone: var(--teal); }
+.b-amber { --tone: var(--amber); }
+.b-coral { --tone: var(--coral); }
+.b-ice { --tone: var(--ice); }
+.b-lilac { --tone: var(--lilac); }
+.b-dim { --tone: var(--dim); }
+.cols { display: flex; flex-wrap: wrap; gap: 24px 32px; }
+.col { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; }
+.colTitle { margin: 0 0 12px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.sub { margin: 14px 0 2px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--dim); text-transform: uppercase; }
+.sub:first-of-type { margin-top: 0; }
+.rows { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; color: var(--text); }
+.rows li { display: flex; flex-wrap: wrap; column-gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.mark { flex: 0 0 22px; }
+.text { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 32px); overflow-wrap: anywhere; }
+.right { flex: 1 1 auto; min-width: 0; color: var(--muted); text-align: right; overflow-wrap: anywhere; }
+.t-text { color: var(--text); }
+.t-muted { color: var(--muted); }
+.t-dim { color: var(--dim); }
+.t-ice { color: var(--ice); }
+.t-teal { color: var(--teal); }
+.t-amber { color: var(--amber); }
+.t-coral { color: var(--coral); }
+.next { padding-top: 10px; color: var(--teal); font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
+.changed { color: var(--amber); font-size: 13px; }
+.changed ul { margin: 6px 0 0; padding-left: 18px; }
+.preview { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid var(--line); min-width: 0; }
+.previewHead { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; color: var(--muted); font-size: 13px; }
+.previewHead .colTitle { margin: 0; }
+.path { font-family: var(--font-mono); color: var(--text); overflow-wrap: anywhere; }
+.tableWrap > div { max-height: 420px; }
+.code { margin: 0; max-height: 360px; overflow: auto; padding: 14px; border-radius: 10px; background: var(--pane); color: var(--text); font-family: var(--font-mono); font-size: 12px; }
+.markdown { max-height: 480px; overflow: auto; padding: 8px 20px 16px; border-radius: 10px; background: var(--pane); border: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.markdown :global(h1) { font-size: 24px; margin: 12px 0 8px; }
+.markdown :global(h2) { font-size: 19px; margin: 18px 0 6px; }
+.markdown :global(h3) { font-size: 16px; margin: 14px 0 4px; }
+.markdown :global(p), .markdown :global(ul) { margin: 6px 0; }
+.markdown :global(code) { font-family: var(--font-mono); font-size: 12.5px; color: var(--text); }
+.markdown :global(table) { border-collapse: collapse; margin: 8px 0; font-size: 13px; }
+.markdown :global(td), .markdown :global(th) { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
+.markdown :global(th) { background: var(--surface-2); color: var(--text); }
+.note2 { color: var(--muted); font-size: 13px; }
+.warn { color: var(--amber); font-size: 14px; }
+.drift { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid var(--line); }
+.drift .colTitle { margin-bottom: 4px; }

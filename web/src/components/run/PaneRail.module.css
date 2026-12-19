@@ -1,0 +1,15 @@
+/* Pipeline.dc.html state rail: nine segments, a 6 px track each. Three rows of three under 720 px. */
+.rail { display: grid; grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); gap: 8px 6px; margin: 0; padding: 0; list-style: none; }
+.seg { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.track { height: 6px; border-radius: 99px; background: var(--tone); transition: background-color var(--settle-ms) ease-out; }
+.label { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-line { --tone: var(--line); }
+.s-teal { --tone: var(--teal); }
+.s-amber { --tone: var(--amber); }
+.s-coral { --tone: var(--coral); }
+.s-ice { --tone: var(--ice); }
+.s-lilac { --tone: var(--lilac); }
+.s-dim { --tone: var(--dim); }
+@media (max-width: 720px) {
+  .rail { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+}
