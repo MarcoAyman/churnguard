@@ -1,4 +1,3 @@
-// web/src/model/notice.ts
 import { runCopy } from '../copy/run';
 import { FINISHED } from './follow';
 import type { RunView } from './runState';

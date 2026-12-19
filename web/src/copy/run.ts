@@ -1,4 +1,3 @@
-// web/src/copy/run.ts
 export const runCopy = {
   eyebrow: 'Pipeline run',
   title: 'One run, nine panes. Watch each stage read, work and write.',

@@ -1,4 +1,3 @@
-// web/src/copy/overview.ts
 import { fmtDec, fmtEur, fmtInt, fmtPct } from '../model/format';
 
 export const overviewCopy = {

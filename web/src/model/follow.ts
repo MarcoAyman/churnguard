@@ -1,4 +1,3 @@
-// web/src/model/follow.ts
 /** Which pane the drawer shows: the pinned one (route), else dashboard/logic.follow_stage. */
 import type { Pane } from '../api/types';
 import type { Pin } from './route';

@@ -1,4 +1,3 @@
-// web/src/model/replay.ts
 import type { ReplayFrame } from '../api/types';
 
 export const STAGE_EDGE_MS = 400;

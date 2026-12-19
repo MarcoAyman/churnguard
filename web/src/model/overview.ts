@@ -1,4 +1,3 @@
-// web/src/model/overview.ts
 import type { LatestScoring, MetricBlock, ResultsBody, StageCard } from '../api/types';
 import { fmtDec, fmtInt } from './format';
 

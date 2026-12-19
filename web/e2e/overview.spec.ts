@@ -1,4 +1,3 @@
-// web/e2e/overview.spec.ts
 import { expect, test } from '@playwright/test';
 import type { OverviewBody } from '../src/api/types';
 import { fmtDec, fmtInt } from '../src/model/format';

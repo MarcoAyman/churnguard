@@ -1,4 +1,3 @@
-// web/src/model/runState.ts
 /** One reducer for both feeds (spec section 9): a poll result replaces the state, a replay frame replaces one pane. */
 import type { Pane, ReplayBody, ReplayFrame, RunDetail, RunStatus } from '../api/types';
 
