@@ -1,0 +1,16 @@
+.box { width: 100%; overflow: hidden; }
+/* Labels take only a fill: the tone classes set stroke for lines, which would outline (embolden) text. */
+.box text { stroke: none; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.tick { fill: var(--dim); font-family: var(--font-mono); font-size: 12px; }
+.band { stroke-width: 1; stroke-dasharray: 4 4; }
+.bandLabel { font-family: var(--font-mono); font-size: 12px; }
+.marker { stroke: var(--muted); stroke-dasharray: 2 3; }
+.markerLabel { fill: var(--muted); font-family: var(--font-mono); font-size: 12px; }
+.line { fill: none; stroke: currentColor; stroke-width: 2; }
+.point { fill: currentColor; }
+.end { fill: currentColor; font-family: var(--font-mono); font-size: 12px; }
+.ice { color: var(--ice); stroke: var(--ice); fill: var(--ice); }
+.teal { color: var(--teal); }
+.amber { color: var(--amber); stroke: var(--amber); fill: var(--amber); }
+.coral { color: var(--coral); stroke: var(--coral); fill: var(--coral); }

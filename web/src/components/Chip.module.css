@@ -1,0 +1,9 @@
+/* cg_common.badge; border at 45 % of the tone */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--tone); border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent); border-radius: var(--radius-chip); padding: 2px 8px; white-space: nowrap; }
+.mark { width: 7px; height: 7px; border-radius: 2px; background: var(--tone); }
+.teal { --tone: var(--teal); }
+.amber { --tone: var(--amber); }
+.coral { --tone: var(--coral); }
+.ice { --tone: var(--ice); }
+.lilac { --tone: var(--lilac); }
+.dim { --tone: var(--dim); }

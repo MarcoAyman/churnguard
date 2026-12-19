@@ -1,0 +1,16 @@
+/* cg_common.eyebrow, h2, p */
+.page { padding-top: 8px; }
+.section { margin-top: 72px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; margin-bottom: 10px; }
+.coral { color: var(--coral); }
+.teal { color: var(--teal); }
+.amber { color: var(--amber); }
+.dim { color: var(--dim); }
+.h1 { font-size: 44px; line-height: 1.08; font-weight: 800; }
+.h2 { font-size: 32px; line-height: 1.12; font-weight: 700; }
+.lead { margin-top: 12px; max-width: 64ch; font-size: 17px; color: var(--muted); }
+.body { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+@media (max-width: 600px) {
+  .h1 { font-size: 32px; }
+  .h2 { font-size: 26px; }
+}

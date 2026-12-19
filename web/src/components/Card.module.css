@@ -1,0 +1,15 @@
+/* cg_common.card, stat */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 24px; min-width: 0; }
+.coral { border-color: color-mix(in srgb, var(--coral) 55%, var(--line)); }
+.amber { border-color: color-mix(in srgb, var(--amber) 55%, var(--line)); }
+.teal { border-color: color-mix(in srgb, var(--teal) 55%, var(--line)); }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(var(--min), 100%), 1fr)); }
+.stat { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+.value { font-family: var(--font-display); font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; color: var(--white); font-variant-numeric: tabular-nums; }
+.v-coral { color: var(--coral); }
+.v-amber { color: var(--amber); }
+.v-teal { color: var(--teal); }
+.v-ice { color: var(--ice); }
+.v-lilac { color: var(--lilac); }
+.note { font-size: 13px; line-height: 1.4; color: var(--dim); }

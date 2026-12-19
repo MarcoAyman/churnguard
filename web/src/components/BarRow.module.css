@@ -1,0 +1,16 @@
+/* cg_common.bar */
+.row { display: grid; grid-template-columns: minmax(120px, 2fr) minmax(120px, 3fr) auto; align-items: center; gap: 8px 14px; }
+.label { font-family: var(--font-mono); font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+.track { position: relative; height: 10px; border-radius: 99px; background: var(--surface-2); }
+.bar { position: absolute; inset: 0 auto 0 0; border-radius: 99px; transform-origin: left; animation: cg-grow var(--bar-ms) ease-out both; }
+.ice { background: var(--ice); }
+.teal { background: var(--teal); }
+.amber { background: var(--amber); }
+.coral { background: var(--coral); }
+.mark { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1px dashed var(--muted); }
+.value { font-family: var(--font-mono); font-size: 13px; color: var(--text); min-width: 7ch; text-align: right; font-variant-numeric: tabular-nums; }
+.note { grid-column: 1 / -1; font-size: 13px; color: var(--dim); }
+@media (max-width: 600px) {
+  .row { grid-template-columns: 1fr auto; }
+  .track { grid-column: 1 / -1; grid-row: 2; }
+}

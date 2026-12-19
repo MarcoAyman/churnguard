@@ -1,0 +1,7 @@
+/* cg_common.table */
+.box { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.table th[scope='col'] { position: sticky; top: 0; padding: 10px 12px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.table td, .table th[scope='row'] { padding: 10px 12px; font-size: 14px; font-weight: 400; color: var(--text); border-bottom: 1px solid var(--line); vertical-align: top; font-variant-numeric: tabular-nums; }
+.table tbody tr:last-child td, .table tbody tr:last-child th { border-bottom: 0; }
+.table :global(.mono) { font-size: 13px; }
