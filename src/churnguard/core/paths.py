@@ -54,7 +54,7 @@ class Paths:
 
     @classmethod
     def from_env(cls) -> Paths:
-        """Work folder from CHURNGUARD_WORK_DIR (tests, the dashboard and the watcher container), else the repo."""
+        """Work folder from CHURNGUARD_WORK_DIR (tests point it at a temporary folder), else the repo."""
         work = os.environ.get("CHURNGUARD_WORK_DIR")
         return cls(work=Path(work) if work else None)
 

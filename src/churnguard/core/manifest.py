@@ -1,7 +1,7 @@
 """manifest.json, one schema for all nine stages: churnguard.stage_manifest/2.
 
 Own output paths are relative to the stage folder, same-run inputs relative to the run folder, everything
-else relative to the repo root. metrics is flat key -> number so the dashboard can chart it.
+else relative to the repo root. metrics is flat key -> number so the console can chart it.
 """
 
 from __future__ import annotations

@@ -655,7 +655,7 @@ def run_project(
 ) -> ProjectResult:
     """Run project (decision 3): a training run, then the simulator drops the next month, then its labels run
     (when it has an outcomes file) and its scoring run, all under one held run lock. promote_when_none is the
-    CLI's `run --promote-when-none` only; the dashboard never promotes."""
+    CLI's `run --promote-when-none` only; the console never promotes."""
     options = replace(options or RunOptions(), command="project")
     paths = paths or Paths()
     settings, conn, run_store, event_sink = _db_handles(settings, options, run_store, event_sink)
@@ -712,7 +712,7 @@ def run_next_month(
     event_sink: EventSink | None = None,
     stage_loader: StageLoader = load_stage_module,
 ) -> ProjectResult:
-    """The dashboard's "Score next month": simulate, then the labels and scoring runs."""
+    """A scoring request (the watcher, from Pipeline run): simulate the next month, then the labels and scoring runs."""
     options = replace(options or RunOptions(), command="score")
     paths = paths or Paths()
     settings, conn, run_store, event_sink = _db_handles(settings, options, run_store, event_sink)

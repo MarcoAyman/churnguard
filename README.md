@@ -9,7 +9,7 @@
   <img alt="MLflow 3.12" src="https://img.shields.io/badge/MLflow-3.12-0194E2?logo=mlflow&logoColor=white">
   <img alt="PostgreSQL 16" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white">
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white">
-  <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white">
+  <img alt="React" src="https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB">
   <img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white">
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/Licence-MIT-2ea44f"></a>
 </p>
@@ -21,8 +21,8 @@ scores each month's customers for churn risk, gives the top-3 reasons behind eve
 who to call first with which offer. It then keeps checking that the model can still be trusted: it watches the
 incoming data for drift and grades its own predictions once the real outcomes arrive.
 
-It is churn prediction with the full MLOps loop, running locally: Postgres, MLflow, a file watcher, a Streamlit
-dashboard and a small FastAPI, all in Docker and bound to 127.0.0.1. No cloud services, no LLM code.
+It is churn prediction with the full MLOps loop, running locally: Postgres, MLflow, a file watcher and a React
+console served by a small FastAPI, all in Docker and bound to 127.0.0.1. No cloud services, no LLM code.
 
 ## How it works
 
@@ -72,7 +72,7 @@ flowchart TB
 | **8 Reporting** | Writes who to call with which offer. |
 
 A labels run grades earlier predictions once their outcome windows close. Every stage writes its own folder and
-`manifest.json`; the dashboard reads only those manifests and the database.
+`manifest.json`; the console reads only those manifests and the database.
 
 ## Results
 
@@ -136,7 +136,7 @@ Read the honesty notes below before quoting any of these numbers.
 
     make env                # writes .env with random passwords (never committed)
     make bootstrap          # stack, migrations, data, then Run project (promotes a model when none is in production)
-    open http://127.0.0.1:8501        # Dashboard and Pipeline run pages
+    open http://127.0.0.1:8000        # the console (make dashboard serves it from this checkout)
     make simulate SCENARIO=data_drift && make score FILE=landing/incoming/<file>
     make project            # train, simulate the next month, score, monitor, report
     make readme             # regenerate the numbers above from the last real runs
@@ -149,8 +149,7 @@ and `make score` print "completed with alerts (exit code 2)" and exit 0 on code 
 
 | Service | Address |
 |---|---|
-| Dashboard (Streamlit) | http://127.0.0.1:8501 |
-| API (FastAPI: `/health`, `/predict`) | http://127.0.0.1:8000 |
+| Console and API (FastAPI: the web app, `/api/*`, `/health`, `/predict`) | http://127.0.0.1:8000 |
 | MLflow | http://127.0.0.1:5000 |
 | Postgres | 127.0.0.1:54101 |
 
@@ -216,21 +215,21 @@ folders or predictions are committed.
 | Model | XGBoost, scikit-learn, Optuna (optional re-tune), TreeSHAP reasons |
 | Data contract | Pandera, pandas, PyArrow |
 | Tracking and storage | MLflow, PostgreSQL 16 |
-| Serving and UI | FastAPI, Streamlit, Altair |
+| Serving and UI | FastAPI, React + Vite, TypeScript |
 | Tooling | Docker Compose, uv, pytest, ruff, GitHub Actions |
 
 ```
 config/        pipeline, model and offer settings (YAML)
-dashboard/     Streamlit app: Dashboard and Pipeline run pages
 db/migrations/ SQL migrations: tables, views, roles, triggers
 infra/         docker-compose.yml, Dockerfiles, make_env.py
 src/churnguard/
   stages/      stage0_ingest ... stage8_reporting
   core/        runner, manifests, contract, database, offers
   simulator/   simulated months and drift scenarios
-  api/         FastAPI app
+  api/         FastAPI app: /health, /predict and the console's /api routes
   watch.py     the landing-folder watcher
 tests/         one folder per stage, plus golden, scenarios and e2e
+web/           the React + Vite console (six pages; make export writes its snapshot)
 docs/          results/latest.json and media/
 ```
 

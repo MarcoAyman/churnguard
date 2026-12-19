@@ -37,6 +37,6 @@
   </g>
   <g font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="middle">
     <g fill="#ffffff" fill-opacity="0.09" stroke="#ffffff" stroke-opacity="0.25"><rect x="866" y="72" width="96" height="32" rx="16"/><rect x="972" y="72" width="86" height="32" rx="16"/><rect x="1068" y="72" width="116" height="32" rx="16"/><rect x="866" y="114" width="96" height="32" rx="16"/><rect x="972" y="114" width="106" height="32" rx="16"/><rect x="1088" y="114" width="96" height="32" rx="16"/></g>
-    <g fill="#eef0f8"><text x="914" y="93">XGBoost</text><text x="1015" y="93">MLflow</text><text x="1126" y="93">PostgreSQL</text><text x="914" y="135">FastAPI</text><text x="1025" y="135">Streamlit</text><text x="1136" y="135">PSI drift</text></g>
+    <g fill="#eef0f8"><text x="914" y="93">XGBoost</text><text x="1015" y="93">MLflow</text><text x="1126" y="93">PostgreSQL</text><text x="914" y="135">FastAPI</text><text x="1025" y="135">React</text><text x="1136" y="135">PSI drift</text></g>
   </g>
 </svg>

@@ -1,4 +1,5 @@
-/** Which pane the drawer shows: the pinned one (route), else dashboard/logic.follow_stage. */
+/** Which pane the drawer shows: the pinned one (route), else the follow rule: the running or failed stage, else the
+ * next waiting stage after a finished one, else the last finished stage. */
 import type { Pane } from '../api/types';
 import type { Pin } from './route';
 

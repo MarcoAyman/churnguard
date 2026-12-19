@@ -1,5 +1,5 @@
 """Cohort performance on delayed labels. Stage 7 computes AUC and Brier here and
-stores them in monitor_results; the dashboard only reads them (conflict 16)."""
+stores them in monitor_results; the console only reads them (conflict 16)."""
 
 from __future__ import annotations
 

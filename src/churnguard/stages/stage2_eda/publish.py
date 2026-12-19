@@ -1,4 +1,4 @@
-"""Copy the stage 2 test results into feature_stats (the dashboard's copy; the stage files are the truth)."""
+"""Copy the stage 2 test results into feature_stats (the database copy; the stage files are the truth)."""
 
 from __future__ import annotations
 

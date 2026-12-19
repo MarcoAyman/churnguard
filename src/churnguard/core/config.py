@@ -24,7 +24,7 @@ REQUIRED_SETTINGS = (
     "CHURNGUARD_APP_PASSWORD",
     "CHURNGUARD_READ_PASSWORD",
 )
-# The dashboard and API containers only read: they get the database name and the read password, nothing else.
+# The API container (it serves the console) only reads: it gets the database name and the read password, nothing else.
 READ_SETTINGS = ("POSTGRES_DB", "CHURNGUARD_READ_PASSWORD")
 
 

@@ -37,7 +37,7 @@ describe('runReducer', () => {
   });
 });
 
-describe('follow rule (dashboard/logic.follow_stage)', () => {
+describe('follow rule', () => {
   it('follows RUNNING, then FAILED, then the next WAITING after a finished stage, then the last finished', () => {
     expect(followStage([pane(0, 'OK'), pane(1, 'RUNNING'), pane(2, 'WAITING')])?.number).toBe(1);
     expect(followStage([pane(0, 'OK'), pane(1, 'FAILED'), pane(2, 'BLOCKED')])?.number).toBe(1);
@@ -57,7 +57,7 @@ describe('follow rule (dashboard/logic.follow_stage)', () => {
 });
 
 describe('notices and the status line', () => {
-  it('ports dashboard/logic.request_notice', () => {
+  it('says what a waiting request means', () => {
     expect(requestNotice(null, false, 10)).toBeNull();
     expect(requestNotice(4, false, 10)).toBe('Requested. Waiting for the watcher to start it.');
     expect(requestNotice(30, true, 10)).toBe('Request queued behind the running run');

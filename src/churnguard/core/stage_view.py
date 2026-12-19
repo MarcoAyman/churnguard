@@ -1,6 +1,6 @@
 """The Pipeline run page's model: one StageView per stage, built only from stage
 manifests (finished stages), pipeline_events (the running stage) and the stage contract in core/stages.py (what a
-stage that has not started will read and write). Pure; dashboard/components only draws it.
+stage that has not started will read and write). Pure; the console draws it from the API.
 
 A finished pane shows what the stage read (path or table, and the stage that produced it), its steps, its
 measures and decisions, its outputs with their run paths, and the handoff to the next stage."""
@@ -320,7 +320,7 @@ def _measure_lines(measures: Sequence[tuple[str, object]], width: int | None) ->
 def pane_text(view: StageView, width: int | None = None) -> str:
     """The terminal pane: header, INPUT (with producers), STEPS, MEASURES, DECISIONS, WARNINGS, ERROR, OUTPUT
     (with run paths) and the next: handoff lines. A stage without a manifest shows its contract instead. width is
-    the pane's width in characters (the dashboard passes layout.PANE_CHARS): every line is fitted to it, so
+    the pane's width in characters (the caller passes it): every line is fitted to it, so
     nothing is clipped at the pane's right edge; None leaves lines as they are."""
 
     def block(title: str, items: Sequence[str], prefix: str = "") -> list[str]:

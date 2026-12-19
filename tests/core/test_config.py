@@ -84,7 +84,7 @@ def test_missing_settings_name_the_fix(tmp_path):
 
 
 def test_read_only_settings_need_only_the_database_and_the_read_password(tmp_path):
-    """The dashboard and API containers get only the read role: no admin or app password in their environment."""
+    """The API container gets only the read role: no admin or app password in its environment."""
     from churnguard.core.db import conninfo
 
     env = {"POSTGRES_DB": "cg", "CHURNGUARD_READ_PASSWORD": "pw-read", "CHURNGUARD_PG_HOST": "postgres"}

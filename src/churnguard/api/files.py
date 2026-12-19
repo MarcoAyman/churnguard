@@ -1,5 +1,5 @@
 """Run-folder reads for the console. A stage file is read only when its sha256 equals the entry in its stage
-manifest (the rule the Streamlit dashboard used); hashes are cached by path, mtime and size, so polling a run every
+manifest (a changed file is never shown); hashes are cached by path, mtime and size, so polling a run every
 1.5 s does not re-hash unchanged files."""
 
 from __future__ import annotations

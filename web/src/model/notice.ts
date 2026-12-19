@@ -2,7 +2,7 @@ import { runCopy } from '../copy/run';
 import { FINISHED } from './follow';
 import type { RunView } from './runState';
 
-/** dashboard/logic.request_notice: what the page says while landing/requests/pending.json waits. */
+/** What the page says while landing/requests/pending.json waits. */
 export function requestNotice(pendingAge: number | null, running: boolean, timeoutSeconds: number): string | null {
   if (pendingAge === null) return null;
   if (pendingAge <= timeoutSeconds) return runCopy.notices.requested;

@@ -1,4 +1,4 @@
-"""The offer rule engine over config/offers.yaml. Used by stage 8 and the dashboard."""
+"""The offer rule engine over config/offers.yaml. Used by stage 8 and the console's Who to call body."""
 
 from __future__ import annotations
 

@@ -17,7 +17,7 @@ FORMAT = "churnguard.results/1"
 METRIC_KEYS = ("auc_roc", "recall", "precision", "n_samples", "n_churned", "flagged")
 METRIC_BLOCKS = ("val", "val_scoreable", "test", "test_scoreable")
 INGEST, CLEANING = "stage0-ingest", "stage1-data_cleaning"
-# Shown under the scoring-runs table and on the dashboard's ML tab; it must stay free of numbers.
+# Shown under the scoring-runs table and on the console's Monitoring page; it must stay free of numbers.
 STEADY_NOTE = (
     "steady keeps behaviour and acquisition constant, but the simulated base is a closed cohort that gains a month "
     "of tenure per drop, so tenure PSI rises until A4 fires. The flagged-share reference is the out-of-sample "
