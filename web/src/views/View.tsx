@@ -1,10 +1,9 @@
-/** The screen the route names. Placeholders are replaced screen by screen (Chunks 4 to 6). */
-import { copy } from '../copy';
+/** The screen the route names. */
 import type { Route } from '../model/route';
 import { Calls } from './Calls';
+import { Database } from './Database';
 import { Monitoring } from './Monitoring';
 import { Overview } from './Overview';
-import { Placeholder } from './Placeholder';
 import { PipelineRun } from './run/PipelineRun';
 import { Training } from './Training';
 
@@ -20,7 +19,7 @@ export function View({ route }: { route: Route }) {
       return <Calls />;
     case 'monitoring':
       return <Monitoring />;
-    default:
-      return <Placeholder title={copy.nav[route.view]} />;
+    case 'db':
+      return <Database object={route.object} />;
   }
 }
