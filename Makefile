@@ -2,18 +2,20 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 UV ?= uv
+WEB_SRC := $(shell find web/src web/public web/index.html web/vite.config.ts web/tsconfig.json web/package.json -type f 2>/dev/null)
 CG = $(UV) run python -m churnguard
 COMPOSE = docker compose --project-directory . --env-file .env -f infra/docker-compose.yml
 SCENARIO ?= steady
 
 .PHONY: help env sync up down migrate train data eda project status test test-golden test-scenarios pin-golden lint fmt \
-	reset-training-data watch dashboard api score promote simulate bootstrap e2e readme
+	reset-training-data watch dashboard api score promote simulate bootstrap e2e readme web web-test web-check
 
 help:
 	@echo "setup:    make env | sync | up | down | migrate | bootstrap"
 	@echo "pipeline: make train [TUNE=1] | data | eda | project [SCENARIO=steady] | status [RUN=<run_id>]"
 	@echo "ops:      make simulate [SCENARIO=data_drift] | score FILE=<landed file> | promote VERSION=<version>"
 	@echo "services: make watch | dashboard | api (from this checkout; make up runs them in containers)"
+	@echo "web:      make web | web-test | web-check | export"
 	@echo "checks:   make test | test-golden | test-scenarios | e2e | readme | pin-golden VERSION=v3.0.2 | lint | fmt"
 	@echo "danger:   make reset-training-data (empties training_rows and feature_stats)"
 
@@ -76,6 +78,20 @@ e2e: ## end-to-end test on the running stack (main DB)
 
 readme: ## regenerate docs/results/latest.json and the README numbers block from real runs
 	$(CG) report-numbers --write
+
+web/node_modules/.package-lock.json: web/package-lock.json
+	cd web && npm ci
+
+web/dist/index.html: web/node_modules/.package-lock.json $(WEB_SRC)
+	cd web && npm run build
+
+web: web/dist/index.html ## build the console's web app into web/dist (only when its sources changed)
+
+web-test: web/node_modules/.package-lock.json ## as in CI: tsc, vitest and the vite build
+	cd web && npx tsc --noEmit && npx vitest run && npx vite build
+
+web-check: web/node_modules/.package-lock.json ## Playwright on the static build at 1440x900 and 390x844: no console errors, no sideways scroll
+	cd web && npx playwright install chromium && npx playwright test
 
 status:
 	$(CG) status $(RUN)

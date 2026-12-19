@@ -28,3 +28,9 @@ dist/
 
 # Internal build plans (kept locally, not published)
 docs/plans/
+
+# Console web app: dependencies, build and local check output
+web/node_modules/
+web/dist/
+web/e2e/.results/
+web/e2e/screenshots/

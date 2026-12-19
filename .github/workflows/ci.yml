@@ -21,3 +21,23 @@ jobs:
           uv run ruff format --check .
       - name: Tests (db, data and mlflow tests skip without Postgres, the Kaggle file and MLflow)
         run: uv run pytest
+  web:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install (locked)
+        run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Unit tests (client, mappers, copy, tokens)
+        run: npx vitest run --passWithNoTests
+      - name: Build
+        run: npx vite build
