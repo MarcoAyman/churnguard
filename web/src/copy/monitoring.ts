@@ -8,7 +8,7 @@ export const monitoringCopy = {
   eyebrow: (runId: string, asOf: string) => `ML engineer · monitoring run ${runId} · as of ${asOf}`,
   eyebrowPlain: 'ML engineer · monitoring',
   title: 'Is the model still looking at the world it was trained on?',
-  lead: 'Every scoring run compares the new file with the training reference, checks the file contract, watches the score distribution, and grades older predictions once the real outcomes arrive.',
+  lead: 'Every scoring run compares the new file with the training reference, checks the file contract, watches the score distribution, and grades older predictions once their outcomes arrive.',
   empty: 'No scoring run yet. Start one from Pipeline run.',
 
   banner: {
@@ -19,7 +19,7 @@ export const monitoringCopy = {
     other: (text: string) => `${sentence(text)}.`,
     none: 'No alerts: every input, the file contract and the scores stayed inside their bands.',
     more: 'Also raised in this run:',
-    steadyLead: 'Expected in the steady scenario.',
+    steadyLead: 'Why tenure drifts in the steady scenario:',
     steady: (note: string) => `${sentence(note)}.`,
     quiet: (count: number, max: number | null) =>
       max === null ? '' : `The other ${plural(count, 'input')} stay below the warning band; the highest of them is ${fmtDec(max, 3)}.`,
@@ -85,9 +85,9 @@ export const monitoringCopy = {
   },
 
   cohorts: {
-    title: 'Graded on real outcomes',
+    title: 'Graded on outcomes, once they arrive',
     lead: (drop: number) =>
-      `When the outcome file arrives, each older scoring run is graded on what its customers really did. The white tick is the level that cohort's own model reached on its scoreable test set; the dashed tick sits ${fmtDec(drop, 2)} below it, and a cohort that falls under it raises a warning.`,
+      `When an outcome file arrives (simulated here, like the monthly customer files), each older scoring run is graded on what its customers did. The white tick is the level that cohort's own model reached on its scoreable test set; the dashed tick sits ${fmtDec(drop, 2)} below it, and a cohort that falls under it raises a warning.`,
     verdict: (warned: string[], total: number) =>
       warned.length ? `${plural(warned.length, 'cohort')} of ${fmtInt(total)} fell below the warning line: ${list(warned)}.` : `None of the ${plural(total, 'cohort')} has fallen below its warning line.`,
     waiting: (dates: string[]) => (dates.length ? `Still waiting for labels: the run of ${list(dates)}.` : ''),
@@ -113,7 +113,7 @@ export const monitoringCopy = {
     loaded: 'Outcomes loaded',
     loadedNote: (linked: number | null, unlinked: number | null) => `${fmtInt(linked)} linked to a prediction, ${fmtInt(unlinked)} not`,
     deactivated: 'Deactivated',
-    deactivatedNote: 'customers the labels run marked as gone',
+    deactivatedNote: 'customers the labels run marked inactive',
     empty: 'Waiting for labels: a cohort is graded once its outcome window has closed.',
     cost: (eur: number) => fmtEur(eur),
   },
