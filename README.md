@@ -125,6 +125,7 @@ Note: steady keeps behaviour and acquisition constant, but the simulated base is
 | Last graded cohort (simulated outcomes) | Value |
 |---|---|
 | Cohort | `runs/20261218-162125_scoring_ba70d8ba/` |
+| Scored by | v3.0.1 |
 | Labelled / churned | 608 / 53 |
 | Recall / precision | 0.3019 / 0.3200 |
 <!-- results:end -->

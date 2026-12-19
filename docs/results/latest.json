@@ -15,6 +15,7 @@
   "format": "churnguard.results/1",
   "last_cohort": {
     "business_cost_eur": 6060.0,
+    "model_version": "v3.0.1",
     "n_churned": 53,
     "n_labelled": 608,
     "precision": 0.32,

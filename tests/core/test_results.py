@@ -46,6 +46,13 @@ def test_render_lists_the_scoring_runs_with_the_steady_note():
     assert "closed cohort" in STEADY_NOTE
 
 
+def test_render_names_the_model_that_scored_the_last_cohort():
+    results = json.loads(LATEST.read_text())
+    assert results["last_cohort"]["model_version"]
+    results["last_cohort"] = {**results["last_cohort"], "model_version": "v9.9.9"}
+    assert "| Scored by | v9.9.9 |" in render(results)
+
+
 def test_render_states_the_split_once():
     assert render(json.loads(LATEST.read_text())).count("train / val / test") == 1
 
@@ -80,6 +87,18 @@ def test_collect_reads_runs_not_literals(project_runs, settings, test_db):
                 "SELECT status::text FROM batch_runs WHERE run_dir = %s", (results["last_cohort"]["run_dir"],)
             ).fetchone()[0]
         )
+        cohort_models = (
+            None
+            if results["last_cohort"] is None
+            else [
+                r[0]
+                for r in conn.execute(
+                    "SELECT m.version FROM v_cohort_performance v JOIN model_versions m "
+                    "ON m.model_version_id = v.model_version_id WHERE v.run_dir = %s",
+                    (results["last_cohort"]["run_dir"],),
+                )
+            ]
+        )
         trend = [r[0] for r in conn.execute("SELECT as_of_date::text FROM v_churn_trend ORDER BY completed_at")]
         customers = conn.execute(
             "SELECT count(*) FROM training_rows WHERE dataset_sha256 = "
@@ -91,6 +110,8 @@ def test_collect_reads_runs_not_literals(project_runs, settings, test_db):
     assert results["dataset"]["customers"] == customers
     assert results["dataset"]["raw_rows"] > results["dataset"]["customers"]
     assert cohort_status in (None, "completed")
+    if results["last_cohort"] is not None:
+        assert results["last_cohort"]["model_version"] in cohort_models
     assert render(results).count("|") > 0
 
 

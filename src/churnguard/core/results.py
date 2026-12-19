@@ -108,8 +108,10 @@ def collect(conn, paths: Paths | None = None) -> dict:
     # stopped, but it never produced its call list.
     cohort = _one(
         conn,
-        'SELECT v.run_dir, v.n_labelled, v.n_churned, v.recall, v."precision", v.business_cost_eur '
-        "FROM v_cohort_performance v JOIN batch_runs b ON b.batch_run_id = v.cohort_batch_run_id "
+        'SELECT v.run_dir, m.version AS model_version, v.n_labelled, v.n_churned, v.recall, v."precision", '
+        "v.business_cost_eur FROM v_cohort_performance v "
+        "JOIN batch_runs b ON b.batch_run_id = v.cohort_batch_run_id "
+        "JOIN model_versions m ON m.model_version_id = v.model_version_id "
         "WHERE b.status = 'completed' ORDER BY v.as_of_date DESC LIMIT 1",
     )
     trend = conn.execute(
@@ -239,6 +241,7 @@ def render(results: Mapping) -> str:
             "| Last graded cohort (simulated outcomes) | Value |",
             "|---|---|",
             f"| Cohort | `{c['run_dir']}` |",
+            f"| Scored by | {c['model_version']} |",
             f"| Labelled / churned | {_fmt(c['n_labelled'])} / {_fmt(c['n_churned'])} |",
             f"| Recall / precision | {_fmt(c['recall'])} / {_fmt(c['precision'])} |",
         ]
