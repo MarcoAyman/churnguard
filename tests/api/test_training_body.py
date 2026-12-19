@@ -1,0 +1,50 @@
+import pytest
+
+from churnguard.api import files
+from churnguard.api.bodies import training
+
+pytestmark = [pytest.mark.db, pytest.mark.data]
+
+
+def test_training_body_reads_the_production_models_run(console_reader):
+    body = training.training_body(console_reader)
+    run_dir = console_reader.scalar(
+        "SELECT b.run_dir FROM model_versions m JOIN batch_runs b ON b.batch_run_id = m.trained_by_run_id "
+        "WHERE m.stage = 'production'"
+    )
+    assert body["source"] == "production" and body["run_id"] == files.run_id_of(run_dir)
+    folder = console_reader.paths.base / run_dir
+    m = files.manifests(folder)
+    assert body["cleaning"]["metrics"] == m["stage1-data_cleaning"]["metrics"]
+    assert body["cleaning"]["steps"] == files.read_csv(folder / "stage1-data_cleaning" / "cleaning_steps.csv")
+    assert len(body["model"]["curve"]) == len(files.read_csv(folder / "stage4-training" / "threshold_curve.csv"))
+    assert body["model"]["thresholds"]["decision_threshold"] == pytest.approx(
+        m["stage4-training"]["metrics"]["threshold"], abs=1e-4
+    )
+    assert body["registry"]["golden"]["status"] in ("match", "mismatch")
+    assert body["missing"] == []
+
+
+def test_feature_groups_add_up_to_the_model_inputs(console_reader):
+    groups = training.training_body(console_reader)["features"]["groups"]
+    assert groups["raw"] + groups["engineered"] + groups["one_hot"] == groups["inputs"]
+    assert groups["engineered"] == len(training.training_body(console_reader)["features"]["dictionary"])
+
+
+def test_metric_sets_come_from_the_run_files(console_reader):
+    body = training.training_body(console_reader)
+    sets = body["registry"]["sets"]
+    assert list(sets) == ["val", "val_scoreable", "test", "test_scoreable"]
+    assert all({"n_samples", "recall", "precision", "true_positives"} <= set(s) for s in sets.values())
+
+
+def test_eda_segments_are_the_training_split(console_reader):
+    body = training.eda_body(console_reader)
+    n = console_reader.scalar(
+        "SELECT count(*) FROM training_rows WHERE split = 'train' AND tenure_months IS NOT NULL "
+        "AND dataset_sha256 = %s",
+        (body["dataset_sha256"],),
+    )
+    assert sum(s["n"] for s in body["tenure_segments"]) == n
+    assert body["cramers_v_rule"] == 0.15 and body["tenure_bucket"] == 6
+    assert body["tenure0"]["rate"] == pytest.approx(body["tenure0"]["churned"] / body["tenure0"]["n"])
