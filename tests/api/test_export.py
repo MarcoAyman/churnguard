@@ -80,3 +80,17 @@ def test_export_refuses_without_a_run_project(console_reader, tmp_path, monkeypa
     with pytest.raises(export.NothingToExport):
         export.write_export(console_reader, out)
     assert [p.name for p in out.iterdir()] == ["keep.json"]
+
+
+def test_every_snapshot_path_can_be_committed():
+    """`runs/` in .gitignore (the pipeline's run folders) once also matched web/public/data/runs/."""
+    import subprocess
+
+    from churnguard.core.paths import REPO_ROOT
+
+    paths = [
+        f"web/public/data/{p}"
+        for p in ("meta.json", "runs/x.json", "replay/x.json", "lineage/1.json", "db/schema.json")
+    ]
+    found = subprocess.run(["git", "check-ignore", "--no-index", *paths], cwd=REPO_ROOT, capture_output=True, text=True)
+    assert found.stdout == "", f"git-ignored: {found.stdout}"

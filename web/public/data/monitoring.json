@@ -407,7 +407,11 @@
  },
  "reference": {
   "recall": 0.25,
-  "precision": 0.21428571428571427
+  "precision": 0.21428571428571427,
+  "n_samples": 159,
+  "n_churned": 12,
+  "flagged": 14,
+  "true_positives": 3
  },
  "heartbeat": {
   "completed": 25,

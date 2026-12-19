@@ -6,6 +6,8 @@ data/sim/
 
 # Run outputs
 runs/
+# ...but the console snapshot's run details (make export) are committed
+!web/public/data/runs/
 models/registry/
 mlartifacts/
 landing/

@@ -13,7 +13,8 @@
    "drift_alert": false,
    "max_psi": 0.06419706528817844,
    "max_psi_feature": "order_amount_hike_from_last_year",
-   "alerts_raised": 0
+   "alerts_raised": 0,
+   "model_version": "v3.0.0"
   },
   {
    "run_id": "20261216-091514_scoring_0f55c985",
@@ -28,7 +29,8 @@
    "drift_alert": false,
    "max_psi": 0.08706442487164295,
    "max_psi_feature": "tenure_months",
-   "alerts_raised": 0
+   "alerts_raised": 0,
+   "model_version": "v3.0.0"
   },
   {
    "run_id": "20261216-091538_scoring_4f4c0c06",
@@ -43,7 +45,8 @@
    "drift_alert": false,
    "max_psi": 0.07569169311042091,
    "max_psi_feature": "day_since_last_order",
-   "alerts_raised": 0
+   "alerts_raised": 0,
+   "model_version": "v3.0.0"
   },
   {
    "run_id": "20261216-091604_scoring_f1baa458",
@@ -58,7 +61,8 @@
    "drift_alert": false,
    "max_psi": 0.08924668075276176,
    "max_psi_feature": "tenure_months",
-   "alerts_raised": 0
+   "alerts_raised": 0,
+   "model_version": "v3.0.0"
   },
   {
    "run_id": "20261216-091630_scoring_3f860869",
@@ -73,7 +77,8 @@
    "drift_alert": true,
    "max_psi": 0.30187392328833185,
    "max_psi_feature": "tenure_months",
-   "alerts_raised": 1
+   "alerts_raised": 1,
+   "model_version": "v3.0.0"
   },
   {
    "run_id": "20261216-091656_scoring_0481a606",
@@ -88,7 +93,8 @@
    "drift_alert": true,
    "max_psi": 0.36454900937223034,
    "max_psi_feature": "tenure_months",
-   "alerts_raised": 1
+   "alerts_raised": 1,
+   "model_version": "v3.0.0"
   },
   {
    "run_id": "20261218-152643_scoring_4e9d291c",
@@ -103,7 +109,8 @@
    "drift_alert": true,
    "max_psi": 0.4477924972070477,
    "max_psi_feature": "tenure_months",
-   "alerts_raised": 1
+   "alerts_raised": 1,
+   "model_version": "v3.0.0"
   },
   {
    "run_id": "20261218-162125_scoring_ba70d8ba",
@@ -118,7 +125,8 @@
    "drift_alert": true,
    "max_psi": 0.5407634184974219,
    "max_psi_feature": "tenure_months",
-   "alerts_raised": 2
+   "alerts_raised": 2,
+   "model_version": "v3.0.1"
   },
   {
    "run_id": "20261218-165238_scoring_50b64a2c",
@@ -133,7 +141,8 @@
    "drift_alert": true,
    "max_psi": 0.6609371729008934,
    "max_psi_feature": "tenure_months",
-   "alerts_raised": 1
+   "alerts_raised": 1,
+   "model_version": "v3.0.2"
   }
  ]
 }

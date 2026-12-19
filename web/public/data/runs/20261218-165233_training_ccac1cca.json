@@ -1,0 +1,3083 @@
+{
+ "run": {
+  "run_id": "20261218-165233_training_ccac1cca",
+  "batch_run_id": "ccac1cca-8c49-49d5-a13d-2d10e4d69354",
+  "run_type": "training",
+  "status": "completed",
+  "started_at": "2026-12-18T16:52:33.191755+00:00",
+  "completed_at": "2026-12-18T16:52:37.767689+00:00",
+  "as_of_date": null,
+  "failed_stage": null,
+  "failed_step": null,
+  "is_project": true,
+  "project": {
+   "format": "churnguard.project/1",
+   "training": "20261218-165233_training_ccac1cca",
+   "labels": "20261218-165237_labels_b87ab107",
+   "scoring": "20261218-165238_scoring_50b64a2c",
+   "status": "completed",
+   "blocked_by": null
+  },
+  "request": null
+ },
+ "kind": "project",
+ "status": "completed",
+ "failed": null,
+ "linked": {
+  "training": "20261218-165233_training_ccac1cca",
+  "scoring": "20261218-165238_scoring_50b64a2c",
+  "labels": "20261218-165237_labels_b87ab107"
+ },
+ "stages": [
+  {
+   "name": "stage0-ingest",
+   "number": 0,
+   "state": "OK",
+   "run_id": "20261218-165233_training_ccac1cca",
+   "steps": [
+    {
+     "name": "check_file",
+     "status": "ok",
+     "detail": "data/raw/E_Commerce_Dataset.xlsx  555,610 bytes"
+    },
+    {
+     "name": "sha256",
+     "status": "ok",
+     "detail": "sha256 db70f1e3 = pinned"
+    },
+    {
+     "name": "read_sheet",
+     "status": "ok",
+     "detail": "E Comm  5,630 x 20"
+    },
+    {
+     "name": "profile",
+     "status": "ok",
+     "detail": "1,856 null cells in 7 columns, 948 churned"
+    },
+    {
+     "name": "write",
+     "status": "ok",
+     "detail": "raw.parquet, raw_profile.json"
+    }
+   ],
+   "inputs": [
+    "data/raw/E_Commerce_Dataset.xlsx                       sha256 db70...   from the raw dataset"
+   ],
+   "measures": [
+    {
+     "key": "rows",
+     "text": "5,630"
+    },
+    {
+     "key": "columns",
+     "text": "20"
+    },
+    {
+     "key": "bytes",
+     "text": "555,610"
+    },
+    {
+     "key": "churned",
+     "text": "948"
+    },
+    {
+     "key": "null_cells",
+     "text": "1,856"
+    },
+    {
+     "key": "null_columns",
+     "text": "7"
+    }
+   ],
+   "decisions": [],
+   "outputs": [
+    "stage0-ingest/raw.parquet                 5,630 x 20   sha256 5224...",
+    "stage0-ingest/raw_profile.json                         sha256 3868..."
+   ],
+   "handoff": [
+    "stage1-data_cleaning reads stage0-ingest/raw.parquet"
+   ],
+   "error": null,
+   "blocked_by": null,
+   "duration_ms": 343,
+   "warnings": [],
+   "will_read": [],
+   "will_write": [],
+   "duration_text": "0.3 s"
+  },
+  {
+   "name": "stage1-data_cleaning",
+   "number": 1,
+   "state": "WARN",
+   "run_id": "20261218-165233_training_ccac1cca",
+   "steps": [
+    {
+     "name": "schema",
+     "status": "ok",
+     "detail": "20 columns present"
+    },
+    {
+     "name": "inspect",
+     "status": "ok",
+     "detail": "5,630 rows, 0 duplicate ids"
+    },
+    {
+     "name": "dedupe_id",
+     "status": "ok",
+     "detail": "0 removed"
+    },
+    {
+     "name": "aliases",
+     "status": "ok",
+     "detail": "2,924 values mapped (CC 273, Cash on Delivery 149, Phone 1,231, Mobile Phone 1,271)"
+    },
+    {
+     "name": "clip",
+     "status": "ok",
+     "detail": "0 values clipped in 12 columns"
+    },
+    {
+     "name": "reject",
+     "status": "ok",
+     "detail": "0 rows rejected (max 1%)"
+    },
+    {
+     "name": "canonical",
+     "status": "ok",
+     "detail": "20 columns, numeric scales applied, 557 exact pairs"
+    },
+    {
+     "name": "validate",
+     "status": "ok",
+     "detail": "contract rules pass"
+    },
+    {
+     "name": "families",
+     "status": "ok",
+     "detail": "1,471 families (127 of 2, 1,344 of 4); 2,815 copy links, 1,319 near links, 25 any-offset links"
+    },
+    {
+     "name": "dedupe_families",
+     "status": "ok",
+     "detail": "4,159 copies removed, 1,471 kept; 0 exact pairs remain"
+    },
+    {
+     "name": "split",
+     "status": "ok",
+     "detail": "1,029 / 221 / 221 (seed 42, stratified on churn)"
+    },
+    {
+     "name": "load",
+     "status": "ok",
+     "detail": "training_rows verified (1,471 rows)"
+    }
+   ],
+   "inputs": [
+    "stage0-ingest/raw.parquet                 5,630 x 20   sha256 5224...   from stage0-ingest"
+   ],
+   "measures": [
+    {
+     "key": "rows_in",
+     "text": "5,630"
+    },
+    {
+     "key": "aliases_mapped",
+     "text": "2,924"
+    },
+    {
+     "key": "rejected",
+     "text": "0"
+    },
+    {
+     "key": "families",
+     "text": "1,471"
+    },
+    {
+     "key": "copies_removed",
+     "text": "4,159"
+    },
+    {
+     "key": "exact_copies_removed",
+     "text": "279"
+    },
+    {
+     "key": "exact_pairs_all",
+     "text": "557"
+    },
+    {
+     "key": "exact_pairs_kept",
+     "text": "0"
+    },
+    {
+     "key": "near_pairs_kept",
+     "text": "10"
+    },
+    {
+     "key": "cross_split_pairs",
+     "text": "4"
+    },
+    {
+     "key": "rows_out",
+     "text": "1,471"
+    },
+    {
+     "key": "train_rows",
+     "text": "1,029"
+    },
+    {
+     "key": "val_rows",
+     "text": "221"
+    },
+    {
+     "key": "test_rows",
+     "text": "221"
+    },
+    {
+     "key": "churn_rate",
+     "text": "0.1618"
+    }
+   ],
+   "decisions": [
+    "duplicate families: one_per_family (4159 copies in 1471 families)"
+   ],
+   "outputs": [
+    "stage1-data_cleaning/clean.parquet        1,471 x 21   sha256 4cf8...",
+    "stage1-data_cleaning/duplicate_families.csv 4,159 x 6    sha256 da03...",
+    "stage1-data_cleaning/split_summary.csv    3 x 7        sha256 9899...",
+    "stage1-data_cleaning/cleaning_steps.csv   19 x 5       sha256 aeb8...",
+    "stage1-data_cleaning/cleaning_report.json              sha256 5fc0...",
+    "training_rows verified (1,471 rows)"
+   ],
+   "handoff": [
+    "stage2-eda reads training_rows (split = train, 1,029 rows)"
+   ],
+   "error": null,
+   "blocked_by": null,
+   "duration_ms": 1807,
+   "warnings": [
+    "duplicate-customer leak: 4,159 copies removed, 1,471 customers kept; 0 exact pairs remain"
+   ],
+   "will_read": [],
+   "will_write": [],
+   "duration_text": "1.8 s"
+  },
+  {
+   "name": "stage2-eda",
+   "number": 2,
+   "state": "OK",
+   "run_id": "20261218-165233_training_ccac1cca",
+   "steps": [
+    {
+     "name": "sanity",
+     "status": "ok",
+     "detail": "1,029 rows, 442 null cells, 0 duplicate ids"
+    },
+    {
+     "name": "class_balance",
+     "status": "ok",
+     "detail": "churn 16.1%, ratio 5.20:1 (heavy)"
+    },
+    {
+     "name": "numeric_tests",
+     "status": "ok",
+     "detail": "11 features, strongest tenure_months d -1.03"
+    },
+    {
+     "name": "categorical_tests",
+     "status": "ok",
+     "detail": "7 features, strongest complain V 0.223"
+    },
+    {
+     "name": "correlation_vif",
+     "status": "ok",
+     "detail": "listwise sample 587, max VIF order_count 2.35"
+    },
+    {
+     "name": "cohorts",
+     "status": "ok",
+     "detail": "12 cohort levels, 1 hotspots"
+    },
+    {
+     "name": "drop_candidates",
+     "status": "ok",
+     "detail": "8 candidates (kept for the model; stage 3 records the decision)"
+    },
+    {
+     "name": "publish",
+     "status": "ok",
+     "detail": "feature_stats +18"
+    }
+   ],
+   "inputs": [
+    "training_rows (split = train) 1,029 rows   from stage1-data_cleaning"
+   ],
+   "measures": [
+    {
+     "key": "rows",
+     "text": "1,029"
+    },
+    {
+     "key": "churn_rate",
+     "text": "0.1613"
+    },
+    {
+     "key": "imbalance_ratio",
+     "text": "5.1988"
+    },
+    {
+     "key": "correlation_sample_size",
+     "text": "587"
+    },
+    {
+     "key": "strongest_pair_r",
+     "text": "0.7227"
+    },
+    {
+     "key": "max_vif",
+     "text": "2.3538"
+    },
+    {
+     "key": "drop_candidates",
+     "text": "8"
+    },
+    {
+     "key": "complain_cramers_v",
+     "text": "0.2227"
+    }
+   ],
+   "decisions": [],
+   "outputs": [
+    "stage2-eda/numeric_tests.csv              11 x 19      sha256 8682...",
+    "stage2-eda/class_balance.json                          sha256 952c...",
+    "stage2-eda/categorical_tests.csv          7 x 12       sha256 153e...",
+    "stage2-eda/category_churn_rates.csv       22 x 7       sha256 7365...",
+    "stage2-eda/correlation_matrix.csv         11 x 12      sha256 1c0e...",
+    "stage2-eda/vif.csv                        11 x 3       sha256 546e...",
+    "stage2-eda/cohorts.csv                    12 x 7       sha256 7480...",
+    "stage2-eda/drop_candidates.csv            8 x 6        sha256 6dbb...",
+    "feature_stats +18"
+   ],
+   "handoff": [
+    "stage3-feature_engineering reads training_rows (all splits), stage2-eda/categorical_tests.csv, stage2-eda/drop_candidates.csv"
+   ],
+   "error": null,
+   "blocked_by": null,
+   "duration_ms": 87,
+   "warnings": [],
+   "will_read": [],
+   "will_write": [],
+   "duration_text": "<0.1 s"
+  },
+  {
+   "name": "stage3-feature_engineering",
+   "number": 3,
+   "state": "OK",
+   "run_id": "20261218-165233_training_ccac1cca",
+   "steps": [
+    {
+     "name": "decide",
+     "status": "ok",
+     "detail": "35 decisions: 3 target encode, 3 one hot, 1 passthrough, 11 scale, 17 engineered"
+    },
+    {
+     "name": "impute_fit",
+     "status": "ok",
+     "detail": "medians from train: tenure 8, warehouse 13, hour 2, hike 14, order_count 1, day_since 3"
+    },
+    {
+     "name": "engineer_fit",
+     "status": "ok",
+     "detail": "complain rates 0.110 / 0.296, warehouse log median 2.639, address cap 9.5"
+    },
+    {
+     "name": "transform",
+     "status": "ok",
+     "detail": "3 splits x 32 engineered columns"
+    },
+    {
+     "name": "preprocess_fit",
+     "status": "ok",
+     "detail": "38 inputs (12 numeric, 17 engineered, 9 one hot)"
+    },
+    {
+     "name": "check_inputs",
+     "status": "ok",
+     "detail": "38 names = golden, all finite, X_train sha256 2d96a99b... = pinned"
+    },
+    {
+     "name": "test_features",
+     "status": "ok",
+     "detail": "17 engineered features tested on train, constant: order_value_declining_flag"
+    },
+    {
+     "name": "save_bundle",
+     "status": "ok",
+     "detail": "feature_bundle.json reloads to identical bytes"
+    },
+    {
+     "name": "publish",
+     "status": "ok",
+     "detail": "feature_stats 18 decisions updated, +17 engineered"
+    }
+   ],
+   "inputs": [
+    "training_rows (split = train) 1,029 rows   from stage1-data_cleaning",
+    "training_rows (split = val) 221 rows   from stage1-data_cleaning",
+    "training_rows (split = test) 221 rows   from stage1-data_cleaning",
+    "stage2-eda/categorical_tests.csv          7 x 12       sha256 153e...   from stage2-eda",
+    "stage2-eda/numeric_tests.csv              11 x 19      sha256 8682...   from stage2-eda",
+    "stage2-eda/drop_candidates.csv            8 x 6        sha256 6dbb...   from stage2-eda"
+   ],
+   "measures": [
+    {
+     "key": "inputs",
+     "text": "38"
+    },
+    {
+     "key": "engineered",
+     "text": "17"
+    },
+    {
+     "key": "train_rows",
+     "text": "1,029"
+    },
+    {
+     "key": "val_rows",
+     "text": "221"
+    },
+    {
+     "key": "test_rows",
+     "text": "221"
+    },
+    {
+     "key": "x_train_sha16",
+     "text": "2d96a99b471e476f"
+    },
+    {
+     "key": "complain_rate_0",
+     "text": "0.1101"
+    },
+    {
+     "key": "complain_rate_1",
+     "text": "0.2958"
+    }
+   ],
+   "decisions": [],
+   "outputs": [
+    "stage3-feature_engineering/model_inputs_train.parquet 1,029 x 40   sha256 6d38...",
+    "stage3-feature_engineering/decisions.csv  35 x 7       sha256 62c3...",
+    "stage3-feature_engineering/engineered_train.parquet 1,029 x 34   sha256 1bea...",
+    "stage3-feature_engineering/engineered_val.parquet 221 x 34     sha256 0bb3...",
+    "stage3-feature_engineering/engineered_test.parquet 221 x 34     sha256 3d5b...",
+    "stage3-feature_engineering/model_inputs_val.parquet 221 x 40     sha256 4fb6...",
+    "stage3-feature_engineering/model_inputs_test.parquet 221 x 40     sha256 c820...",
+    "stage3-feature_engineering/engineered_feature_tests.csv 17 x 11      sha256 8c7e...",
+    "stage3-feature_engineering/feature_dictionary.csv 17 x 6       sha256 5f72...",
+    "stage3-feature_engineering/feature_bundle.json              sha256 feda...",
+    "stage3-feature_engineering/feature_set.json              sha256 283a...",
+    "stage3-feature_engineering/fitted_transforms.json              sha256 2e14...",
+    "feature_stats +35"
+   ],
+   "handoff": [
+    "stage4-training reads stage3-feature_engineering/model_inputs_train.parquet, model_inputs_val.parquet, feature_set.json, feature_bundle.json"
+   ],
+   "error": null,
+   "blocked_by": null,
+   "duration_ms": 149,
+   "warnings": [],
+   "will_read": [],
+   "will_write": [],
+   "duration_text": "0.1 s"
+  },
+  {
+   "name": "stage4-training",
+   "number": 4,
+   "state": "OK",
+   "run_id": "20261218-165233_training_ccac1cca",
+   "steps": [
+    {
+     "name": "scale_pos_weight",
+     "status": "ok",
+     "detail": "5.20 (863 stay / 166 churn)"
+    },
+    {
+     "name": "hyperparameters",
+     "status": "ok",
+     "detail": "frozen v1 params (max_depth 7, 222 trees), version v3.0.2"
+    },
+    {
+     "name": "fit",
+     "status": "ok",
+     "detail": "222 trees, model.ubj sha256 0db9bf02..."
+    },
+    {
+     "name": "predict",
+     "status": "ok",
+     "detail": "train AUC 0.9974, val AUC 0.9113"
+    },
+    {
+     "name": "threshold",
+     "status": "ok",
+     "detail": "0.3802 (recall_target_and_precision_floor)"
+    },
+    {
+     "name": "threshold_curve",
+     "status": "ok",
+     "detail": "221 thresholds on val"
+    },
+    {
+     "name": "medium_floor",
+     "status": "ok",
+     "detail": "0.2302"
+    },
+    {
+     "name": "val_metrics",
+     "status": "ok",
+     "detail": "val AUC 0.911, recall 0.806, precision 0.604"
+    },
+    {
+     "name": "shap_global",
+     "status": "ok",
+     "detail": "top: tenure_months 0.887, complain_risk 0.573, address_per_tenure_ratio 0.520"
+    },
+    {
+     "name": "reference_scores",
+     "status": "ok",
+     "detail": "train_out_of_fold 37 flagged of 702; val 4 flagged of 151"
+    },
+    {
+     "name": "reference_profile",
+     "status": "ok",
+     "detail": "18 columns on 891 train rows with both gate fields + __score__ (853 scoreable out-of-sample rows, mean 0.0898, flagged 41 = 4.8%)"
+    },
+    {
+     "name": "mlflow_log",
+     "status": "ok",
+     "detail": "logged run bc9bdf3d"
+    }
+   ],
+   "inputs": [
+    "stage3-feature_engineering/model_inputs_train.parquet 1,029 x 40   sha256 6d38...   from stage3-feature_engineering",
+    "stage3-feature_engineering/model_inputs_val.parquet 221 x 40     sha256 4fb6...   from stage3-feature_engineering",
+    "stage3-feature_engineering/feature_set.json              sha256 283a...   from stage3-feature_engineering",
+    "stage3-feature_engineering/feature_bundle.json              sha256 feda...   from stage3-feature_engineering",
+    "training_rows (split = train) 1,029 rows   from stage1-data_cleaning",
+    "training_rows (split = val) 221 rows   from stage1-data_cleaning"
+   ],
+   "measures": [
+    {
+     "key": "scale_pos_weight",
+     "text": "5.1988"
+    },
+    {
+     "key": "threshold",
+     "text": "0.3802"
+    },
+    {
+     "key": "medium_floor",
+     "text": "0.2302"
+    },
+    {
+     "key": "train_auc",
+     "text": "0.9974"
+    },
+    {
+     "key": "val_auc",
+     "text": "0.9113"
+    },
+    {
+     "key": "val_recall",
+     "text": "0.8056"
+    },
+    {
+     "key": "val_precision",
+     "text": "0.6042"
+    },
+    {
+     "key": "val_pr_auc",
+     "text": "0.7861"
+    },
+    {
+     "key": "val_brier",
+     "text": "0.0791"
+    },
+    {
+     "key": "auc_gap",
+     "text": "0.0861"
+    },
+    {
+     "key": "n_trees",
+     "text": "222"
+    }
+   ],
+   "decisions": [],
+   "outputs": [
+    "stage4-training/model.ubj                              sha256 0db9...",
+    "stage4-training/params.json                            sha256 e61f...",
+    "stage4-training/threshold_curve.csv       221 x 6      sha256 bd20...",
+    "stage4-training/thresholds.json                        sha256 a2aa...",
+    "stage4-training/train_val_metrics.json                 sha256 d37f...",
+    "stage4-training/val_predictions.parquet   221 x 5      sha256 f171...",
+    "stage4-training/shap_summary.json                      sha256 439d...",
+    "stage4-training/reference_scores.parquet  853 x 4      sha256 ed15...",
+    "stage4-training/reference_profile.json                 sha256 d8ce...",
+    "stage4-training/mlflow_run.json                        sha256 72f0..."
+   ],
+   "handoff": [
+    "stage5-evaluation_registry reads stage4-training/ (all files), model_inputs_test.parquet"
+   ],
+   "error": null,
+   "blocked_by": null,
+   "duration_ms": 1744,
+   "warnings": [],
+   "will_read": [],
+   "will_write": [],
+   "duration_text": "1.7 s"
+  },
+  {
+   "name": "stage5-evaluation_registry",
+   "number": 5,
+   "state": "WARN",
+   "run_id": "20261218-165233_training_ccac1cca",
+   "steps": [
+    {
+     "name": "gates",
+     "status": "ok",
+     "detail": "AUC 0.911 >= 0.85, recall 0.806 >= 0.80, precision 0.604 >= 0.60: pass"
+    },
+    {
+     "name": "test_once",
+     "status": "ok",
+     "detail": "test AUC 0.871, recall 0.694, precision 0.500 (one look)"
+    },
+    {
+     "name": "cost",
+     "status": "ok",
+     "detail": "test 2,025 EUR vs 5,400 EUR if nobody is flagged"
+    },
+    {
+     "name": "fairness",
+     "status": "ok",
+     "detail": "5 levels in 2 groups on test"
+    },
+    {
+     "name": "golden_check",
+     "status": "ok",
+     "detail": "33 values = tests/golden/v3.0.2"
+    },
+    {
+     "name": "registry_copy",
+     "status": "skipped",
+     "detail": "same sha256 as registered v3.0.2; 7 registry files and row verified"
+    },
+    {
+     "name": "register",
+     "status": "skipped",
+     "detail": "v3.0.2 already registered (production)"
+    },
+    {
+     "name": "model_card",
+     "status": "ok",
+     "detail": "model_card.md"
+    },
+    {
+     "name": "finish",
+     "status": "ok",
+     "detail": "test metrics logged to MLflow run bc9bdf3d"
+    }
+   ],
+   "inputs": [
+    "stage4-training/train_val_metrics.json                 sha256 d37f...   from stage4-training",
+    "stage4-training/thresholds.json                        sha256 a2aa...   from stage4-training",
+    "stage4-training/model.ubj                              sha256 0db9...   from stage4-training",
+    "stage3-feature_engineering/model_inputs_test.parquet 221 x 40     sha256 c820...   from stage3-feature_engineering",
+    "stage3-feature_engineering/feature_set.json              sha256 283a...   from stage3-feature_engineering",
+    "training_rows (split = test) 221 rows   from stage1-data_cleaning",
+    "stage1-data_cleaning/cleaning_report.json              sha256 5fc0...   from stage1-data_cleaning",
+    "stage4-training/shap_summary.json                      sha256 439d...   from stage4-training",
+    "training_rows (split = train) 1,029 rows   from stage1-data_cleaning",
+    "training_rows (split = val) 221 rows   from stage1-data_cleaning",
+    "training_rows (split = test) 221 rows   from stage1-data_cleaning",
+    "stage3-feature_engineering/engineered_feature_tests.csv 17 x 11      sha256 8c7e...   from stage3-feature_engineering",
+    "training_rows (split = train) 1,029 rows   from stage1-data_cleaning",
+    "training_rows (split = val) 221 rows   from stage1-data_cleaning",
+    "training_rows (split = test) 221 rows   from stage1-data_cleaning"
+   ],
+   "measures": [
+    {
+     "key": "test_auc",
+     "text": "0.871"
+    },
+    {
+     "key": "test_recall",
+     "text": "0.6944"
+    },
+    {
+     "key": "test_precision",
+     "text": "0.5"
+    },
+    {
+     "key": "test_cost_eur",
+     "text": "2,025"
+    },
+    {
+     "key": "test_looks",
+     "text": "1"
+    },
+    {
+     "key": "gates_passed",
+     "text": "True"
+    },
+    {
+     "key": "registered_stage",
+     "text": "production"
+    }
+   ],
+   "decisions": [],
+   "outputs": [
+    "stage5-evaluation_registry/gate_results.json              sha256 c2d6...",
+    "stage5-evaluation_registry/test_predictions.parquet 221 x 6      sha256 6557...",
+    "stage5-evaluation_registry/test_metrics.json              sha256 2a79...",
+    "stage5-evaluation_registry/cost_report.csv 8 x 6        sha256 de04...",
+    "stage5-evaluation_registry/fairness.csv   5 x 7        sha256 116b...",
+    "stage5-evaluation_registry/golden_check.json              sha256 63e0...",
+    "stage5-evaluation_registry/metrics.json                sha256 bac4...",
+    "stage5-evaluation_registry/model_card.md               sha256 2a25..."
+   ],
+   "handoff": [
+    "stage6-batch_scoring reads model_versions (production), models/registry/v3.0.2/"
+   ],
+   "error": null,
+   "blocked_by": null,
+   "duration_ms": 387,
+   "warnings": [
+    "train-val AUC gap 0.086 >= 0.05 (a WARN, not a gate)"
+   ],
+   "will_read": [],
+   "will_write": [],
+   "duration_text": "0.4 s"
+  },
+  {
+   "name": "stage6-batch_scoring",
+   "number": 6,
+   "state": "OK",
+   "run_id": "20261218-165238_scoring_50b64a2c",
+   "steps": [
+    {
+     "name": "land",
+     "status": "ok",
+     "detail": "customers_2027-09-16.csv   676 rows   sha256 976b..."
+    },
+    {
+     "name": "validate",
+     "status": "ok",
+     "detail": "19 columns present, 0 extra; 13 rows fail the contract"
+    },
+    {
+     "name": "quarantine",
+     "status": "ok",
+     "detail": "13 rows quarantined: city_tier range 5, satisfaction_score range 4, tenure_months range 4"
+    },
+    {
+     "name": "load",
+     "status": "ok",
+     "detail": "663 customers upserted (108 new, 555 updated); 55 onboarding"
+    },
+    {
+     "name": "select_model",
+     "status": "ok",
+     "detail": "production v3.0.2, 3 file hashes verified"
+    },
+    {
+     "name": "eligibility",
+     "status": "ok",
+     "detail": "608 eligible; 55 onboarding; 0 cooldown"
+    },
+    {
+     "name": "score",
+     "status": "ok",
+     "detail": "608 scored in 2 chunks, top-3 SHAP reasons each"
+    },
+    {
+     "name": "write",
+     "status": "ok",
+     "detail": "predictions +608, quarantine_rows +13; file moved to landing/processed/20261218-165238_scoring_50b64a2c/"
+    }
+   ],
+   "inputs": [
+    "landing/incoming/customers_2027-09-16.csv 676 x 19     sha256 976b...   from the landing folder (simulator or file drop)",
+    "model_versions (stage = production) 1 rows   from stage5-evaluation_registry",
+    "models/registry/v3.0.2/model.ubj                       sha256 0db9...   from stage5-evaluation_registry (registry copy)",
+    "models/registry/v3.0.2/feature_bundle.json              sha256 feda...   from stage5-evaluation_registry (registry copy)",
+    "models/registry/v3.0.2/reference_profile.json              sha256 d8ce...   from stage5-evaluation_registry (registry copy)"
+   ],
+   "measures": [
+    {
+     "key": "rows_received",
+     "text": "676"
+    },
+    {
+     "key": "rows_quarantined",
+     "text": "13"
+    },
+    {
+     "key": "rows_loaded",
+     "text": "663"
+    },
+    {
+     "key": "quarantine_rate",
+     "text": "0.0192"
+    },
+    {
+     "key": "customers_new",
+     "text": "108"
+    },
+    {
+     "key": "customers_updated",
+     "text": "555"
+    },
+    {
+     "key": "eligible",
+     "text": "608"
+    },
+    {
+     "key": "onboarding",
+     "text": "55"
+    },
+    {
+     "key": "cooldown_skipped",
+     "text": "0"
+    },
+    {
+     "key": "scored",
+     "text": "608"
+    },
+    {
+     "key": "high",
+     "text": "40"
+    },
+    {
+     "key": "medium",
+     "text": "44"
+    },
+    {
+     "key": "low",
+     "text": "524"
+    },
+    {
+     "key": "mean_probability",
+     "text": "0.1081"
+    },
+    {
+     "key": "flagged_share",
+     "text": "0.0658"
+    }
+   ],
+   "decisions": [
+    "tiers: computed by tier_of() in SQL (threshold 0.38017091155052185, medium floor 0.23017091155052186)"
+   ],
+   "outputs": [
+    "stage6-batch_scoring/predictions.csv      608 x 8      sha256 08a9...",
+    "stage6-batch_scoring/landing_receipt.json              sha256 4a39...",
+    "stage6-batch_scoring/contract_report.json              sha256 6e5a...",
+    "stage6-batch_scoring/load_summary.json                 sha256 c07d...",
+    "stage6-batch_scoring/eligibility.json                  sha256 0436...",
+    "stage6-batch_scoring/model_used.json                   sha256 4a28...",
+    "stage6-batch_scoring/quarantine_rows.csv  13 x 3       sha256 0cfd...",
+    "stage6-batch_scoring/score_summary.json                sha256 d27b...",
+    "predictions +608",
+    "quarantine_rows +13",
+    "customers +663",
+    "landing/processed/20261218-165238_scoring_50b64a2c/customers_2027-09-16.csv (moved)"
+   ],
+   "handoff": [
+    "stage7-monitoring reads predictions (this run), stage6-batch_scoring/contract_report.json, stage6-batch_scoring/model_used.json, models/registry/v3.0.2/reference_profile.json"
+   ],
+   "error": null,
+   "blocked_by": null,
+   "duration_ms": 406,
+   "warnings": [],
+   "will_read": [],
+   "will_write": [],
+   "duration_text": "0.4 s"
+  },
+  {
+   "name": "stage7-monitoring",
+   "number": 7,
+   "state": "CRITICAL",
+   "run_id": "20261218-165238_scoring_50b64a2c",
+   "steps": [
+    {
+     "name": "drift_data",
+     "status": "ok",
+     "detail": "18 inputs: 1 critical, 0 warning; max PSI tenure_months 0.661"
+    },
+    {
+     "name": "drift_schema",
+     "status": "ok",
+     "detail": "quarantine rate 1.9% (none); unseen share max 0.0% (none); 0 columns added"
+    },
+    {
+     "name": "drift_prediction",
+     "status": "ok",
+     "detail": "score PSI 0.036 (none); flagged share 6.6% vs 4.8% (1.37x, none)"
+    },
+    {
+     "name": "alert",
+     "status": "ok",
+     "detail": "1 alert: A4 critical"
+    }
+   ],
+   "inputs": [
+    "stage6-batch_scoring/model_used.json                   sha256 4a28...   from stage6-batch_scoring",
+    "stage6-batch_scoring/contract_report.json              sha256 6e5a...   from stage6-batch_scoring",
+    "models/registry/v3.0.2/reference_profile.json              sha256 d8ce...   from stage5-evaluation_registry (registry copy)",
+    "customers (last_seen_run_id = this run) 663 rows   from stage6-batch_scoring",
+    "predictions (batch_run_id = this run) 608 rows   from stage6-batch_scoring"
+   ],
+   "measures": [
+    {
+     "key": "max_psi",
+     "text": "0.6609"
+    },
+    {
+     "key": "max_psi_feature",
+     "text": "tenure_months"
+    },
+    {
+     "key": "features_warning",
+     "text": "0"
+    },
+    {
+     "key": "features_critical",
+     "text": "1"
+    },
+    {
+     "key": "quarantine_rate",
+     "text": "0.0192"
+    },
+    {
+     "key": "unseen_share_max",
+     "text": "0"
+    },
+    {
+     "key": "score_psi",
+     "text": "0.0364"
+    },
+    {
+     "key": "score_psi_status",
+     "text": "none"
+    },
+    {
+     "key": "flagged_share",
+     "text": "0.0658"
+    },
+    {
+     "key": "flagged_share_reference",
+     "text": "0.0481"
+    },
+    {
+     "key": "mean_probability",
+     "text": "0.1081"
+    },
+    {
+     "key": "alerts",
+     "text": "1"
+    }
+   ],
+   "decisions": [
+    "bands: read from config/pipeline.yaml: stage7-monitoring (psi {'warning': 0.1, 'critical': 0.2})"
+   ],
+   "outputs": [
+    "stage7-monitoring/data_drift.csv          18 x 7       sha256 7e2f...",
+    "stage7-monitoring/alerts.json                          sha256 4825...",
+    "stage7-monitoring/schema_drift.csv                     sha256 a2ce...",
+    "stage7-monitoring/prediction_drift.json                sha256 147f...",
+    "monitor_results +34"
+   ],
+   "handoff": [
+    "stage8-reporting reads stage7-monitoring/alerts.json, stage7-monitoring/prediction_drift.json, v_top_at_risk, v_churn_trend"
+   ],
+   "error": null,
+   "blocked_by": null,
+   "duration_ms": 34,
+   "warnings": [
+    "A4 critical: tenure_months PSI 0.661 > 0.2"
+   ],
+   "will_read": [],
+   "will_write": [],
+   "duration_text": "<0.1 s"
+  },
+  {
+   "name": "stage8-reporting",
+   "number": 8,
+   "state": "OK",
+   "run_id": "20261218-165238_scoring_50b64a2c",
+   "steps": [
+    {
+     "name": "top20",
+     "status": "ok",
+     "detail": "20 customers: 20 HIGH, 0 MEDIUM"
+    },
+    {
+     "name": "offers",
+     "status": "ok",
+     "detail": "8 rules loaded; R01 18, R03 1, R98 1"
+    },
+    {
+     "name": "call_list",
+     "status": "ok",
+     "detail": "84 customers to call; expected loss 5,712 EUR (assumption: probability x 150 EUR)"
+    },
+    {
+     "name": "campaign_sizes",
+     "status": "ok",
+     "detail": "4 actions; total offer cost 56 EUR (assumption, config/offers.yaml)"
+    },
+    {
+     "name": "onboarding_list",
+     "status": "ok",
+     "detail": "55 ONBOARDING customers: R02 Welcome call in week 1 plus a first-order guide"
+    },
+    {
+     "name": "run_report",
+     "status": "ok",
+     "detail": "run_report.md: 2 stage blocks, 1 alert"
+    },
+    {
+     "name": "finish",
+     "status": "ok",
+     "detail": "exit code 2: alerts raised (the runner closes the run)"
+    }
+   ],
+   "inputs": [
+    "stage7-monitoring/alerts.json                          sha256 4825...   from stage7-monitoring",
+    "stage7-monitoring/prediction_drift.json                sha256 147f...   from stage7-monitoring",
+    "config/offers.yaml                                     sha256 7de8...   from config",
+    "v_top_at_risk 20 rows   from database view",
+    "v_customer_latest_risk (risk_tier IN (HIGH, MEDIUM)) 84 rows   from database view",
+    "v_customer_latest_risk (risk_tier = ONBOARDING) 55 rows   from database view",
+    "v_churn_trend 8 rows   from database view",
+    "v_cohort_performance 8 rows   from database view"
+   ],
+   "measures": [
+    {
+     "key": "top20",
+     "text": "20"
+    },
+    {
+     "key": "high",
+     "text": "40"
+    },
+    {
+     "key": "medium",
+     "text": "44"
+    },
+    {
+     "key": "high_share_of_call_list",
+     "text": "0.4762"
+    },
+    {
+     "key": "call_list",
+     "text": "84"
+    },
+    {
+     "key": "expected_loss_eur",
+     "text": "5,711.81"
+    },
+    {
+     "key": "actions",
+     "text": "4"
+    },
+    {
+     "key": "total_offer_cost_eur",
+     "text": "56"
+    },
+    {
+     "key": "onboarding",
+     "text": "55"
+    },
+    {
+     "key": "alerts",
+     "text": "1"
+    },
+    {
+     "key": "exit_code",
+     "text": "2"
+    }
+   ],
+   "decisions": [
+    "offers: chosen at display time; never stored (the CSVs are labelled snapshots)"
+   ],
+   "outputs": [
+    "stage8-reporting/run_report.md                         sha256 7f29...",
+    "stage8-reporting/top20_at_risk.csv        20 x 12      sha256 3444...",
+    "stage8-reporting/call_list.csv            84 x 14      sha256 3404...",
+    "stage8-reporting/campaign_sizes.csv                    sha256 57df...",
+    "stage8-reporting/onboarding_list.csv                   sha256 14a2..."
+   ],
+   "handoff": [],
+   "error": null,
+   "blocked_by": null,
+   "duration_ms": 36,
+   "warnings": [],
+   "will_read": [],
+   "will_write": [],
+   "duration_text": "<0.1 s"
+  }
+ ],
+ "labels": [
+  {
+   "name": "stage7-monitoring",
+   "number": 7,
+   "state": "OK",
+   "run_id": "20261218-165237_labels_b87ab107",
+   "steps": [
+    {
+     "name": "land_outcomes",
+     "status": "ok",
+     "detail": "outcomes_2027-09-16.csv   663 rows   sha256 7dcf..."
+    },
+    {
+     "name": "validate_outcomes",
+     "status": "ok",
+     "detail": "3 columns present; 0 rows fail the contract"
+    },
+    {
+     "name": "labels",
+     "status": "ok",
+     "detail": "663 windows: 608 linked, 55 unlinked; 663 loaded, 0 skipped; 108 customers deactivated"
+    },
+    {
+     "name": "performance",
+     "status": "ok",
+     "detail": "1 cohort graded: runs/20261218-162125_scoring_ba70d8ba/ recall 0.302 (none), precision 0.32 (none), 53 churners"
+    },
+    {
+     "name": "alert",
+     "status": "ok",
+     "detail": "no alerts"
+    }
+   ],
+   "inputs": [
+    "landing/incoming/outcomes_2027-09-16.csv  663 x 3      sha256 7dcf...   from the landing folder (simulator or file drop)"
+   ],
+   "measures": [
+    {
+     "key": "rows_received",
+     "text": "663"
+    },
+    {
+     "key": "rows_quarantined",
+     "text": "0"
+    },
+    {
+     "key": "linked",
+     "text": "608"
+    },
+    {
+     "key": "unlinked",
+     "text": "55"
+    },
+    {
+     "key": "outcomes_loaded",
+     "text": "663"
+    },
+    {
+     "key": "outcomes_skipped",
+     "text": "0"
+    },
+    {
+     "key": "deactivated",
+     "text": "108"
+    },
+    {
+     "key": "cohorts_graded",
+     "text": "1"
+    },
+    {
+     "key": "alerts",
+     "text": "0"
+    }
+   ],
+   "decisions": [
+    "label window: 30 days from the prediction as_of, or before observed_through when unlinked (608 linked, 55 unlinked)"
+   ],
+   "outputs": [
+    "stage7-monitoring/outcomes_loaded.csv                  sha256 45a2...",
+    "stage7-monitoring/alerts.json                          sha256 3751...",
+    "stage7-monitoring/outcomes_receipt.json                sha256 fd95...",
+    "stage7-monitoring/outcomes_contract_report.json              sha256 e476...",
+    "stage7-monitoring/cohort_performance.csv               sha256 585c...",
+    "customer_outcomes +663",
+    "monitor_results +7",
+    "customers +108",
+    "quarantine_rows",
+    "landing/processed/20261218-165237_labels_b87ab107/outcomes_2027-09-16.csv (moved)"
+   ],
+   "handoff": [
+    "stage8-reporting reads stage7-monitoring/alerts.json, stage7-monitoring/cohort_performance.csv, v_cohort_performance, v_churn_trend"
+   ],
+   "error": null,
+   "blocked_by": null,
+   "duration_ms": 163,
+   "warnings": [],
+   "will_read": [],
+   "will_write": [],
+   "duration_text": "0.2 s"
+  },
+  {
+   "name": "stage8-reporting",
+   "number": 8,
+   "state": "OK",
+   "run_id": "20261218-165237_labels_b87ab107",
+   "steps": [
+    {
+     "name": "run_report",
+     "status": "ok",
+     "detail": "run_report.md: 1 stage blocks, 0 alerts"
+    },
+    {
+     "name": "finish",
+     "status": "ok",
+     "detail": "exit code 0: no alerts (the runner closes the run)"
+    }
+   ],
+   "inputs": [
+    "stage7-monitoring/alerts.json                          sha256 3751...   from stage7-monitoring",
+    "v_churn_trend 8 rows   from database view",
+    "stage7-monitoring/cohort_performance.csv               sha256 585c...   from stage7-monitoring"
+   ],
+   "measures": [
+    {
+     "key": "cohorts_graded",
+     "text": "1"
+    },
+    {
+     "key": "alerts",
+     "text": "0"
+    },
+    {
+     "key": "exit_code",
+     "text": "0"
+    }
+   ],
+   "decisions": [
+    "offers: chosen at display time; never stored (the CSVs are labelled snapshots)"
+   ],
+   "outputs": [
+    "stage8-reporting/run_report.md                         sha256 54c7..."
+   ],
+   "handoff": [],
+   "error": null,
+   "blocked_by": null,
+   "duration_ms": 9,
+   "warnings": [],
+   "will_read": [],
+   "will_write": [],
+   "duration_text": "<0.1 s"
+  }
+ ],
+ "drawers": {
+  "20261218-165233_training_ccac1cca/stage0-ingest": {
+   "run_id": "20261218-165233_training_ccac1cca",
+   "stage": "stage0-ingest",
+   "decisions": [],
+   "checks": [],
+   "changed": [],
+   "preview": {
+    "path": "stage0-ingest/raw.parquet",
+    "kind": "withheld",
+    "columns": [
+     "CustomerID",
+     "Churn",
+     "Tenure",
+     "PreferredLoginDevice",
+     "CityTier",
+     "WarehouseToHome",
+     "PreferredPaymentMode",
+     "Gender",
+     "HourSpendOnApp",
+     "NumberOfDeviceRegistered",
+     "PreferedOrderCat",
+     "SatisfactionScore",
+     "MaritalStatus",
+     "NumberOfAddress",
+     "Complain",
+     "OrderAmountHikeFromlastYear",
+     "CouponUsed",
+     "OrderCount",
+     "DaySinceLastOrder",
+     "CashbackAmount"
+    ],
+    "total_rows": 5630
+   },
+   "drift": null
+  },
+  "20261218-165233_training_ccac1cca/stage1-data_cleaning": {
+   "run_id": "20261218-165233_training_ccac1cca",
+   "stage": "stage1-data_cleaning",
+   "decisions": [
+    {
+     "subject": "duplicate families",
+     "decision": "one_per_family",
+     "rule": "config/model.yaml: stage1-data_cleaning families",
+     "evidence": "4159 copies in 1471 families"
+    }
+   ],
+   "checks": [
+    {
+     "name": "split_sizes",
+     "status": "pass",
+     "value": "[1029, 221, 221]",
+     "expected": "[1029, 221, 221]"
+    }
+   ],
+   "changed": [],
+   "preview": {
+    "path": "stage1-data_cleaning/clean.parquet",
+    "kind": "withheld",
+    "columns": [
+     "customer_id",
+     "gender",
+     "city_tier",
+     "marital_status",
+     "preferred_payment_mode",
+     "preferred_login_device",
+     "preferred_order_cat",
+     "tenure_months",
+     "order_count",
+     "day_since_last_order",
+     "hour_spend_on_app",
+     "number_of_address",
+     "number_of_device_registered",
+     "coupon_used",
+     "cashback_amount",
+     "order_amount_hike_from_last_year",
+     "warehouse_to_home",
+     "satisfaction_score",
+     "complain",
+     "churn",
+     "split"
+    ],
+    "total_rows": 1471
+   },
+   "drift": null
+  },
+  "20261218-165233_training_ccac1cca/stage2-eda": {
+   "run_id": "20261218-165233_training_ccac1cca",
+   "stage": "stage2-eda",
+   "decisions": [],
+   "checks": [],
+   "changed": [],
+   "preview": {
+    "path": "stage2-eda/numeric_tests.csv",
+    "kind": "table",
+    "columns": [
+     "feature",
+     "n",
+     "n_missing",
+     "mean_churn",
+     "mean_stay",
+     "median",
+     "std",
+     "skewness",
+     "kurtosis",
+     "mann_whitney_u",
+     "p_value",
+     "cohens_d",
+     "d_band",
+     "iqr_low",
+     "iqr_high",
+     "outlier_pct",
+     "transform_suggestion",
+     "narrative",
+     "signal"
+    ],
+    "rows": [
+     [
+      "tenure_months",
+      938,
+      91,
+      2.870503597122302,
+      11.13892365456821,
+      8.0,
+      8.522304550165654,
+      0.5940484511813134,
+      -0.6492000111068252,
+      91128.0,
+      7.233505878069181e-34,
+      -1.0330762218072966,
+      "large",
+      -19.0,
+      37.0,
+      0.0,
+      "none",
+      "tenure_months: churners differ from stayers with a large effect (Cohen's d -1.03), highly significant (p = 7.23e-34).",
+      "strong"
+     ],
+     [
+      "order_count",
+      982,
+      47,
+      2.177914110429448,
+      2.568986568986569,
+      1.0,
+      2.940366136042708,
+      2.2856653897230834,
+      4.784307268563911,
+      72324.5,
+      0.0459772346945576,
+      -0.13309670607876,
+      "negligible",
+      -0.5,
+      3.5,
+      20.570264765784117,
+      "log1p",
+      "order_count: churners differ from stayers with a negligible effect (Cohen's d -0.13), significant (p = 0.046).",
+      "negligible"
+     ],
+     [
+      "day_since_last_order",
+      1005,
+      24,
+      2.5276073619631902,
+      4.226840855106889,
+      3.0,
+      3.5485549139564085,
+      0.8808366729105908,
+      0.1884827905210992,
+      90561.5,
+      5.623763748875864e-11,
+      -0.4862567393531689,
+      "small",
+      -8.0,
+      16.0,
+      0.2985074626865672,
+      "none",
+      "day_since_last_order: churners differ from stayers with a small effect (Cohen's d -0.49), highly significant (p = 5.62e-11).",
+      "weak"
+     ],
+     [
+      "hour_spend_on_app",
+      931,
+      98,
+      2.404109589041096,
+      2.392356687898089,
+      2.0,
+      0.5229452147953676,
+      0.1145443268586456,
+      -0.8184822111530963,
+      56971.5,
+      0.896620418439644,
+      0.0224631052281324,
+      "negligible",
+      0.5,
+      4.5,
+      0.1074113856068743,
+      "none",
+      "hour_spend_on_app: churners differ from stayers with a negligible effect (Cohen's d +0.02), not significant (p = 0.897).",
+      "negligible"
+     ],
+     [
+      "number_of_address",
+      1029,
+      0,
+      3.8493975903614457,
+      3.6546929316338352,
+      3.0,
+      2.505171940688522,
+      1.3929871102432418,
+      3.073666476897636,
+      70366.5,
+      0.7115460431908722,
+      0.077715059198374,
+      "negligible",
+      -2.5,
+      9.5,
+      2.526724975704568,
+      "none",
+      "number_of_address: churners differ from stayers with a negligible effect (Cohen's d +0.08), not significant (p = 0.712).",
+      "negligible"
+     ],
+     [
+      "number_of_device_registered",
+      1029,
+      0,
+      3.409638554216868,
+      3.164542294322132,
+      3.0,
+      0.8672280503904969,
+      -0.5052378913514174,
+      1.3037567029975468,
+      61770.0,
+      0.0013883084610047,
+      0.2840231673386307,
+      "small",
+      1.5,
+      5.5,
+      6.997084548104956,
+      "none",
+      "number_of_device_registered: churners differ from stayers with a small effect (Cohen's d +0.28), very significant (p = 0.00139).",
+      "weak"
+     ],
+     [
+      "coupon_used",
+      963,
+      66,
+      1.2650602409638554,
+      1.1731493099121706,
+      1.0,
+      1.7681648058403343,
+      3.125039682003273,
+      13.32007255764249,
+      66136.0,
+      0.9962003567146552,
+      0.0519639780446387,
+      "negligible",
+      -1.5,
+      2.5,
+      12.357217030114226,
+      "log1p",
+      "coupon_used: churners differ from stayers with a negligible effect (Cohen's d +0.05), not significant (p = 0.996).",
+      "negligible"
+     ],
+     [
+      "cashback_amount",
+      1029,
+      0,
+      146.63981927710842,
+      168.62691772885285,
+      149.41,
+      48.59262523902582,
+      1.1169997140456398,
+      1.0224360463411064,
+      94927.5,
+      3.05228960858251e-11,
+      -0.4586613527175959,
+      "small",
+      45.66500000000002,
+      268.185,
+      7.580174927113703,
+      "log1p (optional)",
+      "cashback_amount: churners differ from stayers with a small effect (Cohen's d -0.46), highly significant (p = 3.05e-11).",
+      "weak"
+     ],
+     [
+      "order_amount_hike_from_last_year",
+      1007,
+      22,
+      15.312883435582824,
+      15.312796208530806,
+      14.0,
+      3.653814797077778,
+      0.7781651386354063,
+      -0.3460121990903517,
+      70135.0,
+      0.6899590524618551,
+      2.386100354768188e-05,
+      "negligible",
+      3.0,
+      27.0,
+      0.0,
+      "none",
+      "order_amount_hike_from_last_year: churners differ from stayers with a negligible effect (Cohen's d +0.00), not significant (p = 0.69).",
+      "negligible"
+     ],
+     [
+      "warehouse_to_home",
+      935,
+      94,
+      16.081481481481482,
+      14.72625,
+      13.0,
+      8.850610047736094,
+      2.79677916659601,
+      25.65346064499261,
+      47308.0,
+      0.0207050515143238,
+      0.1532633185447359,
+      "negligible",
+      -8.5,
+      35.5,
+      0.106951871657754,
+      "log1p",
+      "warehouse_to_home: churners differ from stayers with a negligible effect (Cohen's d +0.15), significant (p = 0.0207).",
+      "negligible"
+     ],
+     [
+      "satisfaction_score",
+      1029,
+      0,
+      3.4457831325301207,
+      3.093858632676709,
+      3.0,
+      1.2751943810808095,
+      -0.0356883045137527,
+      -1.0103792435885686,
+      60866.0,
+      0.0016337879573198,
+      0.2772765976772695,
+      "small",
+      -1.0,
+      7.0,
+      0.0,
+      "none",
+      "satisfaction_score: churners differ from stayers with a small effect (Cohen's d +0.28), very significant (p = 0.00163).",
+      "weak"
+     ]
+    ],
+    "total_rows": 11
+   },
+   "drift": null
+  },
+  "20261218-165233_training_ccac1cca/stage3-feature_engineering": {
+   "run_id": "20261218-165233_training_ccac1cca",
+   "stage": "stage3-feature_engineering",
+   "decisions": [],
+   "checks": [
+    {
+     "name": "x_train_hash",
+     "status": "pass",
+     "value": "2d96a99b471e476f",
+     "expected": "2d96a99b471e476f"
+    }
+   ],
+   "changed": [],
+   "preview": {
+    "path": "stage3-feature_engineering/model_inputs_train.parquet",
+    "kind": "withheld",
+    "columns": [
+     "customer_id",
+     "churn",
+     "city_tier",
+     "tenure_months",
+     "order_count",
+     "day_since_last_order",
+     "hour_spend_on_app",
+     "number_of_address",
+     "number_of_device_registered",
+     "coupon_used",
+     "cashback_amount",
+     "order_amount_hike_from_last_year",
+     "warehouse_to_home",
+     "satisfaction_score",
+     "complain_risk",
+     "order_cat_risk",
+     "marital_risk",
+     "discount_dependency_ratio",
+     "cashback_per_order",
+     "order_value_declining_flag",
+     "platform_embeddedness_score",
+     "is_cod_user",
+     "address_per_tenure_ratio",
+     "recency_risk_score",
+     "order_frequency_normalized",
+     "app_engagement_tier",
+     "tenure_segment",
+     "is_new_customer",
+     "silent_dissatisfaction_flag",
+     "complaint_satisfaction_interaction",
+     "warehouse_distance_risk",
+     "gender_Female",
+     "gender_Male",
+     "preferred_payment_mode_COD",
+     "preferred_payment_mode_Credit Card",
+     "preferred_payment_mode_Debit Card",
+     "preferred_payment_mode_E wallet",
+     "preferred_payment_mode_UPI",
+     "preferred_login_device_Computer",
+     "preferred_login_device_Mobile Phone"
+    ],
+    "total_rows": 1029
+   },
+   "drift": null
+  },
+  "20261218-165233_training_ccac1cca/stage4-training": {
+   "run_id": "20261218-165233_training_ccac1cca",
+   "stage": "stage4-training",
+   "decisions": [],
+   "checks": [],
+   "changed": [],
+   "preview": {
+    "path": "stage4-training/model.ubj",
+    "kind": "binary",
+    "bytes": 432490
+   },
+   "drift": null
+  },
+  "20261218-165233_training_ccac1cca/stage5-evaluation_registry": {
+   "run_id": "20261218-165233_training_ccac1cca",
+   "stage": "stage5-evaluation_registry",
+   "decisions": [],
+   "checks": [
+    {
+     "name": "gate_auc_roc",
+     "status": "pass",
+     "value": "0.9113",
+     "expected": "0.85"
+    },
+    {
+     "name": "gate_recall",
+     "status": "pass",
+     "value": "0.8056",
+     "expected": "0.8"
+    },
+    {
+     "name": "gate_precision",
+     "status": "pass",
+     "value": "0.6042",
+     "expected": "0.6"
+    },
+    {
+     "name": "train_val_auc_gap",
+     "status": "warn",
+     "value": "0.0861",
+     "expected": "0.05"
+    },
+    {
+     "name": "golden",
+     "status": "pass",
+     "value": "33",
+     "expected": "tests/golden/v3.0.2"
+    }
+   ],
+   "changed": [],
+   "preview": null,
+   "drift": null
+  },
+  "20261218-165238_scoring_50b64a2c/stage6-batch_scoring": {
+   "run_id": "20261218-165238_scoring_50b64a2c",
+   "stage": "stage6-batch_scoring",
+   "decisions": [
+    {
+     "subject": "tiers",
+     "decision": "computed by tier_of() in SQL",
+     "rule": "db/migrations/0004_operations_tables.sql: tier_of()",
+     "evidence": "threshold 0.38017091155052185, medium floor 0.23017091155052186"
+    }
+   ],
+   "checks": [],
+   "changed": [],
+   "preview": {
+    "path": "stage6-batch_scoring/predictions.csv",
+    "kind": "table",
+    "columns": [
+     "customer_id",
+     "probability",
+     "label",
+     "tier",
+     "imputed_fields",
+     "reason_1",
+     "reason_2",
+     "reason_3"
+    ],
+    "rows": [
+     [
+      "0aa5-1-50865",
+      0.8881186246871948,
+      true,
+      "HIGH",
+      "['hour_spend_on_app']",
+      "Filed a complaint",
+      "Cashback amount: 124",
+      "Platform embeddedness: 5 (8 addresses, 3 devices)"
+     ],
+     [
+      "0aa5-J8-2",
+      0.883797287940979,
+      true,
+      "HIGH",
+      "[]",
+      "Filed a complaint",
+      "Days since last order: 0",
+      "Days since last order relative to tenure: 0 (0 days since last order, tenure 3 months)"
+     ],
+     [
+      "0aa5-J8-21",
+      0.883797287940979,
+      true,
+      "HIGH",
+      "[]",
+      "Filed a complaint",
+      "Days since last order: 0",
+      "Days since last order relative to tenure: 0 (0 days since last order, tenure 3 months)"
+     ],
+     [
+      "0aa5-J8-5",
+      0.883797287940979,
+      true,
+      "HIGH",
+      "[]",
+      "Filed a complaint",
+      "Days since last order: 0",
+      "Days since last order relative to tenure: 0 (0 days since last order, tenure 3 months)"
+     ],
+     [
+      "0aa5-J8-70",
+      0.883797287940979,
+      true,
+      "HIGH",
+      "[]",
+      "Filed a complaint",
+      "Days since last order: 0",
+      "Days since last order relative to tenure: 0 (0 days since last order, tenure 3 months)"
+     ],
+     [
+      "0aa5-J8-81",
+      0.883797287940979,
+      true,
+      "HIGH",
+      "[]",
+      "Filed a complaint",
+      "Days since last order: 0",
+      "Days since last order relative to tenure: 0 (0 days since last order, tenure 3 months)"
+     ],
+     [
+      "0aa5-2-50422",
+      0.862687885761261,
+      true,
+      "HIGH",
+      "['warehouse_to_home']",
+      "Cashback amount: 117.56",
+      "Days since last order relative to tenure: 0 (0 days since last order, tenure 10 months)",
+      "Days since last order: 0"
+     ],
+     [
+      "0aa5-0-50703",
+      0.8370151519775391,
+      true,
+      "HIGH",
+      "['hour_spend_on_app']",
+      "Cashback amount: 122.54",
+      "Filed a complaint",
+      "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+     ],
+     [
+      "0aa5-2-50703",
+      0.8353621363639832,
+      true,
+      "HIGH",
+      "['hour_spend_on_app']",
+      "Cashback amount: 121.49",
+      "Filed a complaint",
+      "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+     ],
+     [
+      "0aa5-2-50846",
+      0.8273338079452515,
+      true,
+      "HIGH",
+      "['warehouse_to_home']",
+      "Filed a complaint",
+      "Days since last order: 0",
+      "Addresses per month of tenure: 1 (9 addresses, tenure 8 months)"
+     ],
+     [
+      "0aa5-2-50366",
+      0.8028330206871033,
+      true,
+      "HIGH",
+      "['warehouse_to_home']",
+      "Filed a complaint",
+      "Cashback amount: 124.13",
+      "Days since last order relative to tenure: 0 (0 days since last order, tenure 19 months)"
+     ],
+     [
+      "0aa5-2-50040",
+      0.7530871629714966,
+      true,
+      "HIGH",
+      "['warehouse_to_home']",
+      "Cashback amount: 121.16",
+      "Filed a complaint",
+      "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+     ],
+     [
+      "0aa5-0-51494",
+      0.7478999495506287,
+      true,
+      "HIGH",
+      "[]",
+      "Cashback amount: 111.13",
+      "Filed a complaint",
+      "Satisfaction score: 5"
+     ],
+     [
+      "0aa5-1-50040",
+      0.7005854249000549,
+      true,
+      "HIGH",
+      "['warehouse_to_home']",
+      "Filed a complaint",
+      "Cashback amount: 123.70",
+      "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+     ],
+     [
+      "0aa5-1-50422",
+      0.6438820362091064,
+      true,
+      "HIGH",
+      "['warehouse_to_home']",
+      "Days since last order relative to tenure: 0 (0 days since last order, tenure 10 months)",
+      "Cashback amount: 124.37",
+      "Days since last order: 0"
+     ],
+     [
+      "0aa5-2-50028",
+      0.6290518641471863,
+      true,
+      "HIGH",
+      "[]",
+      "Cashback amount: 119.55",
+      "Filed a complaint",
+      "City tier: 3"
+     ],
+     [
+      "0aa5-2-51082",
+      0.6179574728012085,
+      true,
+      "HIGH",
+      "['warehouse_to_home']",
+      "Filed a complaint",
+      "Cashback amount: 119.76",
+      "Marital status: Single"
+     ],
+     [
+      "0aa5-2-50925",
+      0.5625046491622925,
+      true,
+      "HIGH",
+      "[]",
+      "Filed a complaint",
+      "City tier: 3",
+      "Addresses per month of tenure: 0.75 (9 addresses, tenure 11 months)"
+     ],
+     [
+      "0aa5-0-50865",
+      0.546631932258606,
+      true,
+      "HIGH",
+      "['hour_spend_on_app']",
+      "Filed a complaint",
+      "Platform embeddedness: 5 (8 addresses, 3 devices)",
+      "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+     ],
+     [
+      "0aa5-0-50170",
+      0.5252954363822937,
+      true,
+      "HIGH",
+      "['warehouse_to_home']",
+      "Cashback amount: 117.80",
+      "Filed a complaint",
+      "Preferred order category: Mobile"
+     ],
+     [
+      "0aa5-2-50374",
+      0.5231186747550964,
+      true,
+      "HIGH",
+      "['hour_spend_on_app']",
+      "Filed a complaint",
+      "Cashback amount: 122.26",
+      "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+     ],
+     [
+      "0aa5-0-50960",
+      0.508428692817688,
+      true,
+      "HIGH",
+      "[]",
+      "Coupons used: 7",
+      "Filed a complaint",
+      "City tier: 3"
+     ],
+     [
+      "0aa5-1-50960",
+      0.508428692817688,
+      true,
+      "HIGH",
+      "[]",
+      "Coupons used: 7",
+      "Filed a complaint",
+      "City tier: 3"
+     ],
+     [
+      "0aa5-2-50960",
+      0.508428692817688,
+      true,
+      "HIGH",
+      "[]",
+      "Coupons used: 7",
+      "Filed a complaint",
+      "City tier: 3"
+     ],
+     [
+      "0aa5-1-50170",
+      0.5079768300056458,
+      true,
+      "HIGH",
+      "['warehouse_to_home']",
+      "Cashback amount: 121.42",
+      "Filed a complaint",
+      "Preferred order category: Mobile"
+     ],
+     [
+      "0aa5-2-50170",
+      0.5079768300056458,
+      true,
+      "HIGH",
+      "['warehouse_to_home']",
+      "Cashback amount: 121.42",
+      "Filed a complaint",
+      "Preferred order category: Mobile"
+     ],
+     [
+      "0aa5-J8-12",
+      0.5049362182617188,
+      true,
+      "HIGH",
+      "['hour_spend_on_app']",
+      "Filed a complaint",
+      "Addresses per month of tenure: 1.17 (7 addresses, tenure 5 months)",
+      "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+     ],
+     [
+      "0aa5-J8-26",
+      0.5049362182617188,
+      true,
+      "HIGH",
+      "['hour_spend_on_app']",
+      "Filed a complaint",
+      "Addresses per month of tenure: 1.17 (7 addresses, tenure 5 months)",
+      "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+     ],
+     [
+      "0aa5-J8-38",
+      0.5049362182617188,
+      true,
+      "HIGH",
+      "['hour_spend_on_app']",
+      "Filed a complaint",
+      "Addresses per month of tenure: 1.17 (7 addresses, tenure 5 months)",
+      "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+     ],
+     [
+      "0aa5-J8-45",
+      0.5049362182617188,
+      true,
+      "HIGH",
+      "['hour_spend_on_app']",
+      "Filed a complaint",
+      "Addresses per month of tenure: 1.17 (7 addresses, tenure 5 months)",
+      "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+     ],
+     [
+      "0aa5-J8-68",
+      0.5049362182617188,
+      true,
+      "HIGH",
+      "['hour_spend_on_app']",
+      "Filed a complaint",
+      "Addresses per month of tenure: 1.17 (7 addresses, tenure 5 months)",
+      "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+     ],
+     [
+      "0aa5-J8-78",
+      0.5049362182617188,
+      true,
+      "HIGH",
+      "['hour_spend_on_app']",
+      "Filed a complaint",
+      "Addresses per month of tenure: 1.17 (7 addresses, tenure 5 months)",
+      "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+     ],
+     [
+      "0aa5-1-50479",
+      0.4926920235157013,
+      true,
+      "HIGH",
+      "[]",
+      "Cashback amount: 120.49",
+      "Marital status: Single",
+      "Days since last order: 0"
+     ],
+     [
+      "0aa5-0-50028",
+      0.4770200252532959,
+      true,
+      "HIGH",
+      "[]",
+      "Filed a complaint",
+      "Cashback amount: 124.30",
+      "City tier: 3"
+     ],
+     [
+      "0aa5-0-50801",
+      0.4653880298137665,
+      true,
+      "HIGH",
+      "['warehouse_to_home']",
+      "Cashback amount: 118.50",
+      "Filed a complaint",
+      "Days since last order relative to tenure: 0 (0 days since last order, tenure 23 months)"
+     ],
+     [
+      "0aa5-1-51249",
+      0.461540937423706,
+      true,
+      "HIGH",
+      "[]",
+      "Cashback amount: 116.08",
+      "Filed a complaint",
+      "Complaint x low satisfaction: 2 (complaint, satisfaction 4)"
+     ],
+     [
+      "0aa5-2-50865",
+      0.4573869705200195,
+      true,
+      "HIGH",
+      "['hour_spend_on_app']",
+      "Filed a complaint",
+      "Platform embeddedness: 5 (8 addresses, 3 devices)",
+      "Complaint x low satisfaction: 3 (complaint, satisfaction 3)"
+     ],
+     [
+      "0aa5-1-51384",
+      0.4296451210975647,
+      true,
+      "HIGH",
+      "[]",
+      "Filed a complaint",
+      "Days since last order: 0",
+      "Days since last order relative to tenure: 0 (0 days since last order, tenure 17 months)"
+     ],
+     [
+      "0aa5-0-50479",
+      0.3959204852581024,
+      true,
+      "HIGH",
+      "[]",
+      "Cashback amount: 123.59",
+      "Marital status: Single",
+      "Days since last order: 0"
+     ],
+     [
+      "0aa5-0-50366",
+      0.3951330780982971,
+      true,
+      "HIGH",
+      "['warehouse_to_home']",
+      "Cashback amount: 123.81",
+      "Days since last order: 0",
+      "Marital status: Single"
+     ],
+     [
+      "0aa5-2-50488",
+      0.3738349080085754,
+      false,
+      "MEDIUM",
+      "[]",
+      "Coupons used: 7",
+      "Filed a complaint",
+      "City tier: 3"
+     ],
+     [
+      "0aa5-0-50488",
+      0.3607230186462402,
+      false,
+      "MEDIUM",
+      "[]",
+      "Coupons used: 7",
+      "Filed a complaint",
+      "City tier: 3"
+     ],
+     [
+      "0aa5-1-50488",
+      0.3607230186462402,
+      false,
+      "MEDIUM",
+      "[]",
+      "Coupons used: 7",
+      "Filed a complaint",
+      "City tier: 3"
+     ],
+     [
+      "0aa5-1-51349",
+      0.3569645285606384,
+      false,
+      "MEDIUM",
+      "['hour_spend_on_app']",
+      "Filed a complaint",
+      "Days since last order: 0",
+      "Days since last order relative to tenure: 0 (0 days since last order, tenure 14 months)"
+     ],
+     [
+      "0aa5-J8-18",
+      0.3495097160339355,
+      false,
+      "MEDIUM",
+      "['order_amount_hike_from_last_year']",
+      "Coupons used: 9",
+      "Orders per month of tenure: 3 (15 orders, tenure 4 months)",
+      "Marital status: Divorced"
+     ],
+     [
+      "0aa5-J8-54",
+      0.3495097160339355,
+      false,
+      "MEDIUM",
+      "['order_amount_hike_from_last_year']",
+      "Coupons used: 9",
+      "Orders per month of tenure: 3 (15 orders, tenure 4 months)",
+      "Marital status: Divorced"
+     ],
+     [
+      "0aa5-J8-57",
+      0.3495097160339355,
+      false,
+      "MEDIUM",
+      "['order_amount_hike_from_last_year']",
+      "Coupons used: 9",
+      "Orders per month of tenure: 3 (15 orders, tenure 4 months)",
+      "Marital status: Divorced"
+     ],
+     [
+      "0aa5-1-50260",
+      0.3447623252868652,
+      false,
+      "MEDIUM",
+      "[]",
+      "Coupons used: 9",
+      "City tier: 3",
+      "Days since last order relative to tenure: 0 (0 days since last order, tenure 17 months)"
+     ],
+     [
+      "0aa5-0-50196",
+      0.3444153070449829,
+      false,
+      "MEDIUM",
+      "[]",
+      "Filed a complaint",
+      "Coupons per order: 1.00 (1 coupons, 1 orders)",
+      "Marital status: Single"
+     ],
+     [
+      "0aa5-0-50260",
+      0.3418123424053192,
+      false,
+      "MEDIUM",
+      "[]",
+      "Coupons used: 9",
+      "City tier: 3",
+      "Days since last order relative to tenure: 0 (0 days since last order, tenure 17 months)"
+     ]
+    ],
+    "total_rows": 608
+   },
+   "drift": null
+  },
+  "20261218-165238_scoring_50b64a2c/stage7-monitoring": {
+   "run_id": "20261218-165238_scoring_50b64a2c",
+   "stage": "stage7-monitoring",
+   "decisions": [
+    {
+     "subject": "bands",
+     "decision": "read from config/pipeline.yaml: stage7-monitoring",
+     "rule": "config/pipeline.yaml: stage7-monitoring",
+     "evidence": "psi {'warning': 0.1, 'critical': 0.2}"
+    }
+   ],
+   "checks": [],
+   "changed": [],
+   "preview": {
+    "path": "stage7-monitoring/data_drift.csv",
+    "kind": "table",
+    "columns": [
+     "feature",
+     "kind",
+     "psi",
+     "status",
+     "n_rows",
+     "expected_shares",
+     "actual_shares"
+    ],
+    "rows": [
+     [
+      "gender",
+      "categorical",
+      0.0018792132988132,
+      "none",
+      663,
+      "{\"Female\": 0.390572, \"Male\": 0.609428, \"__other__\": 0.0}",
+      "{\"Female\": 0.369532, \"Male\": 0.630468, \"__other__\": 0.0}"
+     ],
+     [
+      "city_tier",
+      "numeric",
+      0.0014168925142044,
+      "none",
+      663,
+      "{\"(-inf, 3)\": 0.690236, \"[3, inf)\": 0.309764}",
+      "{\"(-inf, 3)\": 0.6727, \"[3, inf)\": 0.3273}"
+     ],
+     [
+      "marital_status",
+      "categorical",
+      0.0008617254024378,
+      "none",
+      663,
+      "{\"Divorced\": 0.294052, \"Married\": 0.395062, \"Single\": 0.310887, \"__other__\": 0.0}",
+      "{\"Divorced\": 0.294118, \"Married\": 0.40724, \"Single\": 0.298643, \"__other__\": 0.0}"
+     ],
+     [
+      "preferred_payment_mode",
+      "categorical",
+      0.005006941880479,
+      "none",
+      663,
+      "{\"COD\": 0.088664, \"Credit Card\": 0.30752, \"Debit Card\": 0.415264, \"E wallet\": 0.113356, \"UPI\": 0.075196, \"__other__\": 0.0}",
+      "{\"COD\": 0.087481, \"Credit Card\": 0.312217, \"Debit Card\": 0.408748, \"E wallet\": 0.129713, \"UPI\": 0.06184, \"__other__\": 0.0}"
+     ],
+     [
+      "preferred_login_device",
+      "categorical",
+      0.0004880285348943,
+      "none",
+      663,
+      "{\"Computer\": 0.299663, \"Mobile Phone\": 0.700337, \"__other__\": 0.0}",
+      "{\"Computer\": 0.289593, \"Mobile Phone\": 0.710407, \"__other__\": 0.0}"
+     ],
+     [
+      "preferred_order_cat",
+      "categorical",
+      0.0173346211623945,
+      "none",
+      663,
+      "{\"Fashion\": 0.166105, \"Grocery\": 0.054994, \"Laptop & Accessory\": 0.390572, \"Mobile\": 0.335578, \"Others\": 0.05275, \"__other__\": 0.0}",
+      "{\"Fashion\": 0.13273, \"Grocery\": 0.063348, \"Laptop & Accessory\": 0.417798, \"Mobile\": 0.349925, \"Others\": 0.036199, \"__other__\": 0.0}"
+     ],
+     [
+      "tenure_months",
+      "numeric",
+      0.6609371729008934,
+      "critical",
+      663,
+      "{\"(-inf, 3)\": 0.279461, \"[3, 6)\": 0.109989, \"[6, 8)\": 0.085297, \"[8, 11)\": 0.124579, \"[11, 13)\": 0.069585, \"[13, 17)\": 0.111111, \"[17, 22)\": 0.108866, \"[22, inf)\": 0.111111}",
+      "{\"(-inf, 3)\": 0.082956, \"[3, 6)\": 0.025641, \"[6, 8)\": 0.021116, \"[8, 11)\": 0.140271, \"[11, 13)\": 0.098039, \"[13, 17)\": 0.202112, \"[17, 22)\": 0.191554, \"[22, inf)\": 0.238311}"
+     ],
+     [
+      "order_count",
+      "numeric",
+      0.0244192225754661,
+      "none",
+      663,
+      "{\"(-inf, 2)\": 0.643098, \"[2, 4)\": 0.133558, \"[4, 7)\": 0.088664, \"[7, inf)\": 0.13468}",
+      "{\"(-inf, 2)\": 0.573152, \"[2, 4)\": 0.156863, \"[4, 7)\": 0.12368, \"[7, inf)\": 0.146305}"
+     ],
+     [
+      "day_since_last_order",
+      "numeric",
+      0.0614007690484072,
+      "none",
+      642,
+      "{\"(-inf, 1)\": 0.163783, \"[1, 2)\": 0.062284, \"[2, 3)\": 0.243368, \"[3, 4)\": 0.093426, \"[4, 7)\": 0.099193, \"[7, 9)\": 0.234141, \"[9, inf)\": 0.103806}",
+      "{\"(-inf, 1)\": 0.155763, \"[1, 2)\": 0.021807, \"[2, 3)\": 0.253894, \"[3, 4)\": 0.109034, \"[4, 7)\": 0.133956, \"[7, 9)\": 0.207165, \"[9, inf)\": 0.11838}"
+     ],
+     [
+      "hour_spend_on_app",
+      "numeric",
+      0.0512105857621841,
+      "none",
+      604,
+      "{\"(-inf, 2)\": 0.013871, \"[2, 3)\": 0.590164, \"[3, inf)\": 0.395965}",
+      "{\"(-inf, 2)\": 0.024834, \"[2, 3)\": 0.480132, \"[3, inf)\": 0.495033}"
+     ],
+     [
+      "number_of_address",
+      "numeric",
+      0.0476665855833467,
+      "none",
+      663,
+      "{\"(-inf, 2)\": 0.131313, \"[2, 3)\": 0.347924, \"[3, 4)\": 0.109989, \"[4, 5)\": 0.098765, \"[5, 6)\": 0.096521, \"[6, 8)\": 0.099888, \"[8, inf)\": 0.1156}",
+      "{\"(-inf, 2)\": 0.155354, \"[2, 3)\": 0.33635, \"[3, 4)\": 0.093514, \"[4, 5)\": 0.096531, \"[5, 6)\": 0.110106, \"[6, 8)\": 0.054299, \"[8, inf)\": 0.153846}"
+     ],
+     [
+      "number_of_device_registered",
+      "numeric",
+      0.0033742994647972,
+      "none",
+      663,
+      "{\"(-inf, 3)\": 0.095398, \"[3, 4)\": 0.586981, \"[4, inf)\": 0.317621}",
+      "{\"(-inf, 3)\": 0.113122, \"[3, 4)\": 0.574661, \"[4, inf)\": 0.312217}"
+     ],
+     [
+      "coupon_used",
+      "numeric",
+      0.0299275162542335,
+      "none",
+      639,
+      "{\"(-inf, 1)\": 0.385455, \"[1, 2)\": 0.404848, \"[2, 3)\": 0.077576, \"[3, inf)\": 0.132121}",
+      "{\"(-inf, 1)\": 0.353678, \"[1, 2)\": 0.375587, \"[2, 3)\": 0.075117, \"[3, inf)\": 0.195618}"
+     ],
+     [
+      "cashback_amount",
+      "numeric",
+      0.0766805795634637,
+      "none",
+      663,
+      "{\"(-inf, 125.8)\": 0.099888, \"[125.8, 129.66)\": 0.099888, \"[129.66, 136.97)\": 0.099888, \"[136.97, 143.81)\": 0.099888, \"[143.81, 151.47)\": 0.099888, \"[151.47, 159.68)\": 0.099888, \"[159.68, 172.6)\": 0.099888, \"[172.6, 195.26)\": 0.099888, \"[195.26, 231.42)\": 0.099888, \"[231.42, inf)\": 0.10101}",
+      "{\"(-inf, 125.8)\": 0.170437, \"[125.8, 129.66)\": 0.088989, \"[129.66, 136.97)\": 0.076923, \"[136.97, 143.81)\": 0.081448, \"[143.81, 151.47)\": 0.117647, \"[151.47, 159.68)\": 0.101056, \"[159.68, 172.6)\": 0.105581, \"[172.6, 195.26)\": 0.057315, \"[195.26, 231.42)\": 0.107089, \"[231.42, inf)\": 0.093514}"
+     ],
+     [
+      "order_amount_hike_from_last_year",
+      "numeric",
+      0.0893319275954117,
+      "none",
+      645,
+      "{\"(-inf, 12)\": 0.141542, \"[12, 13)\": 0.120829, \"[13, 14)\": 0.140391, \"[14, 15)\": 0.126582, \"[15, 17)\": 0.134638, \"[17, 19)\": 0.124281, \"[19, 21)\": 0.102417, \"[21, inf)\": 0.109321}",
+      "{\"(-inf, 12)\": 0.178295, \"[12, 13)\": 0.172093, \"[13, 14)\": 0.139535, \"[14, 15)\": 0.155039, \"[15, 17)\": 0.088372, \"[17, 19)\": 0.083721, \"[19, 21)\": 0.062016, \"[21, inf)\": 0.12093}"
+     ],
+     [
+      "warehouse_to_home",
+      "numeric",
+      0.0390284143237673,
+      "none",
+      589,
+      "{\"(-inf, 6)\": 0.005019, \"[6, 8)\": 0.136763, \"[8, 9)\": 0.145546, \"[9, 10)\": 0.061481, \"[10, 13)\": 0.135508, \"[13, 15)\": 0.115433, \"[15, 16)\": 0.055207, \"[16, 22)\": 0.134253, \"[22, 28)\": 0.101631, \"[28, inf)\": 0.109159}",
+      "{\"(-inf, 6)\": 0.0, \"[6, 8)\": 0.159593, \"[8, 9)\": 0.112054, \"[9, 10)\": 0.064516, \"[10, 13)\": 0.139219, \"[13, 15)\": 0.101868, \"[15, 16)\": 0.047538, \"[16, 22)\": 0.142615, \"[22, 28)\": 0.101868, \"[28, inf)\": 0.13073}"
+     ],
+     [
+      "satisfaction_score",
+      "numeric",
+      0.021062537196907,
+      "none",
+      663,
+      "{\"(-inf, 2)\": 0.118967, \"[2, 3)\": 0.207632, \"[3, 4)\": 0.291807, \"[4, 5)\": 0.176207, \"[5, inf)\": 0.205387}",
+      "{\"(-inf, 2)\": 0.131222, \"[2, 3)\": 0.162896, \"[3, 4)\": 0.315234, \"[4, 5)\": 0.206637, \"[5, inf)\": 0.184012}"
+     ],
+     [
+      "complain",
+      "numeric",
+      0.0281186078242893,
+      "none",
+      663,
+      "{\"(-inf, 1)\": 0.72615, \"[1, inf)\": 0.27385}",
+      "{\"(-inf, 1)\": 0.648567, \"[1, inf)\": 0.351433}"
+     ]
+    ],
+    "total_rows": 18
+   },
+   "drift": {
+    "rows": [
+     {
+      "feature": "tenure_months",
+      "kind": "numeric",
+      "psi": 0.6609371729008934,
+      "status": "critical",
+      "n_rows": 663
+     },
+     {
+      "feature": "order_amount_hike_from_last_year",
+      "kind": "numeric",
+      "psi": 0.0893319275954117,
+      "status": "none",
+      "n_rows": 645
+     },
+     {
+      "feature": "cashback_amount",
+      "kind": "numeric",
+      "psi": 0.0766805795634637,
+      "status": "none",
+      "n_rows": 663
+     },
+     {
+      "feature": "day_since_last_order",
+      "kind": "numeric",
+      "psi": 0.0614007690484072,
+      "status": "none",
+      "n_rows": 642
+     },
+     {
+      "feature": "hour_spend_on_app",
+      "kind": "numeric",
+      "psi": 0.0512105857621841,
+      "status": "none",
+      "n_rows": 604
+     },
+     {
+      "feature": "number_of_address",
+      "kind": "numeric",
+      "psi": 0.0476665855833467,
+      "status": "none",
+      "n_rows": 663
+     },
+     {
+      "feature": "warehouse_to_home",
+      "kind": "numeric",
+      "psi": 0.0390284143237673,
+      "status": "none",
+      "n_rows": 589
+     },
+     {
+      "feature": "coupon_used",
+      "kind": "numeric",
+      "psi": 0.0299275162542335,
+      "status": "none",
+      "n_rows": 639
+     },
+     {
+      "feature": "complain",
+      "kind": "numeric",
+      "psi": 0.0281186078242893,
+      "status": "none",
+      "n_rows": 663
+     },
+     {
+      "feature": "order_count",
+      "kind": "numeric",
+      "psi": 0.0244192225754661,
+      "status": "none",
+      "n_rows": 663
+     },
+     {
+      "feature": "satisfaction_score",
+      "kind": "numeric",
+      "psi": 0.021062537196907,
+      "status": "none",
+      "n_rows": 663
+     },
+     {
+      "feature": "preferred_order_cat",
+      "kind": "categorical",
+      "psi": 0.0173346211623945,
+      "status": "none",
+      "n_rows": 663
+     },
+     {
+      "feature": "preferred_payment_mode",
+      "kind": "categorical",
+      "psi": 0.005006941880479,
+      "status": "none",
+      "n_rows": 663
+     },
+     {
+      "feature": "number_of_device_registered",
+      "kind": "numeric",
+      "psi": 0.0033742994647972,
+      "status": "none",
+      "n_rows": 663
+     },
+     {
+      "feature": "gender",
+      "kind": "categorical",
+      "psi": 0.0018792132988132,
+      "status": "none",
+      "n_rows": 663
+     },
+     {
+      "feature": "city_tier",
+      "kind": "numeric",
+      "psi": 0.0014168925142044,
+      "status": "none",
+      "n_rows": 663
+     },
+     {
+      "feature": "marital_status",
+      "kind": "categorical",
+      "psi": 0.0008617254024378,
+      "status": "none",
+      "n_rows": 663
+     },
+     {
+      "feature": "preferred_login_device",
+      "kind": "categorical",
+      "psi": 0.0004880285348943,
+      "status": "none",
+      "n_rows": 663
+     }
+    ],
+    "bands": "psi {'warning': 0.1, 'critical': 0.2}"
+   }
+  },
+  "20261218-165238_scoring_50b64a2c/stage8-reporting": {
+   "run_id": "20261218-165238_scoring_50b64a2c",
+   "stage": "stage8-reporting",
+   "decisions": [
+    {
+     "subject": "offers",
+     "decision": "chosen at display time; never stored",
+     "rule": "src/churnguard/core/offers.py over config/offers.yaml",
+     "evidence": "the CSVs are labelled snapshots"
+    }
+   ],
+   "checks": [
+    {
+     "name": "no rule reads gender or marital_status",
+     "status": "pass",
+     "value": "8",
+     "expected": "—"
+    }
+   ],
+   "changed": [],
+   "preview": {
+    "path": "stage8-reporting/run_report.md",
+    "kind": "markdown",
+    "text": "# Run 20261218-165238_scoring_50b64a2c\n\n## stage6-batch_scoring\n\n```\n  input   landing/incoming/customers_2027-09-16.csv 676 x 19     sha256 976b...\n          model_versions (stage = production) 1 rows\n          models/registry/v3.0.2/model.ubj                       sha256 0db9...\n          models/registry/v3.0.2/feature_bundle.json              sha256 feda...\n          models/registry/v3.0.2/reference_profile.json              sha256 d8ce...\n  output  stage6-batch_scoring/predictions.csv      608 x 8      sha256 08a9...\n  wrote   landing_receipt.json, contract_report.json, load_summary.json, eligibility.json, model_used.json, quarantine_rows.csv, score_summary.json, predictions +608, quarantine_rows +13, customers +663, landing/processed/20261218-165238_scoring_50b64a2c/customers_2027-09-16.csv (moved)\n  next    stage7-monitoring reads predictions (this run), stage6-batch_scoring/contract_report.json, stage6-batch_scoring/model_used.json, models/registry/v3.0.2/reference_profile.json\n  status  OK   0.4 s\n```\n\n## stage7-monitoring\n\n```\n  input   stage6-batch_scoring/model_used.json                   sha256 4a28...\n          stage6-batch_scoring/contract_report.json              sha256 6e5a...\n          models/registry/v3.0.2/reference_profile.json              sha256 d8ce...\n          customers (last_seen_run_id = this run) 663 rows\n          predictions (batch_run_id = this run) 608 rows\n  output  stage7-monitoring/data_drift.csv          18 x 7       sha256 7e2f...\n  wrote   alerts.json (1 rows), schema_drift.csv, prediction_drift.json, monitor_results +34\n  next    stage8-reporting reads stage7-monitoring/alerts.json, stage7-monitoring/prediction_drift.json, v_top_at_risk, v_churn_trend\n  status  CRITICAL   0.0 s   A4 critical: tenure_months PSI 0.661 > 0.2\n```\n\nAlerts:\n- A4 critical: tenure_months PSI 0.661 > 0.2\n\n## Cohort performance\n\n| cohort_batch_run_id | as_of_date | run_dir | n_labelled | n_churned | tp | fp | fn | tn | recall | precision | business_cost_eur |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| a3287278-91cf-4b82-9ad7-b3d888505acb | 2027-01-19 | runs/20261216-091505_scoring_a3287278/ | 549 | 53 | 20 | 38 | 33 | 458 | 0.3774 | 0.3448 | 5520.00 |\n| 0f55c985-5eca-4591-bde9-02d5c73a6ab4 | 2027-02-18 | runs/20261216-091514_scoring_0f55c985/ | 608 | 53 | 20 | 47 | 33 | 508 | 0.3774 | 0.2985 | 5655.00 |\n| 4f4c0c06-7128-40be-bf28-7905ea3c10f7 | 2027-03-20 | runs/20261216-091538_scoring_4f4c0c06/ | 608 | 53 | 24 | 43 | 29 | 512 | 0.4528 | 0.3582 | 4995.00 |\n| f1baa458-a08e-409b-9ddc-e549ed152351 | 2027-04-19 | runs/20261216-091604_scoring_f1baa458/ | 608 | 53 | 24 | 44 | 29 | 511 | 0.4528 | 0.3529 | 5010.00 |\n| 3f860869-e825-4650-b1ea-7fdc3e8643d1 | 2027-05-19 | runs/20261216-091630_scoring_3f860869/ | 608 | 53 | 20 | 43 | 33 | 512 | 0.3774 | 0.3175 | 5595.00 |\n| 0481a606-378c-48d6-80e7-ee43ad6f3745 | 2027-06-18 | runs/20261216-091656_scoring_0481a606/ | 608 | 53 | 23 | 37 | 30 | 518 | 0.434 | 0.3833 | 5055.00 |\n| 4e9d291c-b31f-4f9e-94b8-2458983b92ef | 2027-07-18 | runs/20261218-152643_scoring_4e9d291c/ | 608 | 53 | 17 | 33 | 36 | 522 | 0.3208 | 0.34 | 5895.00 |\n| ba70d8ba-2387-48ee-b056-806ad9a7019a | 2027-08-17 | runs/20261218-162125_scoring_ba70d8ba/ | 608 | 53 | 16 | 34 | 37 | 521 | 0.3019 | 0.32 | 6060.00 |\n\nwaiting for labels: first results after 2027-10-16\n\n## Last scoring runs\n\n| as_of_date | customers_scored | high_count | share_high | max_psi_feature | max_psi | alerts_raised |\n| --- | --- | --- | --- | --- | --- | --- |\n| 2027-01-19 | 549 | 58 | 0.1056 | order_amount_hike_from_last_year | 0.0642 | 0 |\n| 2027-02-18 | 608 | 67 | 0.1102 | tenure_months | 0.08706 | 0 |\n| 2027-03-20 | 608 | 67 | 0.1102 | day_since_last_order | 0.07569 | 0 |\n| 2027-04-19 | 608 | 68 | 0.1118 | tenure_months | 0.08925 | 0 |\n| 2027-05-19 | 608 | 63 | 0.1036 | tenure_months | 0.3019 | 1 |\n| 2027-06-18 | 608 | 60 | 0.09868 | tenure_months | 0.3645 | 1 |\n| 2027-07-18 | 608 | 50 | 0.08224 | tenure_months | 0.4478 | 1 |\n| 2027-08-17 | 608 | 50 | 0.08224 | tenure_months | 0.5408 | 2 |\n"
+   },
+   "drift": null
+  },
+  "20261218-165237_labels_b87ab107/stage7-monitoring": {
+   "run_id": "20261218-165237_labels_b87ab107",
+   "stage": "stage7-monitoring",
+   "decisions": [
+    {
+     "subject": "label window",
+     "decision": "30 days from the prediction as_of, or before observed_through when unlinked",
+     "rule": "config/pipeline.yaml: stage7-monitoring",
+     "evidence": "608 linked, 55 unlinked"
+    }
+   ],
+   "checks": [],
+   "changed": [],
+   "preview": {
+    "path": "stage7-monitoring/outcomes_loaded.csv",
+    "kind": "table",
+    "columns": [
+     "customer_id",
+     "prediction_id",
+     "window_start",
+     "window_end",
+     "churned",
+     "churn_date"
+    ],
+    "rows": [
+     [
+      "0aa5-0-50028",
+      4198.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50040",
+      4199.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50041",
+      4200.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50048",
+      4201.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50049",
+      4202.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50064",
+      4203.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50071",
+      4204.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50101",
+      4205.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50129",
+      4206.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50133",
+      4207.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50138",
+      4208.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50142",
+      4209.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50157",
+      4210.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50168",
+      4211.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50170",
+      4212.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50179",
+      4213.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50183",
+      4214.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50192",
+      4215.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50196",
+      4216.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50214",
+      4217.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50219",
+      4218.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50241",
+      4219.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50243",
+      4220.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50247",
+      4221.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50256",
+      4222.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50260",
+      4223.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50262",
+      4224.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50263",
+      4225.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50266",
+      4226.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50267",
+      4227.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50277",
+      4228.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50280",
+      4229.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50294",
+      4230.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50307",
+      4231.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50314",
+      4232.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50323",
+      4233.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50343",
+      4234.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50351",
+      4235.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50354",
+      4236.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50366",
+      4237.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50372",
+      4238.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50374",
+      4239.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50397",
+      4240.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50399",
+      4241.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50414",
+      4242.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50422",
+      4243.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50429",
+      4244.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50472",
+      4245.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50473",
+      4246.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50479",
+      4247.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ]
+    ],
+    "total_rows": 663
+   },
+   "drift": null
+  },
+  "20261218-165237_labels_b87ab107/stage8-reporting": {
+   "run_id": "20261218-165237_labels_b87ab107",
+   "stage": "stage8-reporting",
+   "decisions": [
+    {
+     "subject": "offers",
+     "decision": "chosen at display time; never stored",
+     "rule": "src/churnguard/core/offers.py over config/offers.yaml",
+     "evidence": "the CSVs are labelled snapshots"
+    }
+   ],
+   "checks": [],
+   "changed": [],
+   "preview": {
+    "path": "stage8-reporting/run_report.md",
+    "kind": "markdown",
+    "text": "# Run 20261218-165237_labels_b87ab107\n\n## stage7-monitoring\n\n```\n  input   landing/incoming/outcomes_2027-09-16.csv  663 x 3      sha256 7dcf...\n  output  stage7-monitoring/outcomes_loaded.csv                  sha256 45a2...\n  wrote   alerts.json (0 rows), outcomes_receipt.json, outcomes_contract_report.json, cohort_performance.csv, customer_outcomes +663, monitor_results +7, customers +108, quarantine_rows, landing/processed/20261218-165237_labels_b87ab107/outcomes_2027-09-16.csv (moved)\n  next    stage8-reporting reads stage7-monitoring/alerts.json, stage7-monitoring/cohort_performance.csv, v_cohort_performance, v_churn_trend\n  status  OK   0.2 s\n```\n\nAlerts: none\n\n## Cohort performance\n\n| cohort_batch_run_id | cohort | n_labelled | n_churned | tp | fp | fn | tn | recall | precision | auc_roc | brier | business_cost_eur | recall_status | precision_status |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| ba70d8ba-2387-48ee-b056-806ad9a7019a | runs/20261218-162125_scoring_ba70d8ba/ | 608 | 53 | 16 | 34 | 37 | 521 | 0.3019 | 0.32 | 0.8251 | 0.07572 | 6060 | none | none |\n\n## Last scoring runs\n\n| as_of_date | customers_scored | high_count | share_high | max_psi_feature | max_psi | alerts_raised |\n| --- | --- | --- | --- | --- | --- | --- |\n| 2027-01-19 | 549 | 58 | 0.1056 | order_amount_hike_from_last_year | 0.0642 | 0 |\n| 2027-02-18 | 608 | 67 | 0.1102 | tenure_months | 0.08706 | 0 |\n| 2027-03-20 | 608 | 67 | 0.1102 | day_since_last_order | 0.07569 | 0 |\n| 2027-04-19 | 608 | 68 | 0.1118 | tenure_months | 0.08925 | 0 |\n| 2027-05-19 | 608 | 63 | 0.1036 | tenure_months | 0.3019 | 1 |\n| 2027-06-18 | 608 | 60 | 0.09868 | tenure_months | 0.3645 | 1 |\n| 2027-07-18 | 608 | 50 | 0.08224 | tenure_months | 0.4478 | 1 |\n| 2027-08-17 | 608 | 50 | 0.08224 | tenure_months | 0.5408 | 2 |\n"
+   },
+   "drift": null
+  }
+ }
+}

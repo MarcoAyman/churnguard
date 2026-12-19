@@ -1,0 +1,629 @@
+{
+ "run": {
+  "run_id": "20261218-165237_labels_b87ab107",
+  "batch_run_id": "b87ab107-9432-4ec3-babc-26d3bf4a0250",
+  "run_type": "labels",
+  "status": "completed",
+  "started_at": "2026-12-18T16:52:37.825000+00:00",
+  "completed_at": "2026-12-18T16:52:38.014358+00:00",
+  "as_of_date": "2027-09-16",
+  "failed_stage": null,
+  "failed_step": null,
+  "is_project": false,
+  "project": null,
+  "request": null
+ },
+ "kind": "labels",
+ "status": "completed",
+ "failed": null,
+ "linked": {
+  "training": null,
+  "scoring": null,
+  "labels": "20261218-165237_labels_b87ab107"
+ },
+ "stages": [
+  {
+   "name": "stage7-monitoring",
+   "number": 7,
+   "state": "OK",
+   "run_id": "20261218-165237_labels_b87ab107",
+   "steps": [
+    {
+     "name": "land_outcomes",
+     "status": "ok",
+     "detail": "outcomes_2027-09-16.csv   663 rows   sha256 7dcf..."
+    },
+    {
+     "name": "validate_outcomes",
+     "status": "ok",
+     "detail": "3 columns present; 0 rows fail the contract"
+    },
+    {
+     "name": "labels",
+     "status": "ok",
+     "detail": "663 windows: 608 linked, 55 unlinked; 663 loaded, 0 skipped; 108 customers deactivated"
+    },
+    {
+     "name": "performance",
+     "status": "ok",
+     "detail": "1 cohort graded: runs/20261218-162125_scoring_ba70d8ba/ recall 0.302 (none), precision 0.32 (none), 53 churners"
+    },
+    {
+     "name": "alert",
+     "status": "ok",
+     "detail": "no alerts"
+    }
+   ],
+   "inputs": [
+    "landing/incoming/outcomes_2027-09-16.csv  663 x 3      sha256 7dcf...   from the landing folder (simulator or file drop)"
+   ],
+   "measures": [
+    {
+     "key": "rows_received",
+     "text": "663"
+    },
+    {
+     "key": "rows_quarantined",
+     "text": "0"
+    },
+    {
+     "key": "linked",
+     "text": "608"
+    },
+    {
+     "key": "unlinked",
+     "text": "55"
+    },
+    {
+     "key": "outcomes_loaded",
+     "text": "663"
+    },
+    {
+     "key": "outcomes_skipped",
+     "text": "0"
+    },
+    {
+     "key": "deactivated",
+     "text": "108"
+    },
+    {
+     "key": "cohorts_graded",
+     "text": "1"
+    },
+    {
+     "key": "alerts",
+     "text": "0"
+    }
+   ],
+   "decisions": [
+    "label window: 30 days from the prediction as_of, or before observed_through when unlinked (608 linked, 55 unlinked)"
+   ],
+   "outputs": [
+    "stage7-monitoring/outcomes_loaded.csv                  sha256 45a2...",
+    "stage7-monitoring/alerts.json                          sha256 3751...",
+    "stage7-monitoring/outcomes_receipt.json                sha256 fd95...",
+    "stage7-monitoring/outcomes_contract_report.json              sha256 e476...",
+    "stage7-monitoring/cohort_performance.csv               sha256 585c...",
+    "customer_outcomes +663",
+    "monitor_results +7",
+    "customers +108",
+    "quarantine_rows",
+    "landing/processed/20261218-165237_labels_b87ab107/outcomes_2027-09-16.csv (moved)"
+   ],
+   "handoff": [
+    "stage8-reporting reads stage7-monitoring/alerts.json, stage7-monitoring/cohort_performance.csv, v_cohort_performance, v_churn_trend"
+   ],
+   "error": null,
+   "blocked_by": null,
+   "duration_ms": 163,
+   "warnings": [],
+   "will_read": [],
+   "will_write": [],
+   "duration_text": "0.2 s"
+  },
+  {
+   "name": "stage8-reporting",
+   "number": 8,
+   "state": "OK",
+   "run_id": "20261218-165237_labels_b87ab107",
+   "steps": [
+    {
+     "name": "run_report",
+     "status": "ok",
+     "detail": "run_report.md: 1 stage blocks, 0 alerts"
+    },
+    {
+     "name": "finish",
+     "status": "ok",
+     "detail": "exit code 0: no alerts (the runner closes the run)"
+    }
+   ],
+   "inputs": [
+    "stage7-monitoring/alerts.json                          sha256 3751...   from stage7-monitoring",
+    "v_churn_trend 8 rows   from database view",
+    "stage7-monitoring/cohort_performance.csv               sha256 585c...   from stage7-monitoring"
+   ],
+   "measures": [
+    {
+     "key": "cohorts_graded",
+     "text": "1"
+    },
+    {
+     "key": "alerts",
+     "text": "0"
+    },
+    {
+     "key": "exit_code",
+     "text": "0"
+    }
+   ],
+   "decisions": [
+    "offers: chosen at display time; never stored (the CSVs are labelled snapshots)"
+   ],
+   "outputs": [
+    "stage8-reporting/run_report.md                         sha256 54c7..."
+   ],
+   "handoff": [],
+   "error": null,
+   "blocked_by": null,
+   "duration_ms": 9,
+   "warnings": [],
+   "will_read": [],
+   "will_write": [],
+   "duration_text": "<0.1 s"
+  }
+ ],
+ "labels": null,
+ "drawers": {
+  "20261218-165237_labels_b87ab107/stage7-monitoring": {
+   "run_id": "20261218-165237_labels_b87ab107",
+   "stage": "stage7-monitoring",
+   "decisions": [
+    {
+     "subject": "label window",
+     "decision": "30 days from the prediction as_of, or before observed_through when unlinked",
+     "rule": "config/pipeline.yaml: stage7-monitoring",
+     "evidence": "608 linked, 55 unlinked"
+    }
+   ],
+   "checks": [],
+   "changed": [],
+   "preview": {
+    "path": "stage7-monitoring/outcomes_loaded.csv",
+    "kind": "table",
+    "columns": [
+     "customer_id",
+     "prediction_id",
+     "window_start",
+     "window_end",
+     "churned",
+     "churn_date"
+    ],
+    "rows": [
+     [
+      "0aa5-0-50028",
+      4198.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50040",
+      4199.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50041",
+      4200.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50048",
+      4201.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50049",
+      4202.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50064",
+      4203.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50071",
+      4204.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50101",
+      4205.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50129",
+      4206.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50133",
+      4207.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50138",
+      4208.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50142",
+      4209.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50157",
+      4210.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50168",
+      4211.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50170",
+      4212.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50179",
+      4213.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50183",
+      4214.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50192",
+      4215.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50196",
+      4216.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50214",
+      4217.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50219",
+      4218.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50241",
+      4219.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50243",
+      4220.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50247",
+      4221.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50256",
+      4222.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50260",
+      4223.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50262",
+      4224.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50263",
+      4225.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50266",
+      4226.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50267",
+      4227.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50277",
+      4228.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50280",
+      4229.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50294",
+      4230.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50307",
+      4231.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50314",
+      4232.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50323",
+      4233.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50343",
+      4234.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50351",
+      4235.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50354",
+      4236.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50366",
+      4237.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50372",
+      4238.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50374",
+      4239.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50397",
+      4240.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50399",
+      4241.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50414",
+      4242.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50422",
+      4243.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50429",
+      4244.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50472",
+      4245.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50473",
+      4246.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ],
+     [
+      "0aa5-0-50479",
+      4247.0,
+      "2027-08-17",
+      "2027-09-16",
+      false,
+      null
+     ]
+    ],
+    "total_rows": 663
+   },
+   "drift": null
+  },
+  "20261218-165237_labels_b87ab107/stage8-reporting": {
+   "run_id": "20261218-165237_labels_b87ab107",
+   "stage": "stage8-reporting",
+   "decisions": [
+    {
+     "subject": "offers",
+     "decision": "chosen at display time; never stored",
+     "rule": "src/churnguard/core/offers.py over config/offers.yaml",
+     "evidence": "the CSVs are labelled snapshots"
+    }
+   ],
+   "checks": [],
+   "changed": [],
+   "preview": {
+    "path": "stage8-reporting/run_report.md",
+    "kind": "markdown",
+    "text": "# Run 20261218-165237_labels_b87ab107\n\n## stage7-monitoring\n\n```\n  input   landing/incoming/outcomes_2027-09-16.csv  663 x 3      sha256 7dcf...\n  output  stage7-monitoring/outcomes_loaded.csv                  sha256 45a2...\n  wrote   alerts.json (0 rows), outcomes_receipt.json, outcomes_contract_report.json, cohort_performance.csv, customer_outcomes +663, monitor_results +7, customers +108, quarantine_rows, landing/processed/20261218-165237_labels_b87ab107/outcomes_2027-09-16.csv (moved)\n  next    stage8-reporting reads stage7-monitoring/alerts.json, stage7-monitoring/cohort_performance.csv, v_cohort_performance, v_churn_trend\n  status  OK   0.2 s\n```\n\nAlerts: none\n\n## Cohort performance\n\n| cohort_batch_run_id | cohort | n_labelled | n_churned | tp | fp | fn | tn | recall | precision | auc_roc | brier | business_cost_eur | recall_status | precision_status |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| ba70d8ba-2387-48ee-b056-806ad9a7019a | runs/20261218-162125_scoring_ba70d8ba/ | 608 | 53 | 16 | 34 | 37 | 521 | 0.3019 | 0.32 | 0.8251 | 0.07572 | 6060 | none | none |\n\n## Last scoring runs\n\n| as_of_date | customers_scored | high_count | share_high | max_psi_feature | max_psi | alerts_raised |\n| --- | --- | --- | --- | --- | --- | --- |\n| 2027-01-19 | 549 | 58 | 0.1056 | order_amount_hike_from_last_year | 0.0642 | 0 |\n| 2027-02-18 | 608 | 67 | 0.1102 | tenure_months | 0.08706 | 0 |\n| 2027-03-20 | 608 | 67 | 0.1102 | day_since_last_order | 0.07569 | 0 |\n| 2027-04-19 | 608 | 68 | 0.1118 | tenure_months | 0.08925 | 0 |\n| 2027-05-19 | 608 | 63 | 0.1036 | tenure_months | 0.3019 | 1 |\n| 2027-06-18 | 608 | 60 | 0.09868 | tenure_months | 0.3645 | 1 |\n| 2027-07-18 | 608 | 50 | 0.08224 | tenure_months | 0.4478 | 1 |\n| 2027-08-17 | 608 | 50 | 0.08224 | tenure_months | 0.5408 | 2 |\n"
+   },
+   "drift": null
+  }
+ }
+}

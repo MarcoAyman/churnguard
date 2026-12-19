@@ -3494,7 +3494,7 @@
     "warnings": [],
     "will_read": [],
     "will_write": [],
-    "duration_text": "0.1 s"
+    "duration_text": "<0.1 s"
    }
   },
   {
@@ -8730,7 +8730,7 @@
     ],
     "will_read": [],
     "will_write": [],
-    "duration_text": "0.0 s"
+    "duration_text": "<0.1 s"
    }
   },
   {
@@ -9507,7 +9507,7 @@
     "warnings": [],
     "will_read": [],
     "will_write": [],
-    "duration_text": "0.0 s"
+    "duration_text": "<0.1 s"
    }
   }
  ],
@@ -9661,7 +9661,7 @@
    "warnings": [],
    "will_read": [],
    "will_write": [],
-   "duration_text": "0.0 s"
+   "duration_text": "<0.1 s"
   }
  ]
 }

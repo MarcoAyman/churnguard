@@ -47,6 +47,10 @@
    "churn_rate": 0.0
   }
  ],
+ "tenure_unknown": {
+  "n": 91,
+  "churned": 27
+ },
  "tenure0": {
   "n": 190,
   "churned": 99,

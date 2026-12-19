@@ -2839,6 +2839,7 @@
   }
  },
  "registry": {
+  "stage_now": "production",
   "level": "warn",
   "warnings": [
    "train-val AUC gap 0.086 >= 0.05 (a WARN, not a gate)"
