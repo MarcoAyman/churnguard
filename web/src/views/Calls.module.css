@@ -1,0 +1,69 @@
+/* Calls.dc.html: heading with the CSV button, five tier KPIs, the ranked call table, then campaigns, onboarding and
+   the share-HIGH trend. Tiers are words; the square beside each is only a key. */
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 32px; }
+.head > section { flex: 1 1 560px; min-width: 0; }
+.source { font-family: var(--font-mono); font-size: 13px; color: var(--dim); overflow-wrap: anywhere; }
+.csv { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border: 0; border-radius: var(--radius-button); background: var(--coral); color: var(--ground); font-size: 15px; font-weight: 700; transition: background-color var(--settle-ms) ease-out; }
+.csv:hover:not(:disabled) { background: var(--white); }
+.csv:disabled { background: var(--surface-2); color: var(--dim); cursor: not-allowed; }
+
+/* KPIs */
+.kpis { margin-top: 32px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+.kpi { display: flex; flex-direction: column; gap: 6px; padding: 20px; }
+.kpiLabel { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.mark { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.coral { background: var(--coral); }
+.amber { background: var(--amber); }
+.ice { background: var(--ice); }
+.lilac { background: var(--lilac); }
+.white { background: var(--white); }
+.kpiValue { font-family: var(--font-display); font-size: 40px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; color: var(--white); font-variant-numeric: tabular-nums; }
+.kpiNote { font-size: 13px; line-height: 1.4; color: var(--dim); }
+.kpiSub { font-family: var(--font-mono); font-size: 12px; color: var(--dim); }
+
+/* call table */
+.list { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
+.listHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+.h2 { font-size: 28px; line-height: 1.12; font-weight: 700; }
+.meta { font-family: var(--font-mono); font-size: 13px; color: var(--dim); }
+.customer { font-weight: 600; color: var(--text); white-space: nowrap; }
+.prob { display: flex; flex-direction: column; gap: 6px; }
+.probValue { font-weight: 600; color: var(--white); }
+.probTrack { position: relative; height: 6px; border-radius: 99px; background: var(--surface-2); }
+.probFill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; transform-origin: left; animation: cg-grow var(--bar-ms) ease-out both; }
+.why { margin: 0; padding: 0; list-style: none; counter-reset: why; display: flex; flex-direction: column; gap: 3px; }
+.why li { counter-increment: why; display: flex; gap: 8px; font-size: 14px; color: var(--muted); }
+.why li:first-child { color: var(--text); }
+.why li::before { content: counter(why); flex: 0 0 14px; padding-top: 2px; font-family: var(--font-mono); font-size: 12px; color: var(--dim); }
+.action { display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
+.actionMeta { font-family: var(--font-mono); font-size: 12px; color: var(--dim); }
+.more { align-self: flex-start; min-height: 44px; padding: 0 18px; border: 1px solid color-mix(in srgb, var(--dim) 55%, var(--line)); border-radius: var(--radius-button); background: transparent; color: var(--text); font-size: 15px; font-weight: 600; }
+.more:hover { border-color: var(--text); }
+
+/* campaigns, onboarding, trend */
+.sides { margin-top: 32px; display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
+.side { display: flex; flex-direction: column; gap: 16px; padding: 22px; }
+.cardTitle { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.lilacText { color: var(--lilac); }
+.campaigns { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.campaign { display: flex; flex-direction: column; gap: 6px; }
+.campaignHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; color: var(--text); }
+.rule { font-family: var(--font-mono); font-size: 12px; color: var(--dim); }
+.count { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--white); font-variant-numeric: tabular-nums; }
+.campaignTrack { position: relative; height: 7px; border-radius: 99px; background: var(--surface-2); }
+.campaignFill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--amber); transform-origin: left; animation: cg-grow var(--bar-ms) ease-out both; }
+.onboardBig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.bigNumber { font-family: var(--font-display); font-size: 48px; font-weight: 800; line-height: 1; color: var(--white); font-variant-numeric: tabular-nums; }
+.bigWord { font-size: 15px; color: var(--muted); }
+.say { font-size: 15px; line-height: 1.55; color: var(--text); }
+.body14 { font-size: 14px; line-height: 1.55; color: var(--muted); }
+.note { font-size: 14px; line-height: 1.55; color: var(--dim); }
+.monoNote { font-family: var(--font-mono); font-size: 12px; line-height: 1.5; color: var(--dim); }
+.link { color: var(--ice); white-space: nowrap; }
+.link:hover { color: var(--coral); }
+
+@media (max-width: 600px) {
+  .csv { width: 100%; }
+  .kpiValue { font-size: 34px; }
+  .h2 { font-size: 24px; }
+}
