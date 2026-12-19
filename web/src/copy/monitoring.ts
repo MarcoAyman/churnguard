@@ -5,7 +5,7 @@ const sentence = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const list = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
 
 export const monitoringCopy = {
-  eyebrow: (runId: string, asOf: string) => `ML engineer · monitoring run ${runId} · as of ${asOf}`,
+  eyebrow: (runId: string, asOf: string) => `ML engineer · monitoring run ${runId} · as of ${asOf} (simulated month)`,
   eyebrowPlain: 'ML engineer · monitoring',
   title: 'Is the model still looking at the world it was trained on?',
   lead: 'Every scoring run compares the new file with the training reference, checks the file contract, watches the score distribution, and grades older predictions once their outcomes arrive.',
@@ -19,8 +19,11 @@ export const monitoringCopy = {
     other: (text: string) => `${sentence(text)}.`,
     none: 'No alerts: every input, the file contract and the scores stayed inside their bands.',
     more: 'Also raised in this run:',
-    steadyLead: 'Why tenure drifts in the steady scenario:',
-    steady: (note: string) => `${sentence(note)}.`,
+    steadyLead: 'Expected in this simulation:',
+    steady: (feature: string, quiet: number, others: number) =>
+      `the same customers age one month per file, so ${feature} moves away from the training data while ${quiet === others ? `the other ${plural(others, 'input')}` : `${fmtInt(quiet)} of the other ${plural(others, 'input')}`} stay below the warning band.`,
+    steadyMore: 'More on this scenario and the flagged-share reference',
+    steadyNote: (note: string) => `${sentence(note)}.`,
     quiet: (count: number, max: number | null) =>
       max === null ? '' : `The other ${plural(count, 'input')} stay below the warning band; the highest of them is ${fmtDec(max, 3)}.`,
     critical: 'Critical',
@@ -45,7 +48,8 @@ export const monitoringCopy = {
     crossing: (date: string, feature: string | null, staysAbove: boolean) =>
       `${feature ?? 'An input'} crossed the critical band on ${date}${staysAbove ? ' and has stayed above it since' : ''}.`,
     noCrossing: 'No run has crossed the critical band.',
-    switches: 'A dotted line marks the run where a new model version took over scoring.',
+    switches: 'A dotted line marks the first run under a newly registered version label.',
+    sameFile: (versions: string[]) => `${list(versions)} re-registered the same model file (same sha256) with corrected reference metrics.`,
     table: 'The runs as a table',
     caption: 'Highest PSI per scoring run',
     columns: { date: 'Scored on', model: 'Model', psi: 'Highest PSI', feature: 'Input', alerts: 'Alerts' },
@@ -94,7 +98,7 @@ export const monitoringCopy = {
     minChurners: (n: number) => `A grade needs at least ${plural(n, 'churner')} in the cohort.`,
     caption: 'Graded cohorts with the reference of the model that scored them',
     columns: { date: 'Scored on', model: 'Model', labelled: 'Labelled', churned: 'Churned', confusion: 'TP / FP / FN / TN', recall: 'Recall', precision: 'Precision', cost: 'Cost EUR', status: 'Status' },
-    newModel: (model: string) => `new model ${model}`,
+    newModel: (model: string) => `new version ${model}`,
     bar: (metric: string, value: number | null, ref: number | null, warn: number | null) =>
       `${metric} ${fmtDec(value, 3)}, reference ${fmtDec(ref, 3)}, warning below ${fmtDec(warn, 3)}`,
     statusTitle: (recall: string, precision: string) => `recall ${recall}, precision ${precision}`,
@@ -104,6 +108,11 @@ export const monitoringCopy = {
         ? `recall ${fmtDec(r.recall, 3)}, precision ${fmtDec(r.precision, 3)}`
         : `recall ${fmtDec(r.recall, 3)} (${fmtInt(r.caught)} of ${fmtInt(r.churners)} churners), precision ${fmtDec(r.precision, 3)} (${fmtInt(r.caught)} of ${fmtInt(r.flagged)} flags), ${fmtInt(r.n)} customers`,
     production: 'production, grades its first cohort next',
+    /** why a version's reference differs from the one before it (release history; no numbers) */
+    refWhy: {
+      'v3.0.1': 'switched the reference to the production scoreable rule: only the customers stage 6 actually scores',
+      'v3.0.2': 'rebuilt the monitoring references from the population a live file can hold',
+    } as Record<string, string>,
     latest: 'Latest graded cohort',
     latestOf: (date: string | null, model: string | null) => `scored on ${date ?? '\u2014'}${model ? ` by ${model}` : ''}`,
     auc: 'AUC',

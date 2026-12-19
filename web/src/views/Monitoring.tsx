@@ -17,9 +17,7 @@ import { monitoringCopy as c } from '../copy/monitoring';
 import { href } from '../model/route';
 import { fmtDec, fmtInt, fmtPct, fmtTs, shortSha } from '../model/format';
 import {
-  alertHeadline, cohortMax, cohortReferences, cohortRows, heartbeat, inputCounts, latestCohort, predictionDrift, productionReference,
-  psiHistory, psiMax, psiTone, quarantineShare, quietInputs, refusedRows, rowsRange, schemaRows, statusWord, steadyApplies, topAlert,
-  warnedCohorts, type CohortRow, type SchemaRow,
+  alertHeadline, cohortMax, cohortReferences, cohortRows, heartbeat, inputCounts, latestCohort, predictionDrift, productionReference, psiHistory, psiMax, psiTone, quarantineShare, quietInputs, refusedRows, rowsRange, sameFileVersions, STEADY_FEATURE, schemaRows, statusWord, steadyApplies, topAlert, warnedCohorts, type CohortRow, type SchemaRow,
 } from '../model/monitoring';
 import { toneOf } from '../model/status';
 import css from './Monitoring.module.css';
@@ -48,7 +46,7 @@ function Page({ m, cohorts, model, trend }: { m: MonitoringBody; cohorts: Cohort
       <div className={css.split}>
         <div className={css.wide}><PsiBars m={m} /></div>
         <div className={css.narrow}>
-          <PsiHistoryCard m={m} trend={trend} />
+          <PsiHistoryCard m={m} trend={trend} model={model} />
           <PredictionCard m={m} trend={trend} />
         </div>
       </div>
@@ -78,6 +76,7 @@ function AlertBanner({ m }: { m: MonitoringBody }) {
   const quiet = quietInputs(m.drift);
   const headline = top ? alertHeadline(top, m.drift, m.bands) : null;
   const others = m.alerts.filter((a) => a !== top);
+  const steady = steadyApplies(m.alerts);
   return (
     <section className={`${css.banner} ${css[`b-${bannerTone(m.level)}`]}`} data-testid="alert-banner" aria-label={c.banner.label}>
       <div className={css.bannerText}>
@@ -94,10 +93,16 @@ function AlertBanner({ m }: { m: MonitoringBody }) {
             <ul>{others.map((a) => <li key={`${a.rule}${a.subject}`} className="mono"><Chip word={statusWord(a.level)} /> {a.message}</li>)}</ul>
           </div>
         )}
-        {steadyApplies(m.alerts) && (
-          <p className={css.steady}><strong>{c.banner.steadyLead}</strong> {c.banner.steady(m.steady_note)}</p>
+        {steady && (
+          <>
+            <p className={css.steady} data-testid="steady-note"><strong>{c.banner.steadyLead}</strong> {c.banner.steady(STEADY_FEATURE, quiet.count, counts.total - 1)}</p>
+            <details className={css.steadyMore}>
+              <summary>{c.banner.steadyMore}</summary>
+              <p>{c.banner.steadyNote(m.steady_note)}</p>
+            </details>
+          </>
         )}
-        {top && quiet.max !== null && <p className={css.quiet}>{c.banner.quiet(quiet.count, quiet.max)}</p>}
+        {!steady && top && quiet.max !== null && <p className={css.quiet}>{c.banner.quiet(quiet.count, quiet.max)}</p>}
       </div>
       <div className={css.bannerStats}>
         <Stat label={c.banner.critical} value={fmtInt(counts.critical)} note={c.banner.ofInputs(counts.total)} tone={counts.critical ? 'coral' : undefined} />
@@ -133,7 +138,8 @@ function PsiBars({ m }: { m: MonitoringBody }) {
   );
 }
 
-function PsiHistoryCard({ m, trend }: { m: MonitoringBody; trend: TrendBody }) {
+function PsiHistoryCard({ m, trend, model }: { m: MonitoringBody; trend: TrendBody; model: ModelBody }) {
+  const same = sameFileVersions(model.registry);
   const box = useRef<HTMLDivElement>(null);
   const width = useWidth(box, 420);
   const h = psiHistory(trend.runs, m.bands);
@@ -166,7 +172,7 @@ function PsiHistoryCard({ m, trend }: { m: MonitoringBody; trend: TrendBody }) {
       <p className={css.note}>
         {h.firstCritical ? c.history.crossing(h.firstCritical.date, h.firstCritical.feature, h.staysAbove) : c.history.noCrossing} {c.history.alerts(h.alerts)}
       </p>
-      {h.switches.length > 0 && <p className={css.foot}>{c.history.switches}</p>}
+      {h.switches.length > 0 && <p className={css.foot}>{c.history.switches}{same.length > 0 && <> {c.history.sameFile(same)}</>}</p>}
       <details className={css.details}>
         <summary>{c.history.table}</summary>
         <DataTable caption={c.history.caption} minWidth={420}
@@ -299,8 +305,8 @@ function Cohorts({ m, cohorts, model }: { m: MonitoringBody; cohorts: CohortsBod
           <div className={css.refs}>
             <h3 className={css.eyebrow}>{c.cohorts.refsTitle}</h3>
             <ul>
-              {refs.map((r) => <li key={r.model ?? ''}><span className={css.refModel}>{r.model ?? '\u2014'}</span><span>{c.cohorts.ref(r)}</span></li>)}
-              {showProd && prod && <li><span className={css.refModel}>{prod.model}</span><span>{c.cohorts.ref(prod)} · {c.cohorts.production}</span></li>}
+              {refs.map((r) => <li key={r.model ?? ''}><span className={css.refModel}>{r.model ?? '\u2014'}</span><span>{c.cohorts.ref(r)}{r.model && c.cohorts.refWhy[r.model] && <span className={css.refWhy}>{c.cohorts.refWhy[r.model]}</span>}</span></li>)}
+              {showProd && prod && <li><span className={css.refModel}>{prod.model}</span><span>{c.cohorts.ref(prod)} · {c.cohorts.production}{c.cohorts.refWhy[prod.model ?? ''] && <span className={css.refWhy}>{c.cohorts.refWhy[prod.model ?? '']}</span>}</span></li>}
             </ul>
             <p className={css.foot}>{c.cohorts.minChurners(m.bands.performance.min_churners)}</p>
           </div>

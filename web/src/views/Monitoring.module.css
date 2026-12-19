@@ -29,6 +29,10 @@
 .headline { font-family: var(--font-display); font-size: 24px; font-weight: 700; line-height: 1.2; color: var(--white); overflow-wrap: anywhere; }
 .steady, .quiet { font-size: 15px; line-height: 1.55; color: var(--muted); max-width: 88ch; }
 .steady strong { color: var(--text); font-weight: 600; }
+.steadyMore { font-size: 13.5px; line-height: 1.55; color: var(--dim); max-width: 88ch; }
+.steadyMore summary { cursor: pointer; color: var(--muted); }
+.steadyMore p { margin: 6px 0 0; }
+.refWhy { display: block; margin-top: 2px; font-size: 13px; color: var(--dim); }
 .others { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
 .others ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .others li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--text); }

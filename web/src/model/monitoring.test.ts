@@ -4,7 +4,7 @@ import type { Alert, CohortsBody, ModelBody, MonitoringBody, TrendBody } from '.
 import {
   alertHeadline, cohortMax, cohortReferences, cohortRows, heartbeat, inputCounts, latestCohort, plainValue, predictionDrift,
   productionReference, psiHistory, psiMax, psiTone, quarantineShare, quietInputs, refusedRows, rowsRange, runShort, schemaRows,
-  statusWord, steadyApplies, topAlert, warnedCohorts,
+  sameFileVersions, statusWord, steadyApplies, topAlert, warnedCohorts,
 } from './monitoring';
 
 const read = <T>(rel: string): T => JSON.parse(readFileSync(new URL(`../../public/data/${rel}`, import.meta.url), 'utf-8')) as T;
@@ -170,5 +170,16 @@ describe('run heartbeat', () => {
     expect(Object.values(hb.levels).reduce((a, b) => a + b, 0)).toBe(m.heartbeat.runs.length);
     expect(hb.completed + hb.failed).toBeLessThanOrEqual(m.heartbeat.runs.length + hb.failed);
     expect(runShort('20261218-165238_scoring_50b64a2c')).toBe('50b64a2c');
+  });
+});
+
+describe('registry: the same model file under a new version', () => {
+  it('names the versions whose model.ubj sha256 equals the version registered before them', () => {
+    const rows = [...model.registry].sort((a, b) => a.registered_at.localeCompare(b.registered_at));
+    const want = rows.filter((r, i) => i > 0 && r.model_sha256 === rows[i - 1].model_sha256).map((r) => r.version);
+    expect(sameFileVersions(model.registry)).toEqual(want);
+    expect(want.length).toBeGreaterThan(0); // the snapshot: v3.0.1 and v3.0.2 kept v3.0.0's file
+    const fresh = model.registry.map((r, i) => ({ ...r, model_sha256: `sha${i}` }));
+    expect(sameFileVersions(fresh)).toEqual([]);
   });
 });

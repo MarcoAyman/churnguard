@@ -1,6 +1,6 @@
 /** Monitoring.dc.html derivations: plain arithmetic on /api/monitoring, /api/cohorts, /api/model and /api/trend
  * fields (counts, shares, scales, the model switch points). Nothing here invents a number. */
-import type { Alert, Cohort, CohortsBody, DriftRow, HeartbeatRun, MonitoringBody, TrendRun } from '../api/types';
+import type { Alert, Cohort, CohortsBody, DriftRow, HeartbeatRun, ModelBody, MonitoringBody, TrendRun } from '../api/types';
 import type { Point } from './charts';
 
 export type Tone = 'teal' | 'amber' | 'coral' | 'ice';
@@ -72,7 +72,8 @@ export function alertHeadline(alert: Alert, drift: DriftRow[], bands: Bands): He
 }
 
 /** The steady-scenario note explains one alert: tenure PSI raising A4 (the simulated base ages a month per file). */
-export const steadyApplies = (alerts: Alert[]): boolean => alerts.some((a) => a.rule === 'A4' && a.subject === 'tenure_months');
+export const STEADY_FEATURE = 'tenure_months';
+export const steadyApplies = (alerts: Alert[]): boolean => alerts.some((a) => a.rule === 'A4' && a.subject === STEADY_FEATURE);
 
 export interface PsiHistory {
   points: Point[];
@@ -264,3 +265,9 @@ export function heartbeat(m: MonitoringBody) {
 
 /** The 8-character id a run folder ends with (20261218-165238_scoring_50b64a2c gives 50b64a2c). */
 export const runShort = (runId: string): string => runId.split('_').pop() ?? runId;
+
+/** Versions that re-registered the model file of the version before them (equal model_sha256 in the registry). */
+export function sameFileVersions(registry: ModelBody['registry']): string[] {
+  const rows = [...registry].sort((a, b) => a.registered_at.localeCompare(b.registered_at));
+  return rows.filter((r, i) => i > 0 && r.model_sha256 === rows[i - 1].model_sha256).map((r) => r.version);
+}
