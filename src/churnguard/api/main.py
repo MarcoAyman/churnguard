@@ -1,12 +1,17 @@
-"""The thin API: stateless, read role, 127.0.0.1 only. The dashboard does not use it.
-/predict uses the same Pandera contract and the same scorer as stage 6; the tier comes from SQL tier_of()."""
+"""The API on 127.0.0.1:8000: /health and /predict (stateless, read role; /predict uses the same Pandera contract
+and scorer as stage 6, the tier comes from SQL tier_of()), the console's /api routes (api/console.py) and the
+console's web app from web/dist. Any Host header other than 127.0.0.1 or localhost is refused."""
 
 from __future__ import annotations
 
-import pandas as pd
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse
+from pathlib import Path
 
+import pandas as pd
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+
+from churnguard.api.console import build_router
 from churnguard.core.config import READ_SETTINGS, Settings, load_settings
 from churnguard.core.contract.customers import INPUT_COLUMNS, scoreable_mask
 from churnguard.core.contract.customers_schema import ID_COLUMN, validate_customers
@@ -18,6 +23,7 @@ from churnguard.stages.stage6_batch_scoring.scorer import live_frame, score_fram
 
 REQUIRED_FIELDS = (ID_COLUMN, *INPUT_COLUMNS)
 TOP_REASONS = 3
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]  # DNS rebinding: any other Host header gets 400
 
 
 class ModelCache:
@@ -41,9 +47,44 @@ class ModelCache:
         return self.model
 
 
-def create_app(*, settings: Settings | None = None, paths: Paths | None = None, database: str = "main") -> FastAPI:
+def _mount_web(app: FastAPI, dist: Path) -> None:
+    """Every GET that is not an API route: a file of web/dist, else index.html (hash routing needs no server
+    routes). /api/* never falls through here."""
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def web(path: str):
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(404, "no such endpoint")
+        index = dist / "index.html"
+        if not index.is_file():
+            return PlainTextResponse(
+                "web/dist is missing: run `make web` (make dashboard builds it first).", status_code=503
+            )
+        try:
+            target = (dist / path).resolve()
+            if path and target.is_file() and target.is_relative_to(dist.resolve()):
+                return FileResponse(target)
+        except (OSError, ValueError):  # a NUL byte or an over-long name: not a file of ours
+            pass
+        return FileResponse(index)
+
+
+def create_app(
+    *, settings: Settings | None = None, paths: Paths | None = None, database: str = "main", dist: Path | None = None
+) -> FastAPI:
+    settings = settings or load_settings(required=READ_SETTINGS)
+    paths = paths or Paths.from_env()
     app = FastAPI(title="ChurnGuard", version="2")
-    cache = ModelCache(settings or load_settings(required=READ_SETTINGS), paths or Paths.from_env(), database)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
+
+    @app.middleware("http")
+    async def no_store(request: Request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    cache = ModelCache(settings, paths, database)
 
     def _connect():
         try:
@@ -105,4 +146,6 @@ def create_app(*, settings: Settings | None = None, paths: Paths | None = None, 
             "reasons": to_jsonable(scored.reasons[0]),
         }
 
+    app.include_router(build_router(settings, paths, database))
+    _mount_web(app, dist if dist is not None else paths.repo / "web" / "dist")
     return app

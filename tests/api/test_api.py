@@ -31,7 +31,10 @@ GOOD = {
 
 @pytest.fixture(scope="module")
 def client(promoted_model, settings):
-    return TestClient(create_app(settings=settings, paths=Paths(work=promoted_model.work), database="test"))
+    return TestClient(
+        create_app(settings=settings, paths=Paths(work=promoted_model.work), database="test"),
+        base_url="http://127.0.0.1",
+    )
 
 
 def test_health(client):
@@ -87,5 +90,6 @@ def test_a_missing_field_gives_422(client):
 
 
 def test_health_is_503_without_a_verified_model(settings, tmp_path):
-    r = TestClient(create_app(settings=settings, paths=Paths(work=tmp_path), database="test")).get("/health")
+    app = create_app(settings=settings, paths=Paths(work=tmp_path), database="test")
+    r = TestClient(app, base_url="http://127.0.0.1").get("/health")
     assert r.status_code == 503 and r.json()["broken"].startswith("model")

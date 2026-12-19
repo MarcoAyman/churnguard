@@ -18,6 +18,9 @@ REQUEST_KINDS = ("project", "training", "scoring")
 SCENARIOS = ("steady", "data_drift", "silent_decay", "broken_file")
 MAX_PACE_SECONDS = 10.0
 HALF_WRITTEN_GRACE_SECONDS = 2.0
+PACE_CHOICES = (0.0, 1.0, 2.0, 5.0)  # seconds per step offered by the console (Run project slow mode)
+DEFAULT_PACE = 2.0
+WATCHER_TIMEOUT_SECONDS = 10  # pending.json older than this: the watcher is busy or not running
 
 
 class RequestExists(RuntimeError):
