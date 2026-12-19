@@ -1,4 +1,4 @@
-from churnguard.core.stage_view import build_view, handoff_problems, pane_text, path_problems, run_views
+from churnguard.core.stage_view import build_view, fmt_evidence, handoff_problems, pane_text, path_problems, run_views
 from churnguard.core.stages import get_stage
 
 S6, S7 = get_stage(6), get_stage(7)
@@ -160,3 +160,15 @@ def test_a_long_header_wraps_at_its_separators():
     assert lines[0] == "stage5-evaluation_registry" and lines[1].startswith("· BLOCKED")
     assert "BLOCKED (stage4-training failed)" in " ".join(" ".join(lines).split())
     assert max(len(line) for line in lines) <= 30
+
+
+def test_decision_evidence_reads_a_dict_as_words_in_terminal_and_console():
+    """Stage 7 records its bands as a Python dict; the pane (terminal and console alike) prints them as words."""
+    assert fmt_evidence("psi {'warning': 0.1, 'critical': 0.2}") == "psi warning 0.1, critical 0.2"
+    assert fmt_evidence("config/pipeline.yaml: stage7-monitoring") == "config/pipeline.yaml: stage7-monitoring"
+    assert fmt_evidence('{"a": 1}') == '{"a": 1}'
+    bands = {"subject": "bands", "decision": "read from config", "evidence": "psi {'warning': 0.1, 'critical': 0.2}"}
+    m7 = {**M7, "decisions": [bands]}
+    view = build_view(S7, "scoring", m7, [], run_id="r1")
+    assert view.decisions == ["bands: read from config (psi warning 0.1, critical 0.2)"]
+    assert "bands: read from config (psi warning 0.1, critical 0.2)" in pane_text(view)

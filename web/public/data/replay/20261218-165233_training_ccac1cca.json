@@ -8710,7 +8710,7 @@
      }
     ],
     "decisions": [
-     "bands: read from config/pipeline.yaml: stage7-monitoring (psi {'warning': 0.1, 'critical': 0.2})"
+     "bands: read from config/pipeline.yaml: stage7-monitoring (psi warning 0.1, critical 0.2)"
     ],
     "outputs": [
      "stage7-monitoring/data_drift.csv          18 x 7       sha256 7e2f...",

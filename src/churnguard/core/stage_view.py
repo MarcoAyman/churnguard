@@ -74,6 +74,16 @@ def producer_of(entry: Mapping, reader: StageSpec) -> str:
     return next((label for prefix, label in SOURCES if path.startswith(prefix)), "outside the run")
 
 
+_DICT_REPR = re.compile(r"\{('[^'{}]+': [^,{}]+(?:, '[^'{}]+': [^,{}]+)*)\}")
+_DICT_ITEM = re.compile(r"'([^']+)': ([^,]+)")
+
+
+def fmt_evidence(text: str) -> str:
+    """A Python dict repr inside decision evidence ({'warning': 0.1, 'critical': 0.2}) as words: warning 0.1,
+    critical 0.2. Old manifests keep the repr; the pane (terminal and console) prints the words."""
+    return _DICT_REPR.sub(lambda m: ", ".join(f"{k} {v.strip()}" for k, v in _DICT_ITEM.findall(m.group(1))), text)
+
+
 def fmt_value(value: object) -> str:
     if isinstance(value, bool) or value is None or isinstance(value, str):
         return str(value)
@@ -149,7 +159,7 @@ def build_view(
         view.outputs = _output_lines(manifest)
         view.measures = list(manifest.get("metrics", {}).items())
         view.decisions = [
-            f"{d['subject']}: {d['decision']}" + (f" ({d['evidence']})" if d.get("evidence") else "")
+            f"{d['subject']}: {d['decision']}" + (f" ({fmt_evidence(str(d['evidence']))})" if d.get("evidence") else "")
             for d in manifest.get("decisions", [])
         ]
         view.duration_ms = manifest.get("duration_ms")
