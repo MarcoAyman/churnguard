@@ -138,6 +138,7 @@ export interface OverviewBody { results: ResultsBody | null; latest_scoring: Lat
 export interface MetricSet {
   n_samples: number; n_churned: number; auc_roc: number; pr_auc: number; recall: number; precision: number; f1: number;
   true_positives: number; false_positives: number; false_negatives: number; true_negatives: number; threshold: number;
+  flagged?: number; cost_eur?: number; brier_score?: number;
 }
 export interface TrainingBody {
   run_id: string;
@@ -171,6 +172,8 @@ export interface TrainingBody {
     mlflow: { status: string; run_id: string; experiment: string } | null;
   };
   registry: {
+    /** where the model is now (the manifest's registered_stage is the stage at registration) */
+    stage_now?: string | null;
     level: Level | null; warnings: string[]; metrics: Record<string, Scalar>;
     gates: { passed: boolean; gates: { name: string; value: number; limit: number; passed: boolean }[]; warnings: { name: string; value: number; limit: number; message: string }[] } | null;
     sets: { val: MetricSet | null; val_scoreable: MetricSet | null; test: MetricSet | null; test_scoreable: MetricSet | null };
@@ -183,6 +186,8 @@ export interface EdaBody {
   dataset_sha256: string; split: 'train'; cramers_v_rule: number; tenure_bucket: number;
   tenure_segments: { tenure_from: number; tenure_to: number; n: number; churned: number; churn_rate: number }[];
   tenure0: { n: number; churned: number; rate: number | null }; churn_rate: number | null;
+  /** training rows with no tenure: in no segment */
+  tenure_unknown?: { n: number; churned: number };
 }
 export interface ModelRow {
   version: string; stage: string; trained_at: string; registered_at: string; promoted_at: string | null;
@@ -212,6 +217,8 @@ export interface TrendRun {
   run_id: string; as_of_date: string; completed_at: string; customers_scored: number; high_count: number;
   medium_count: number; low_count: number; onboarding_count: number; share_high: number; drift_alert: boolean;
   max_psi: number | null; max_psi_feature: string | null; alerts_raised: number;
+  /** the model that scored this run */
+  model_version?: string | null;
 }
 export interface TrendBody { runs: TrendRun[] }
 export interface HeartbeatRun {
