@@ -1,6 +1,6 @@
 # ChurnGuard console: design spec (React + Vite, replaces Streamlit)
 
-Status: accepted design, 2026-12-18. Implementation plan: kept locally (not published).
+Status: accepted design, 2026-12-18.
 
 ## 1. Goal and success criteria
 

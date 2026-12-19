@@ -29,7 +29,7 @@ export const callsCopy = {
   tableMeta: (shown: number, total: number, byTier: { tier: string; count: number }[], highFirst: boolean) =>
     `rows 1 to ${fmtInt(shown)} of ${fmtInt(total)} · ${byTier.map((t) => `${fmtInt(t.count)} ${t.tier}`).join(', ')}${highFirst ? ', HIGH first' : ''}`,
   tableCaption: 'The call list, ranked by churn probability',
-  simulated: 'Simulated customers: the monthly files are generated from the training population, so near-identical profiles get identical scores.',
+  simulated: 'Simulated customers: the monthly files redraw the held-out customers under new ids, so near-identical profiles get identical scores.',
   flags: (f: { right: number; flagged: number; share: number; scoreableRight: number | null; scoreableFlagged: number | null }) =>
     `On held-out test data, ${f.share === 0.5 ? 'half' : fmtPct(f.share)} of the flags were real churners (${fmtInt(f.right)} of ${fmtInt(f.flagged)})${
       f.scoreableRight === null || f.scoreableFlagged === null ? '' : `; on the customers it actually scores, ${fmtInt(f.scoreableRight)} of ${fmtInt(f.scoreableFlagged)} were`}.`,

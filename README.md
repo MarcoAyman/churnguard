@@ -278,7 +278,7 @@ src/churnguard/
   watch.py     the landing-folder watcher
 tests/         one folder per stage, plus golden, scenarios and e2e
 web/           the React + Vite console (six pages; make export writes its snapshot)
-docs/          results/latest.json and media/
+docs/          results/latest.json, media/ and specs/ (the console design spec)
 ```
 
 ## Timeline
