@@ -1,4 +1,0 @@
-# A local app: no Deploy button and no developer menu. Streamlit reads this file from its working directory: the
-# repo root for make dashboard, /app in the dashboard container (infra/app.Dockerfile copies it).
-[client]
-toolbarMode = "minimal"

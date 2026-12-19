@@ -21,8 +21,6 @@ dependencies = [
     "pandera==0.36.0",
     "fastapi==0.163.2",
     "uvicorn==0.56.0",
-    "streamlit==1.68.0",
-    "altair==6.4.0",
 ]
 
 [dependency-groups]
@@ -46,9 +44,6 @@ extend-exclude = ["data", "runs", "mlartifacts", "models", "landing", "docs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
-
-[tool.ruff.lint.per-file-ignores]
-"dashboard/app.py" = ["E402"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["churnguard", "fakes", "ops_helpers"]

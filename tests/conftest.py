@@ -159,16 +159,3 @@ def project_runs(promoted_model, settings):
     assert done.training.status == "completed" and done.scoring is not None
     assert failed.training.failed_stage == "stage5-evaluation_registry"
     return SimpleNamespace(paths=paths, done=done, failed=failed)
-
-
-@pytest.fixture
-def page_env(project_runs, monkeypatch):
-    """The dashboard reads the test DB and the project runs' work folder; a request left by a test is removed."""
-    monkeypatch.setenv("CHURNGUARD_DATABASE", "test")
-    monkeypatch.setenv("CHURNGUARD_WORK_DIR", str(project_runs.paths.base))
-    from dashboard import queries
-
-    queries.get_db.cache_clear()
-    yield project_runs
-    pending = project_runs.paths.requests_dir / "pending.json"
-    pending.unlink(missing_ok=True)
