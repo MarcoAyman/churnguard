@@ -1,4 +1,3 @@
-// web/src/model/run.test.ts
 import { describe, expect, it } from 'vitest';
 import type { Pane, ReplayBody, RunDetail } from '../api/types';
 import { followStage, pickDrawer, pinOf } from './follow';
@@ -112,6 +111,10 @@ describe('pane lines (Pipeline.dc.html line model)', () => {
       ['INPUT', '', 'i1', ''], ['INPUT', '', 'i2', ''], ['STEPS', 'ok', 'land', ''], ['STEPS', '>>', 'validate', 'running'],
       ['STEPS', '..', 'load', ''],
     ]);
+  });
+  it('RUNNING before the stage recorded its inputs shows the first two it will read', () => {
+    const lines = paneLines(pane(4, 'RUNNING', { will_read: ['w1', 'w2', 'w3'], steps: [{ name: 'fit', status: 'pending', detail: '' }] }));
+    expect(lines.map((l) => [l.group, l.text, l.tone])).toEqual([['INPUT', 'w1', 'text'], ['INPUT', 'w2', 'text'], ['STEPS', 'fit', 'text']]);
   });
   it('finished shows INPUT, MEASURE (5), WARN, OUTPUT (3) without the stage prefix, NEXT', () => {
     const p = pane(1, 'WARN', {

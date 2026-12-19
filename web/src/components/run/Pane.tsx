@@ -10,6 +10,11 @@ import { MOTION } from '../../styles/tokens';
 import { Chip } from '../Chip';
 import css from './Pane.module.css';
 
+/** Long paths break after a separator rather than mid-name. */
+function breakable(text: string) {
+  return text.split(/(?<=[/_.,])/).flatMap((part, i) => (i ? [<wbr key={i} />, part] : [part]));
+}
+
 export function Pane({ pane, selected, onPick, compact = false }: {
   pane: PaneBody; selected: boolean; onPick: (pane: PaneBody) => void; compact?: boolean;
 }) {
@@ -35,7 +40,7 @@ export function Pane({ pane, selected, onPick, compact = false }: {
             style={i >= from ? { animation: `cg-line ${MOTION.lineStaggerMs}ms ease-out both`, animationDelay: `${(i - from) * MOTION.lineStaggerMs}ms` } : undefined}>
             <span className={css.group}>{lines[i - 1]?.group === l.group ? '' : l.group}</span>
             <span className={`${css.mark} ${css[`t-${l.markTone}`]}`}>{l.mark}</span>
-            <span className={`${css.text} ${css[`t-${l.tone}`]}`}>{l.text}</span>
+            <span className={`${css.text} ${css[`t-${l.tone}`]} ${l.group === 'NEXT' ? css.clamp : ''}`}>{breakable(l.text)}</span>
             {l.right && <span className={css.right}>{l.right}</span>}
           </li>
         ))}

@@ -17,11 +17,12 @@ import { Preview } from './Preview';
 interface Item { text: string; right?: string; tone?: LineTone; mark?: string; markTone?: LineTone }
 
 function Rows({ items }: { items: Item[] }) {
+  const marks = items.some((r) => r.mark);
   return (
     <ul className={css.rows}>
       {items.map((r, i) => (
         <li key={`${i}-${r.text}`}>
-          <span className={`${css.mark} ${r.markTone ? css[`t-${r.markTone}`] : ''}`}>{r.mark}</span>
+          {marks && <span className={`${css.mark} ${r.markTone ? css[`t-${r.markTone}`] : ''}`}>{r.mark}</span>}
           <span className={`${css.text} ${r.tone ? css[`t-${r.tone}`] : ''}`}>{r.text}</span>
           {r.right && <span className={css.right}>{r.right}</span>}
         </li>

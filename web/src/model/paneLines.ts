@@ -1,4 +1,3 @@
-// web/src/model/paneLines.ts
 /** The pane's lines by state (Pipeline.dc.html `lines()`), from the API pane. The API keeps the terminal's text
  * (core.stage_view); runs of two or more spaces separate a line's parts. */
 import type { Pane } from '../api/types';
@@ -61,7 +60,11 @@ export function paneLines(pane: Pane): Line[] {
         ...pane.will_write.slice(0, 4).map((w) => line('WILL WRITE', w, '', 'dim')),
       ];
     case 'RUNNING':
-      return [...inputs(pane, 2, 'text'), ...stepLines(pane, false)];
+      // a stage's inputs are recorded when it finishes; until then the pane names what its contract reads
+      return [
+        ...(pane.inputs.length ? inputs(pane, 2, 'text') : pane.will_read.slice(0, 2).map((r) => line('INPUT', r))),
+        ...stepLines(pane, false),
+      ];
     case 'FAILED':
       return [
         ...inputs(pane, 2, 'muted'),
