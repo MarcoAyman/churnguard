@@ -214,7 +214,8 @@
     "churned": 948,
     "null_cells": 1856,
     "null_columns": 7
-   }
+   },
+   "warnings": []
   },
   {
    "name": "stage1-data_cleaning",
@@ -238,7 +239,10 @@
     "val_rows": 221,
     "test_rows": 221,
     "churn_rate": 0.1617946974847043
-   }
+   },
+   "warnings": [
+    "duplicate-customer leak: 4,159 copies removed, 1,471 customers kept; 0 exact pairs remain"
+   ]
   },
   {
    "name": "stage2-eda",
@@ -256,6 +260,7 @@
     "drop_candidates": 8,
     "complain_cramers_v": 0.22273222640401089
    },
+   "warnings": [],
    "tested_columns": 18
   },
   {
@@ -273,7 +278,8 @@
     "x_train_sha16": "2d96a99b471e476f",
     "complain_rate_0": 0.11006711409395974,
     "complain_rate_1": 0.29577464788732394
-   }
+   },
+   "warnings": []
   },
   {
    "name": "stage4-training",
@@ -293,7 +299,8 @@
     "val_brier": 0.07913286941691187,
     "auc_gap": 0.08609316222643226,
     "n_trees": 222
-   }
+   },
+   "warnings": []
   },
   {
    "name": "stage5-evaluation_registry",
@@ -309,7 +316,10 @@
     "test_looks": 1,
     "gates_passed": true,
     "registered_stage": "production"
-   }
+   },
+   "warnings": [
+    "train-val AUC gap 0.086 >= 0.05 (a WARN, not a gate)"
+   ]
   },
   {
    "name": "stage6-batch_scoring",
@@ -333,7 +343,8 @@
     "low": 524,
     "mean_probability": 0.1080741799022163,
     "flagged_share": 0.06578947368421052
-   }
+   },
+   "warnings": []
   },
   {
    "name": "stage7-monitoring",
@@ -354,7 +365,10 @@
     "flagged_share_reference": 0.04806565064478312,
     "mean_probability": 0.1080741799022163,
     "alerts": 1
-   }
+   },
+   "warnings": [
+    "A4 critical: tenure_months PSI 0.661 > 0.2"
+   ]
   },
   {
    "name": "stage8-reporting",
@@ -374,7 +388,8 @@
     "onboarding": 55,
     "alerts": 1,
     "exit_code": 2
-   }
+   },
+   "warnings": []
   }
  ]
 }

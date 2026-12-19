@@ -75,6 +75,12 @@ def test_overview_stage_cards_come_from_the_project_manifests(console_reader, pr
     folder = console_reader.paths.base / "runs" / body["project_run_id"] / "stage2-eda"
     want = len(files.read_csv(folder / "numeric_tests.csv")) + len(files.read_csv(folder / "categorical_tests.csv"))
     assert eda["tested_columns"] == want
+    for card in body["stages"]:  # each card carries its manifest's warnings, word for word
+        run = body["project_run_id"] if card["number"] <= 5 else None
+        if run is None:
+            continue
+        manifest = files.read_json(console_reader.paths.base / "runs" / run / card["name"] / "manifest.json")
+        assert card["warnings"] == manifest.get("warnings", [])
 
 
 def test_model_body_is_the_production_row_with_shap(console_reader):

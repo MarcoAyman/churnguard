@@ -70,6 +70,7 @@ def _stage_card(manifest: dict) -> dict:
         "state": "FAILED" if manifest["status"] == "failed" else STATE_LABEL[manifest["level"]],
         "model_version": manifest.get("model_version"),
         "metrics": jsonable(manifest.get("metrics", {})),
+        "warnings": list(manifest.get("warnings", [])),
     }
 
 
