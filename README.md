@@ -14,6 +14,13 @@
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/Licence-MIT-2ea44f"></a>
 </p>
 
+<p align="center">
+  <a href="docs/media/churnguard-demo.mp4">
+    <img src="docs/media/churnguard-demo.gif" alt="Walkthrough of the ChurnGuard console: the overview, a recorded Run project replayed stage by stage, the training story, who to call, monitoring and the database" width="960">
+  </a>
+</p>
+<p align="center"><sub>Click the preview for the full walkthrough (<a href="docs/media/churnguard-demo.mp4">MP4, 1 min 44 s</a>), recorded from the live console on 127.0.0.1:8000.</sub></p>
+
 ## What it is and why
 
 Customers who are about to leave rarely say so, and a retention team can only call so many of them. ChurnGuard
@@ -23,6 +30,26 @@ incoming data for drift and grades its own predictions once the real outcomes ar
 
 It is churn prediction with the full MLOps loop, running locally: Postgres, MLflow, a file watcher and a React
 console served by a small FastAPI, all in Docker and bound to 127.0.0.1. No cloud services, no LLM code.
+
+## In one minute
+
+- **A leak caught before training.** The public file has 5,630 rows but only 1,471 different customers: 4,159 rows
+  are near-identical copies. Stage 1 groups them into families and keeps one row per customer before any split, so
+  every number here is measured after the fix.
+- **Honest numbers.** One look at the held-out test set: AUC 0.8710, recall 0.6944 (25 of 36 churners), precision
+  0.5000 (25 of 50 flags). On the customers it actually scores (tenure and order count of at least 1): AUC 0.7868 on
+  159 customers. Both are in the results below, next to their sample sizes.
+- **The whole loop in nine stages.** Ingest, clean, EDA, features, train, register, score, monitor, report. Each
+  stage writes its own folder and a `manifest.json` with the sha256 of every output; the console shows a stage file
+  only when its hash still matches.
+- **A registry that proves itself.** Models move from candidate to staging to production in Postgres behind quality
+  gates. The newest Run project re-trained v3.0.2 and matched all 33 pinned golden values exactly.
+- **Monitoring that grades itself.** PSI drift per input with warning and critical bands, a file contract that
+  quarantines bad rows, prediction drift, and older predictions graded once their (simulated) outcomes arrive, each
+  against its own model's reference.
+- **A console that reads only facts.** React + Vite, six pages, served by FastAPI on 127.0.0.1:8000. Every number
+  comes from the database through a read-only role or from a verified run file; `make export` writes the same pages
+  as a static snapshot.
 
 ## How it works
 
@@ -73,6 +100,27 @@ flowchart TB
 
 A labels run grades earlier predictions once their outcome windows close. Every stage writes its own folder and
 `manifest.json`; the console reads only those manifests and the database.
+
+## The console
+
+Six pages, one question each. `make up` serves it with the API on http://127.0.0.1:8000 (`make dashboard` serves it
+from this checkout). The same build runs without a backend on the static snapshot that `make export` writes; there,
+Run project becomes "Replay recorded run".
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/console-overview.png" alt="Overview page: hero sentence, the latest scoring run with tiers and the drift alert" width="100%"><br><b>Overview</b>: what it predicts, the latest scoring run, the leak and the nine stages.</td>
+    <td width="50%"><img src="docs/media/console-pipeline-run.png" alt="Pipeline run page: nine terminal panes, stage 3 running while a recorded run replays" width="100%"><br><b>Pipeline run</b>: each stage as a live pane with what it read, measured and wrote. Run project starts a real run; any finished run can be replayed.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/console-training.png" alt="Training story page: the statistical tests for every column" width="100%"><br><b>Training story</b>: cleaning, the column tests (p-value, Cohen's d, Cramer's V), 17 engineered features, threshold, SHAP, gates and registry.</td>
+    <td><img src="docs/media/console-calls.png" alt="Who to call page: tier counts, expected loss and the ranked call table" width="100%"><br><b>Who to call</b>: the ranked call list with three risk-raising reasons and an offer per customer, campaign sizes and a CSV download.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/console-monitoring.png" alt="Monitoring page: the tenure drift alert and PSI per input with bands" width="100%"><br><b>Monitoring</b>: drift per input, prediction and schema drift, quarantine, graded cohorts, registry and run heartbeat.</td>
+    <td><img src="docs/media/console-database.png" alt="Database page: ten table cards with primary and foreign key chips" width="100%"><br><b>Database</b>: ten tables and six views, keys in the colour of the table they point to, rows (live) and prediction lineage.</td>
+  </tr>
+</table>
 
 ## Results
 
@@ -239,4 +287,5 @@ docs/          results/latest.json and media/
 |---|---|
 | 03/2026 to 05/2026 | v1 in the cloud (tag `v1.0-cloud`). Repos archived. |
 | 11/2026 | Code review of v1 and a short exploratory rebuild. |
-| 12/2026 | Local rebuild in one repo: landing contract, quarantine, staged registry in Postgres, monitors, glass-box dashboard. |
+| 12/2026 | Local rebuild in one repo: landing contract, quarantine, staged registry in Postgres, monitors and a Streamlit dashboard. |
+| 12/2026 | The React + Vite console replaces Streamlit: six pages, live on 127.0.0.1:8000 or as a static snapshot. |
