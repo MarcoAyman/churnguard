@@ -25,14 +25,14 @@ env:
 sync:
 	$(UV) sync --frozen
 
-up: ## start postgres, mlflow, watcher, dashboard, api (127.0.0.1 only)
+up: ## start postgres, mlflow, watcher and the api, which serves the console (127.0.0.1 only)
 	@test -f .env || (echo "no .env: run make env first" && exit 1)
 	mkdir -p runs landing/incoming landing/requests landing/rejected landing/processed models/registry data/sim \
 		data/raw mlartifacts
 	$(COMPOSE) up -d --wait postgres
 	$(CG) db migrate --database all
 	$(COMPOSE) up -d --build --wait
-	@echo "Postgres 127.0.0.1:54101, MLflow http://127.0.0.1:5000, dashboard http://127.0.0.1:8501, API :8000"
+	@echo "Postgres 127.0.0.1:54101, MLflow http://127.0.0.1:5000, console and API http://127.0.0.1:8000"
 
 down:
 	$(COMPOSE) down
@@ -55,10 +55,10 @@ project: ## train, promote if none in production, simulate a month, score, monit
 watch: ## run the watcher in this terminal (instead of the container)
 	$(CG) watch
 
-dashboard: ## Streamlit on 127.0.0.1:8501 from this checkout
-	$(UV) run streamlit run dashboard/app.py --server.address 127.0.0.1
+dashboard: web ## the console on http://127.0.0.1:8000 from this checkout: builds web/dist, then FastAPI serves it
+	$(CG) serve-api
 
-api: ## FastAPI on 127.0.0.1:8000 from this checkout
+api: ## FastAPI on 127.0.0.1:8000 from this checkout (serves web/dist if built; make dashboard builds it first)
 	$(CG) serve-api
 
 score: ## score one landed file: make score FILE=landing/incoming/customers_2027-01-19.csv

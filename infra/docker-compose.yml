@@ -2,8 +2,8 @@
 # (the Makefile's $(COMPOSE)). Every published port binds to 127.0.0.1 only. Project name churnguard-local: the
 # suffix keeps this stack's containers and volumes apart from any other compose project named churnguard on the
 # same host; this stack names only its own pgdata.
-# watcher, dashboard and api share one image (infra/app.Dockerfile) and run as the host user, so run folders,
-# landing files and registry copies stay owned by you.
+# watcher and api share one image (infra/app.Dockerfile) and run as the host user, so run folders, landing files
+# and registry copies stay owned by you. The api serves the console (web app + /api/*) on 127.0.0.1:8000.
 name: churnguard-local
 
 x-logging: &logging
@@ -82,39 +82,21 @@ services:
     restart: unless-stopped
     logging: *logging
 
-  dashboard:
-    image: churnguard-local-app:local
-    command: ["streamlit", "run", "dashboard/app.py", "--server.address", "0.0.0.0", "--server.port", "8501",
-              "--server.headless", "true", "--browser.gatherUsageStats", "false"]
-    user: "${HOST_UID}:${HOST_GID}"
-    environment:  # read role only (no env_file): the dashboard never writes to the database
-      POSTGRES_DB: ${POSTGRES_DB}
-      CHURNGUARD_READ_PASSWORD: ${CHURNGUARD_READ_PASSWORD}
-      CHURNGUARD_PG_HOST: postgres
-      CHURNGUARD_PG_PORT: "5432"
-    volumes:
-      - ./runs:/app/runs:ro
-      - ./landing:/app/landing
-      - ./models:/app/models:ro
-      - ./config:/app/config:ro
-    ports: ["127.0.0.1:8501:8501"]
-    depends_on: [watcher]
-    restart: unless-stopped
-    logging: *logging
-
-  api:
+  api:  # the console: its web app (built into the image), /api/*, /health and /predict
     image: churnguard-local-app:local
     command: ["python", "-m", "churnguard", "serve-api", "--host", "0.0.0.0", "--port", "8000"]
     user: "${HOST_UID}:${HOST_GID}"
-    environment:  # read role only (no env_file)
+    environment:  # read role only (no env_file): the console never writes to the database
       POSTGRES_DB: ${POSTGRES_DB}
       CHURNGUARD_READ_PASSWORD: ${CHURNGUARD_READ_PASSWORD}
       CHURNGUARD_PG_HOST: postgres
       CHURNGUARD_PG_PORT: "5432"
     volumes:
+      - ./runs:/app/runs:ro  # stage files, read only when their sha256 matches the manifest
+      - ./landing:/app/landing  # POST /api/run drops landing/requests/pending.json for the watcher
       - ./models:/app/models:ro
       - ./config:/app/config:ro
-    ports: ["127.0.0.1:8000:8000"]
+    ports: ["127.0.0.1:8000:8000"]  # loopback only; the app also refuses any Host but 127.0.0.1 or localhost
     depends_on: [watcher]
     restart: unless-stopped
     logging: *logging

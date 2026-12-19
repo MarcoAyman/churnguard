@@ -13,31 +13,43 @@ def test_compose_services_bind_localhost_only():
     compose = _compose()
     assert compose["name"] == "churnguard-local"
     services = compose["services"]
-    assert {"postgres", "mlflow", "watcher", "dashboard", "api"} <= set(services)
+    assert set(services) == {"postgres", "mlflow", "watcher", "api"}  # the Streamlit dashboard service is gone
     for name, svc in services.items():
         for port in svc.get("ports", []):
             assert str(port).startswith("127.0.0.1:"), (name, port)
     mounts = " ".join(services["watcher"]["volumes"])
     for path in ("./runs:", "./landing:", "./models:", "./data/sim:", "./data/raw:", "./config:", "./tests/golden:"):
         assert path in mounts, path
-    for name in ("watcher", "dashboard", "api"):
+    for name in ("watcher", "api"):
         assert services[name]["user"] == "${HOST_UID}:${HOST_GID}", name
         assert services[name]["environment"]["CHURNGUARD_PG_HOST"] == "postgres", name
 
 
-def test_dashboard_and_api_get_only_the_read_role():
-    """They read; only the watcher (which writes runs) gets the whole .env."""
+def test_the_api_gets_only_the_read_role():
+    """The console reads; only the watcher (which writes runs) gets the whole .env."""
     services = _compose()["services"]
     assert services["watcher"]["env_file"] == [".env"]
-    for name in ("dashboard", "api"):
-        svc = services[name]
-        assert "env_file" not in svc, name
-        assert set(svc["environment"]) == {
-            "POSTGRES_DB",
-            "CHURNGUARD_READ_PASSWORD",
-            "CHURNGUARD_PG_HOST",
-            "CHURNGUARD_PG_PORT",
-        }, name
+    svc = services["api"]
+    assert "env_file" not in svc
+    assert set(svc["environment"]) == {
+        "POSTGRES_DB",
+        "CHURNGUARD_READ_PASSWORD",
+        "CHURNGUARD_PG_HOST",
+        "CHURNGUARD_PG_PORT",
+    }
+
+
+def test_the_api_serves_the_console_on_loopback_with_runs_read_only():
+    """Spec decision 16: one process on 127.0.0.1:8000. Runs are mounted read-only (the console only reads verified
+    stage files); landing is writable for the one write route, POST /api/run (landing/requests/pending.json)."""
+    svc = _compose()["services"]["api"]
+    assert svc["command"][-5:] == ["serve-api", "--host", "0.0.0.0", "--port", "8000"]
+    assert svc["ports"] == ["127.0.0.1:8000:8000"]
+    volumes = svc["volumes"]
+    assert "./runs:/app/runs:ro" in volumes
+    assert "./landing:/app/landing" in volumes
+    assert "./models:/app/models:ro" in volumes and "./config:/app/config:ro" in volumes
+    assert all(v.endswith(":ro") for v in volumes if not v.startswith("./landing:")), volumes
 
 
 def test_compose_uses_only_its_own_named_volume():
@@ -55,6 +67,10 @@ def test_makefile_targets():
         "watch",
         "dashboard",
         "api",
+        "web",
+        "web-test",
+        "web-check",
+        "export",
         "project",
         "score",
         "promote",
@@ -66,6 +82,9 @@ def test_makefile_targets():
     ):
         assert re.search(rf"^{target}:", text, re.M), target
     assert "--promote-when-none" in text
+    # make dashboard builds web/ first, then FastAPI serves it
+    assert re.search(r"^dashboard: web\b.*\n\t\$\(CG\) serve-api$", text, re.M)
+    assert "streamlit" not in text.lower() and "8501" not in text
     assert "-p churnguard " not in text and "--project-name churnguard " not in text
 
 
@@ -74,12 +93,13 @@ def test_app_image_skips_secrets_and_row_level_data():
     assert {".env", ".git", "runs", "landing", "models", "data", "mlartifacts"} <= ignored
 
 
-def test_the_local_dashboard_has_no_deploy_button():
-    """Streamlit reads ./.streamlit/config.toml from its working directory: the repo root (make dashboard) and
-    /app in the dashboard container, so the image must copy it."""
-    import tomllib
-
-    config = tomllib.loads((REPO_ROOT / ".streamlit" / "config.toml").read_text())
-    assert config["client"]["toolbarMode"] == "minimal"
-    assert "COPY .streamlit ./.streamlit" in (REPO_ROOT / "infra" / "app.Dockerfile").read_text()
-    assert ".streamlit" not in (REPO_ROOT / ".dockerignore").read_text().split()
+def test_the_app_image_builds_the_console_in_a_node_stage():
+    """make up needs no Node on the host: the image builds web/dist from the locked dependencies and the API serves
+    it from /app/web/dist. The host's node_modules and dist never enter the build context."""
+    dockerfile = (REPO_ROOT / "infra" / "app.Dockerfile").read_text()
+    assert re.search(r"^FROM node:[\w.-]+ AS web$", dockerfile, re.M)
+    assert "COPY web/package.json web/package-lock.json ./" in dockerfile and "RUN npm ci" in dockerfile
+    assert "COPY --from=web /web/dist ./web/dist" in dockerfile
+    assert "streamlit" not in dockerfile.lower() and "dashboard" not in dockerfile
+    ignored = set((REPO_ROOT / ".dockerignore").read_text().split())
+    assert {"web/node_modules", "web/dist"} <= ignored
