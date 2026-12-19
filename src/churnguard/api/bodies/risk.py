@@ -63,7 +63,8 @@ def risk_body(reader: Reader) -> dict | None:
             "HIGH": m6.get("high"),
             "MEDIUM": m6.get("medium"),
             "LOW": m6.get("low"),
-            "ONBOARDING": m6.get("onboarding"),
+            # stage 8's count: the onboarding list it handed to sales (v_customer_latest_risk at that run)
+            "ONBOARDING": m8.get("onboarding"),
         },
         "loss_per_customer_eur": common.pipeline_section(reader, S8)["expected_loss_eur"],
         "call_list": [_call(r) for r in rows(S8, "call_list.csv", s8)],

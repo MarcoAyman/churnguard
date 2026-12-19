@@ -62,9 +62,10 @@ def summary(reader: Reader, row: dict) -> dict:
 
 
 def runs_body(reader: Reader) -> dict:
+    """Newest first by run id: `<UTC start yyyymmdd-hhmmss>_<kind>_<hash>` is stamped from the run's own start, so
+    the list reads in the order the console shows the ids."""
     rows = reader.rows(
-        f"SELECT {common.RUN_COLUMNS} FROM batch_runs WHERE run_dir IS NOT NULL "
-        "ORDER BY started_at DESC, batch_run_id LIMIT %s",
+        f"SELECT {common.RUN_COLUMNS} FROM batch_runs WHERE run_dir IS NOT NULL ORDER BY run_dir DESC LIMIT %s",
         (RECENT_RUNS,),
     )
     found = [summary(reader, r) for r in rows]
