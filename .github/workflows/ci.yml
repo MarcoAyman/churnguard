@@ -38,6 +38,6 @@ jobs:
       - name: Type check
         run: npx tsc --noEmit
       - name: Unit tests (client, mappers, copy, tokens)
-        run: npx vitest run --passWithNoTests
+        run: npx vitest run
       - name: Build
         run: npx vite build

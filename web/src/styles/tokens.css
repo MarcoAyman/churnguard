@@ -1,0 +1,48 @@
+/* The same values as tokens.ts (tokens.test.ts checks them). */
+:root {
+  --ground: #141826;
+  --surface: #1b2033;
+  --surface-2: #232941;
+  --pane: #0f1220;
+  --line: #2f3654;
+  --text: #eef0f8;
+  --muted: #c3c7d9;
+  --dim: #9aa3c2;
+  --coral: #ff6b81;
+  --coral-deep: #c4324a;
+  --amber: #f5b942;
+  --teal: #2dd4bf;
+  --ice: #9ecbff;
+  --lilac: #c9b3ff;
+  --wine: #3a1524;
+  --hero-mid: #1d2136;
+  --white: #ffffff;
+  --t-training_rows: #2dd4bf;
+  --t-feature_stats: #67d4ff;
+  --t-model_versions: #b79cff;
+  --t-batch_runs: #f5b942;
+  --t-pipeline_events: #d9c7a0;
+  --t-customers: #7aa2ff;
+  --t-quarantine_rows: #ff9f5a;
+  --t-predictions: #ff6b81;
+  --t-customer_outcomes: #f49ad6;
+  --t-monitor_results: #b6e36a;
+  --font-display: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --radius-card: 14px;
+  --radius-button: 10px;
+  --radius-chip: 6px;
+  --max: 1280px;
+  --gutter: 32px;
+  --pulse-ms: 1400ms;
+  --settle-ms: 200ms;
+  --line-stagger-ms: 120ms;
+  --rise-ms: 550ms;
+  --bar-ms: 400ms;
+}
+@media (max-width: 600px) {
+  :root {
+    --gutter: 16px;
+  }
+}
