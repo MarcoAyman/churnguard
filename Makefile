@@ -31,7 +31,7 @@ up: ## start postgres, mlflow, watcher and the api, which serves the console (12
 		data/raw mlartifacts
 	$(COMPOSE) up -d --wait postgres
 	$(CG) db migrate --database all
-	$(COMPOSE) up -d --build --wait
+	$(COMPOSE) up -d --build --wait --remove-orphans
 	@echo "Postgres 127.0.0.1:54101, MLflow http://127.0.0.1:5000, console and API http://127.0.0.1:8000"
 
 down:
