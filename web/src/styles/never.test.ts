@@ -28,7 +28,7 @@ describe('the never list', () => {
     expect(bad.map((f) => f.path)).toEqual([]);
   });
   it('has no glass, glow, 3D or motion library', () => {
-    const banned = [/backdrop-filter/i, /text-shadow/i, /\bthree\b/, /framer-motion/, /@react-three/, /perspective\(/, /rotate3d|rotateX|rotateY/];
+    const banned = [/backdrop-filter/i, /text-shadow/i, /['"]three(?:\/[\w./-]*)?['"]/, /framer-motion/, /@react-three/, /perspective\(/, /rotate3d|rotateX|rotateY/];
     const bad = files.flatMap(({ path, code }) => banned.filter((re) => re.test(code)).map((re) => `${path}: ${re}`));
     expect(bad).toEqual([]);
   });

@@ -5,7 +5,7 @@ import { StageRail } from '../components/StageRail';
 import { ErrorState, Loading } from '../components/States';
 import { copy } from '../copy';
 import { LIT } from '../model/stages';
-import { Placeholder } from '../views/Placeholder';
+import { View } from '../views/View';
 import css from './App.module.css';
 import { ConsoleProvider, useClient } from './ConsoleContext';
 import { useRoute } from './useRoute';
@@ -33,7 +33,7 @@ function Shell() {
         <TopBar route={route} mode={client.mode} />
         <StageRail lit={LIT[route.view]} />
         <main id="main" ref={main} tabIndex={-1} className={`${css.main} cg-in`} key={route.view}>
-          <Placeholder title={copy.nav[route.view]} />
+          <View route={route} />
         </main>
         <footer className={css.footer}>{copy.footer}</footer>
       </div>

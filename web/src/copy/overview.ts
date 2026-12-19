@@ -1,0 +1,63 @@
+// web/src/copy/overview.ts
+import { fmtDec, fmtEur, fmtInt, fmtPct } from '../model/format';
+
+export const overviewCopy = {
+  eyebrow: 'Churn prediction · full MLOps loop · runs on one machine',
+  title: 'Know which customers are about to leave,',
+  titleAccent: 'while there is still time to call them.',
+  lead: 'ChurnGuard scores every customer of an online shop each month, explains each score with three reasons, and hands the retention team a ranked call list. Around the model runs the whole loop: cleaning, training, a model registry, drift monitoring and grading against what customers really did.',
+  runProject: 'Run project',
+  seeCalls: 'See who to call',
+  latest: 'Latest scoring run',
+  asOf: (date: string) => `as of ${date}`,
+  scored: 'customers scored',
+  ofScored: (share: number) => `${fmtPct(share)} of scored`,
+  tierSplit: (parts: string) => `Tier split: ${parts}`,
+  /* **x** marks the numbers the card sets in bold */
+  callList: (n: number, loss: number) => `**${fmtInt(n)}** customers on the call list, **${fmtEur(loss)}** expected loss if nobody calls`,
+  assumption: (perCustomer: number) => ` (assumption: probability x ${fmtInt(perCustomer)} EUR)`,
+  onboarding: (n: number) => `**${fmtInt(n)}** new customers go to the onboarding list instead of being scored`,
+  alert: (n: number, first: string) => `${n} alert${n === 1 ? '' : 's'}: ${first}`,
+  noAlert: 'no alerts',
+  noScoring: 'No scoring run yet. Start one from Pipeline run.',
+  cards: [
+    { eyebrow: 'The problem', body: (churners: number, customers: number, rate: number) => `A customer who is about to leave rarely says so. When the order history finally shows it, the customer is gone. In this shop ${fmtInt(churners)} of ${fmtInt(customers)} customers churn: ${fmtPct(rate)}.` },
+    { eyebrow: 'The objective', body: () => 'Give every active customer a churn probability before they leave, sort them into HIGH, MEDIUM and LOW, and attach the three reasons behind the score, so each call starts on the right topic.' },
+    { eyebrow: 'Who it is for', body: () => 'The retention, sales and marketing team works from the call list. The ML engineer who runs the pipeline watches training, the registry, drift, and how the model does once real outcomes arrive.' },
+  ],
+  leakEyebrow: 'The finding that changed the numbers',
+  leakTitle: (fraction: string) => `${fraction} rows were the same customers, copied.`,
+  leakBody: (raw: number, customers: number, copies: number) =>
+    `The public dataset has ${fmtInt(raw)} rows, but they describe only ${fmtInt(customers)} different customers. The other ${fmtInt(copies)} rows are near-identical copies. If copies of one customer land on both sides of the train / test split, the model is tested on people it has already seen, and the score flatters it.`,
+  leakFix: 'Stage 1 groups the copies into families, keeps one row per customer, and only then splits the data. Every number in this console is measured after that fix.',
+  leakAria: (kept: number, raw: number, copies: number) => `${fmtInt(kept)} of ${fmtInt(raw)} rows are unique customers; ${fmtInt(copies)} are copies`,
+  kept: (n: number, share: number) => `${fmtInt(n)} unique customers kept (${fmtPct(share)})`,
+  removed: (n: number, share: number) => `${fmtInt(n)} copies removed (${fmtPct(share)})`,
+  testAuc: 'Held-out test AUC',
+  testAucNote: (n: number) => `${fmtInt(n)} customers, looked at once`,
+  testRecall: 'Recall on test',
+  testRecallNote: (caught: number, churners: number) => `${fmtInt(caught)} of ${fmtInt(churners)} churners caught`,
+  testPrecision: 'Precision on test',
+  testPrecisionNote: (right: number, flagged: number) => `${fmtInt(right)} of ${fmtInt(flagged)} flags were right`,
+  validation: (better: boolean, auc: number, recall: number, precision: number) =>
+    `Validation was ${better ? 'better' : 'no better'} (AUC ${fmtDec(auc, 3)}, recall ${fmtDec(recall, 3)}, precision ${fmtDec(precision, 3)}), and the console shows both.`,
+  scoreable: (auc: number, n: number) =>
+    `Customers with zero tenure are never scored: they get an onboarding call instead. Without them the test AUC is ${fmtDec(auc, 3)} (${fmtInt(n)} customers).`,
+  loopEyebrow: 'How the loop works',
+  loopTitle: (stages: number) => `${stages === 9 ? 'Nine' : fmtInt(stages)} stages. Each one states what it read, what it did and what it wrote.`,
+  families: ['Train once: stages 0 to 5', 'Score every month: stage 6', 'Watch and act: stages 7 and 8'],
+  stages: [
+    ['Ingest', 'Reads the raw spreadsheet and checks its fingerprint against the pinned one.'],
+    ['Clean', 'Finds the copies of each customer, keeps one, then splits into train, validation and test.'],
+    ['Explore', 'Tests every column: does it really separate churners from customers who stay?'],
+    ['Features', 'Builds new signals, such as saved addresses per month of tenure.'],
+    ['Train', 'Fits XGBoost and picks the alert threshold on validation data.'],
+    ['Evaluate and register', 'Checks three quality gates, looks at the test set once, registers the model.'],
+    ['Score', 'Every month: checks the new customer file against a contract and scores it.'],
+    ['Monitor', 'Compares the new data with the training data and grades old scores on real outcomes.'],
+    ['Report', 'Writes the call list with a reason and an offer for each customer.'],
+  ] as const,
+  stack: ['XGBoost', 'MLflow', 'PostgreSQL', 'FastAPI', 'React + Vite', 'PSI drift'],
+  stackLabel: 'Built with',
+  noResults: 'No production model. Promote one: make promote VERSION=<version>.',
+};
