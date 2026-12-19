@@ -17,8 +17,10 @@ import css from './Overview.module.css';
 
 type Dataset = NonNullable<NonNullable<OverviewBody['results']>['dataset']>;
 
+/** Marked data-counting until it shows the final value, so a review screenshot can wait for it. */
 function CountUp({ value }: { value: number }) {
-  return <>{fmtInt(useCountUp(value))}</>;
+  const shown = useCountUp(value);
+  return <span data-counting={shown === value ? undefined : 'true'}>{fmtInt(shown)}</span>;
 }
 
 /** Copy marks the numbers it wants bold with **...**. */
