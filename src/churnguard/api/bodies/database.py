@@ -1,6 +1,7 @@
 """Database screen: the 10 tables and 6 views (fixed allow-list, so composed SQL can never name another object),
-their columns, keys, insert-only triggers, writers (stage contract) and view sources, read through pg_catalog
-(information_schema hides constraints and view usage of objects the read role does not own)."""
+their columns (enums by name, with their labels), keys, insert-only triggers, writers (stage contract plus the
+runner) and view sources, read through pg_catalog (information_schema hides constraints and view usage of objects
+the read role does not own)."""
 
 from __future__ import annotations
 
@@ -21,12 +22,18 @@ VIEWS = (
     "v_prediction_lineage",
 )
 OBJECTS = (*sorted(PROJECT_TABLES), *VIEWS)
+# Writers the stage contracts' db_writes do not list (code facts, checked by the tests): the runner opens a batch_runs
+# row for every run of any kind (core.runner._execute -> core.db.PgRunStore.open_run; stages 6, 7 and 8 then update
+# it) and logs every stage's start, steps and end to pipeline_events (core.events.PgEventSink; stage 5 adds
+# registry events).
+RUNNER_WRITES = {"batch_runs": "opens_every_run", "pipeline_events": "logs_every_stage"}
 ROW_LIMIT = 1000
 ROW_LIMIT_MAX = 10000
 
 COLUMNS_SQL = (
     "SELECT table_name::text AS table_name, column_name::text AS column_name, data_type::text AS data_type, "
-    "is_nullable = 'YES' AS nullable FROM information_schema.columns WHERE table_schema = 'public' "
+    "udt_name::text AS udt_name, is_nullable = 'YES' AS nullable FROM information_schema.columns "
+    "WHERE table_schema = 'public' "
     "AND table_name = ANY(%s) ORDER BY table_name, ordinal_position"
 )
 KEYS_SQL = """SELECT c.conrelid::regclass::text AS table_name, c.contype::text AS kind, c.conname::text AS name,
@@ -37,6 +44,11 @@ JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k.col
 LEFT JOIN pg_attribute af ON af.attrelid = c.confrelid AND af.attnum = k.refcol
 WHERE c.connamespace = 'public'::regnamespace AND c.contype IN ('p', 'f')
 ORDER BY 1, 2, 3, k.ord"""
+ENUMS_SQL = (
+    "SELECT t.typname::text AS name, array_agg(e.enumlabel::text ORDER BY e.enumsortorder) AS labels "
+    "FROM pg_type t JOIN pg_enum e ON e.enumtypid = t.oid WHERE t.typnamespace = 'public'::regnamespace "
+    "GROUP BY t.typname"
+)
 INSERT_ONLY_SQL = (
     "SELECT DISTINCT t.tgrelid::regclass::text AS table_name FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid "
     "WHERE p.proname = 'refuse_change' AND NOT t.tgisinternal ORDER BY 1"
@@ -65,9 +77,19 @@ def _count(reader: Reader, name: str) -> int:
 
 def schema_body(reader: Reader) -> dict:
     columns: dict[str, list[dict]] = {name: [] for name in OBJECTS}
+    enums = {r["name"]: list(r["labels"]) for r in reader.rows(ENUMS_SQL)}
     for row in reader.rows(COLUMNS_SQL, (list(OBJECTS),)):
+        # information_schema says USER-DEFINED for an enum: name the type instead, with its labels in order
+        user_type = row["data_type"] == "USER-DEFINED"
         columns[row["table_name"]].append(
-            {"name": row["column_name"], "type": row["data_type"], "nullable": row["nullable"], "pk": False, "fk": None}
+            {
+                "name": row["column_name"],
+                "type": row["udt_name"] if user_type else row["data_type"],
+                "enum": enums.get(row["udt_name"]) if user_type else None,
+                "nullable": row["nullable"],
+                "pk": False,
+                "fk": None,
+            }
         )
     pks: dict[str, list[str]] = {}
     fks: dict[str, list[dict]] = {}
@@ -105,6 +127,7 @@ def schema_body(reader: Reader) -> dict:
             "rows": _count(reader, name),
             "insert_only": name in insert_only,
             "writers": writers[name],
+            "runner_writes": RUNNER_WRITES.get(name),
             "has_run_filter": any(c["name"] == "batch_run_id" for c in columns[name]),
         }
         for name in sorted(PROJECT_TABLES)

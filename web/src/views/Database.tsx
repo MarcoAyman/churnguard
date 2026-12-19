@@ -115,7 +115,7 @@ function TableCard({ t, selected, h, onPick }: { t: DbTable; selected: boolean; 
       <span className={css.purpose}>{c.purpose[t.name] ?? ''}</span>
       <span className={css.cardMeta}>
         <span className={css.rowsCount}>{c.rows(t.rows)}</span>
-        <span>{c.writtenBy(stageNumbers(t.writers))}</span>
+        <span>{c.writtenBy(stageNumbers(t.writers), t.runner_writes)}</span>
         {t.insert_only && <span className={css.insertOnly} title={c.insertOnlyTitle}>{c.insertOnly}</span>}
       </span>
       <span className={css.chips}>
@@ -139,7 +139,7 @@ function Detail({ o, schema, h, onPick }: { o: DbObject; schema: DbSchemaBody; h
         {o.kind === 'table' && o.table.insert_only && <span className={css.insertOnly} title={c.insertOnlyTitle}>{c.insertOnly}</span>}
         <span className={css.detailMeta}>
           {o.kind === 'table'
-            ? c.detailMeta(c.writtenBy(stageNumbers(o.table.writers)), cols.length, fkChips(o.table).length, o.table.rows)
+            ? c.detailMeta(c.writtenBy(stageNumbers(o.table.writers), o.table.runner_writes), cols.length, fkChips(o.table).length, o.table.rows)
             : c.viewMeta(cols.length, o.view.rows)}
         </span>
       </div>
@@ -166,7 +166,7 @@ function Detail({ o, schema, h, onPick }: { o: DbObject; schema: DbSchemaBody; h
           <li key={col.name} className={css.column}>
             <span className={css.key} style={col.ref ? tint(col.ref.table) : undefined} data-key={col.key || undefined}>{col.key}</span>
             <span className={css.colName} data-key={col.key || undefined}>{col.name}</span>
-            <span className={css.colType}>{col.type}</span>
+            <span className={css.colType} title={col.enum ? c.enumTitle(col.type, col.enum) : undefined}>{col.enum ? c.enumType(col.type) : col.type}</span>
             {col.ref ? (
               <span className={css.colRef} style={tint(col.ref.table)} onMouseEnter={() => h.setHover(col.ref!.table)} onMouseLeave={() => h.setHover(null)}>
                 {c.columnRef(col.ref.table, col.ref.column)}

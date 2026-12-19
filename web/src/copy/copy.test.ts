@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { copy } from './index';
+import { databaseCopy } from './database';
 import { trainingCopy } from './training';
 
 describe('shared copy', () => {
@@ -29,5 +30,15 @@ describe('training golden-check copy', () => {
     expect(trainingCopy.source('v3.0.2', '3887f1b9', 'ccac1cca', 33)).toContain('re-trained the same version and matched all 33 pinned golden values');
     expect(trainingCopy.source('v3.0.2', '3887f1b9', 'ccac1cca')).toContain('trained the same version again');
     expect(trainingCopy.source('v3.0.2', '3887f1b9', '3887f1b9', 33)).toBe('This is run 3887f1b9, the training run behind the production model v3.0.2.');
+  });
+});
+
+describe('database writer copy', () => {
+  it('names the runner beside the stage writers', () => {
+    expect(databaseCopy.writtenBy([6, 7, 8], 'opens_every_run')).toBe('opened by every run, updated by stages 6, 7 and 8');
+    expect(databaseCopy.writtenBy([5], 'logs_every_stage')).toBe('written by every stage (run log)');
+    expect(databaseCopy.writtenBy([6])).toBe('written by stage 6');
+    expect(databaseCopy.writtenBy([])).toBe('written by no stage');
+    expect(databaseCopy.enumType('risk_tier')).toBe('risk_tier (enum)');
   });
 });

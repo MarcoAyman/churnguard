@@ -257,10 +257,13 @@ export interface CohortsBody {
   latest_labels: { run_id: string; cohort_run_id: string; auc_roc: number | null; brier: number | null; outcomes_loaded: number | null; linked: number | null; unlinked: number | null; deactivated: number | null } | null;
   waiting: string[];
 }
-export interface Column { name: string; type: string; nullable: boolean; pk: boolean; fk: { table: string; column: string } | null }
+/** `type` names an enum by its type (information_schema says USER-DEFINED); `enum` lists its labels in order. */
+export interface Column { name: string; type: string; enum?: string[] | null; nullable: boolean; pk: boolean; fk: { table: string; column: string } | null }
 export interface DbTable {
   name: string; columns: Column[]; primary_key: string[]; foreign_keys: { column: string; table: string; ref_column: string }[];
   rows: number; insert_only: boolean; writers: string[]; has_run_filter: boolean;
+  /** writes the stage contracts do not list: the runner opens a batch_runs row for every run and logs every stage */
+  runner_writes?: 'opens_every_run' | 'logs_every_stage' | null;
 }
 export interface DbView { name: string; columns: Column[]; reads: string[]; rows: number }
 export interface DbSchemaBody { tables: DbTable[]; views: DbView[] }

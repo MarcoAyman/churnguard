@@ -58,6 +58,20 @@ describe('database mappers on the committed snapshot', () => {
       expect(r.ref).toEqual({ table: f.table, column: f.ref_column });
     });
   });
+  it('names enum columns by their type with the labels, never USER-DEFINED', () => {
+    const tier = columnRows(findObject(schema, 'predictions')!).find((r) => r.name === 'risk_tier')!;
+    expect(tier.type).toBe('risk_tier');
+    expect(tier.enum).toEqual(['HIGH', 'MEDIUM', 'LOW', 'ONBOARDING']);
+    expect(columnRows(findObject(schema, 'predictions')!).find((r) => r.name === 'prediction_id')!.enum).toBeNull();
+    const all = [...schema.tables, ...schema.views].flatMap((o) => o.columns.map((c) => c.type));
+    expect(all).not.toContain('USER-DEFINED');
+  });
+  it('the runner\'s writes sit beside the stage writers', () => {
+    const t = (name: string) => schema.tables.find((x) => x.name === name)!;
+    expect(t('batch_runs').runner_writes).toBe('opens_every_run');
+    expect(t('pipeline_events').runner_writes).toBe('logs_every_stage');
+    expect(t('predictions').runner_writes).toBeNull();
+  });
   it('prints cells and reads typed ids', () => {
     expect([cellText(null), cellText(3), cellText('a'), cellText(true), cellText({ a: 1 }), cellText([1, 2])]).toEqual(['\u2014', '3', 'a', 'true', '{"a":1}', '[1,2]']);
     expect([parseId(' 4820 '), parseId('0'), parseId('-3'), parseId('4.5'), parseId('abc'), parseId('')]).toEqual([4820, null, null, null, null, null]);

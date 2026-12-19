@@ -51,7 +51,9 @@ export const objectName = (o: DbObject): string => (o.kind === 'table' ? o.table
 export const objectColumns = (o: DbObject): Column[] => (o.kind === 'table' ? o.table.columns : o.view.columns);
 export const objectRows = (o: DbObject): number => (o.kind === 'table' ? o.table.rows : o.view.rows);
 
-export interface ColumnRow { key: 'PK' | 'FK' | ''; name: string; type: string; nullable: boolean; ref: { table: string; column: string } | null }
+export interface ColumnRow {
+  key: 'PK' | 'FK' | ''; name: string; type: string; enum: string[] | null; nullable: boolean; ref: { table: string; column: string } | null;
+}
 
 /** Columns with their key and, for a foreign key, the table and column it points to. */
 export function columnRows(o: DbObject): ColumnRow[] {
@@ -61,7 +63,7 @@ export function columnRows(o: DbObject): ColumnRow[] {
       const f = fks.find((x) => x.column === c.name);
       return f ? { table: f.table, column: f.ref_column } : null;
     })();
-    return { key: c.pk ? 'PK' : fk ? 'FK' : '', name: c.name, type: c.type, nullable: c.nullable, ref: fk };
+    return { key: c.pk ? 'PK' : fk ? 'FK' : '', name: c.name, type: c.type, enum: c.enum ?? null, nullable: c.nullable, ref: fk };
   });
 }
 

@@ -6,27 +6,42 @@
     {
      "name": "batch_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": false,
      "pk": true,
      "fk": null
     },
     {
      "name": "run_type",
-     "type": "USER-DEFINED",
+     "type": "run_type",
+     "enum": [
+      "training",
+      "scoring",
+      "labels"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
     },
     {
      "name": "triggered_by",
-     "type": "USER-DEFINED",
+     "type": "run_trigger",
+     "enum": [
+      "file_arrival",
+      "manual"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
     },
     {
      "name": "status",
-     "type": "USER-DEFINED",
+     "type": "run_status",
+     "enum": [
+      "running",
+      "completed",
+      "failed"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
@@ -34,6 +49,7 @@
     {
      "name": "run_dir",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -41,6 +57,7 @@
     {
      "name": "failed_stage",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -48,6 +65,7 @@
     {
      "name": "failed_step",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -55,6 +73,7 @@
     {
      "name": "error_message",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -62,6 +81,7 @@
     {
      "name": "as_of_date",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -69,6 +89,7 @@
     {
      "name": "source_file",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -76,6 +97,7 @@
     {
      "name": "source_sha256",
      "type": "character",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -83,6 +105,7 @@
     {
      "name": "model_version_id",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": {
@@ -93,6 +116,7 @@
     {
      "name": "config_sha256",
      "type": "character",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -100,6 +124,7 @@
     {
      "name": "code_version",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -107,6 +132,7 @@
     {
      "name": "started_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -114,6 +140,7 @@
     {
      "name": "completed_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -121,6 +148,7 @@
     {
      "name": "duration_seconds",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -128,6 +156,7 @@
     {
      "name": "rows_received",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -135,6 +164,7 @@
     {
      "name": "rows_quarantined",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -142,6 +172,7 @@
     {
      "name": "rows_loaded",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -149,6 +180,7 @@
     {
      "name": "customers_eligible",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -156,6 +188,7 @@
     {
      "name": "customers_scored",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -163,6 +196,7 @@
     {
      "name": "onboarding_count",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -170,6 +204,7 @@
     {
      "name": "cooldown_skipped",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -177,6 +212,7 @@
     {
      "name": "high_count",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -184,6 +220,7 @@
     {
      "name": "medium_count",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -191,6 +228,7 @@
     {
      "name": "low_count",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -198,6 +236,7 @@
     {
      "name": "outcomes_loaded",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -205,6 +244,7 @@
     {
      "name": "outcomes_skipped",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -212,6 +252,7 @@
     {
      "name": "max_psi_feature",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -219,6 +260,7 @@
     {
      "name": "max_psi",
      "type": "double precision",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -226,6 +268,7 @@
     {
      "name": "drift_alert",
      "type": "boolean",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -233,6 +276,7 @@
     {
      "name": "alerts_raised",
      "type": "smallint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -255,6 +299,7 @@
     "stage7-monitoring",
     "stage8-reporting"
    ],
+   "runner_writes": "opens_every_run",
    "has_run_filter": true
   },
   {
@@ -263,6 +308,7 @@
     {
      "name": "outcome_id",
      "type": "bigint",
+     "enum": null,
      "nullable": false,
      "pk": true,
      "fk": null
@@ -270,6 +316,7 @@
     {
      "name": "customer_id",
      "type": "text",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": {
@@ -280,6 +327,7 @@
     {
      "name": "prediction_id",
      "type": "bigint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": {
@@ -290,6 +338,7 @@
     {
      "name": "window_start",
      "type": "date",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -297,6 +346,7 @@
     {
      "name": "window_end",
      "type": "date",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -304,6 +354,7 @@
     {
      "name": "churned",
      "type": "boolean",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -311,13 +362,19 @@
     {
      "name": "churn_date",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
     },
     {
      "name": "source",
-     "type": "USER-DEFINED",
+     "type": "outcome_source",
+     "enum": [
+      "simulated",
+      "observed",
+      "manual"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
@@ -325,6 +382,7 @@
     {
      "name": "observed_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -332,6 +390,7 @@
     {
      "name": "labels_batch_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": {
@@ -365,6 +424,7 @@
    "writers": [
     "stage7-monitoring"
    ],
+   "runner_writes": null,
    "has_run_filter": false
   },
   {
@@ -373,13 +433,18 @@
     {
      "name": "customer_id",
      "type": "text",
+     "enum": null,
      "nullable": false,
      "pk": true,
      "fk": null
     },
     {
      "name": "gender",
-     "type": "USER-DEFINED",
+     "type": "gender",
+     "enum": [
+      "Male",
+      "Female"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
@@ -387,34 +452,58 @@
     {
      "name": "city_tier",
      "type": "smallint",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
     },
     {
      "name": "marital_status",
-     "type": "USER-DEFINED",
+     "type": "marital_status",
+     "enum": [
+      "Single",
+      "Married",
+      "Divorced"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
     },
     {
      "name": "preferred_payment_mode",
-     "type": "USER-DEFINED",
+     "type": "payment_mode",
+     "enum": [
+      "COD",
+      "Credit Card",
+      "Debit Card",
+      "E wallet",
+      "UPI"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
     },
     {
      "name": "preferred_login_device",
-     "type": "USER-DEFINED",
+     "type": "login_device",
+     "enum": [
+      "Mobile Phone",
+      "Computer"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
     },
     {
      "name": "preferred_order_cat",
-     "type": "USER-DEFINED",
+     "type": "order_category",
+     "enum": [
+      "Grocery",
+      "Fashion",
+      "Mobile",
+      "Laptop & Accessory",
+      "Others"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
@@ -422,6 +511,7 @@
     {
      "name": "tenure_months",
      "type": "numeric",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -429,6 +519,7 @@
     {
      "name": "order_count",
      "type": "smallint",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -436,6 +527,7 @@
     {
      "name": "day_since_last_order",
      "type": "smallint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -443,6 +535,7 @@
     {
      "name": "hour_spend_on_app",
      "type": "numeric",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -450,6 +543,7 @@
     {
      "name": "number_of_address",
      "type": "smallint",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -457,6 +551,7 @@
     {
      "name": "number_of_device_registered",
      "type": "smallint",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -464,6 +559,7 @@
     {
      "name": "coupon_used",
      "type": "smallint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -471,6 +567,7 @@
     {
      "name": "cashback_amount",
      "type": "numeric",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -478,6 +575,7 @@
     {
      "name": "order_amount_hike_from_last_year",
      "type": "numeric",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -485,6 +583,7 @@
     {
      "name": "warehouse_to_home",
      "type": "numeric",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -492,6 +591,7 @@
     {
      "name": "satisfaction_score",
      "type": "smallint",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -499,6 +599,7 @@
     {
      "name": "complain",
      "type": "boolean",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -506,6 +607,7 @@
     {
      "name": "features_as_of",
      "type": "date",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -513,6 +615,7 @@
     {
      "name": "is_scoreable",
      "type": "boolean",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -520,6 +623,7 @@
     {
      "name": "is_active",
      "type": "boolean",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -527,6 +631,7 @@
     {
      "name": "deactivated_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -534,6 +639,7 @@
     {
      "name": "first_seen_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": {
@@ -544,6 +650,7 @@
     {
      "name": "last_seen_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": {
@@ -554,6 +661,7 @@
     {
      "name": "created_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -561,6 +669,7 @@
     {
      "name": "updated_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -587,6 +696,7 @@
     "stage6-batch_scoring",
     "stage7-monitoring"
    ],
+   "runner_writes": null,
    "has_run_filter": false
   },
   {
@@ -595,6 +705,7 @@
     {
      "name": "dataset_sha256",
      "type": "character",
+     "enum": null,
      "nullable": false,
      "pk": true,
      "fk": null
@@ -602,6 +713,7 @@
     {
      "name": "feature",
      "type": "text",
+     "enum": null,
      "nullable": false,
      "pk": true,
      "fk": null
@@ -609,6 +721,7 @@
     {
      "name": "kind",
      "type": "text",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -616,6 +729,7 @@
     {
      "name": "computed_on",
      "type": "text",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -623,6 +737,7 @@
     {
      "name": "test",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -630,6 +745,7 @@
     {
      "name": "statistic",
      "type": "double precision",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -637,6 +753,7 @@
     {
      "name": "p_value",
      "type": "double precision",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -644,6 +761,7 @@
     {
      "name": "effect_size_name",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -651,6 +769,7 @@
     {
      "name": "effect_size",
      "type": "double precision",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -658,6 +777,7 @@
     {
      "name": "effect_band",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -665,6 +785,7 @@
     {
      "name": "churn_mean",
      "type": "double precision",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -672,6 +793,7 @@
     {
      "name": "stay_mean",
      "type": "double precision",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -679,6 +801,7 @@
     {
      "name": "decision",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -686,6 +809,7 @@
     {
      "name": "decision_reason",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -693,6 +817,7 @@
     {
      "name": "narrative",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -700,6 +825,7 @@
     {
      "name": "details",
      "type": "jsonb",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -707,6 +833,7 @@
     {
      "name": "computed_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -723,6 +850,7 @@
     "stage2-eda",
     "stage3-feature_engineering"
    ],
+   "runner_writes": null,
    "has_run_filter": false
   },
   {
@@ -731,6 +859,7 @@
     {
      "name": "model_version_id",
      "type": "integer",
+     "enum": null,
      "nullable": false,
      "pk": true,
      "fk": null
@@ -738,13 +867,21 @@
     {
      "name": "version",
      "type": "text",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
     },
     {
      "name": "stage",
-     "type": "USER-DEFINED",
+     "type": "model_stage",
+     "enum": [
+      "candidate",
+      "staging",
+      "production",
+      "archived",
+      "rejected"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
@@ -752,6 +889,7 @@
     {
      "name": "algorithm",
      "type": "text",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -759,6 +897,7 @@
     {
      "name": "artifact_dir",
      "type": "text",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -766,6 +905,7 @@
     {
      "name": "manifest_sha256",
      "type": "character",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -773,6 +913,7 @@
     {
      "name": "model_sha256",
      "type": "character",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -780,6 +921,7 @@
     {
      "name": "bundle_sha256",
      "type": "character",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -787,6 +929,7 @@
     {
      "name": "reference_profile_sha256",
      "type": "character",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -794,6 +937,7 @@
     {
      "name": "feature_set_sha256",
      "type": "character",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -801,6 +945,7 @@
     {
      "name": "decision_threshold",
      "type": "double precision",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -808,6 +953,7 @@
     {
      "name": "threshold_method",
      "type": "text",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -815,6 +961,7 @@
     {
      "name": "medium_floor",
      "type": "double precision",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -822,6 +969,7 @@
     {
      "name": "cost_fn_eur",
      "type": "numeric",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -829,6 +977,7 @@
     {
      "name": "cost_fp_eur",
      "type": "numeric",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -836,6 +985,7 @@
     {
      "name": "metrics",
      "type": "jsonb",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -843,6 +993,7 @@
     {
      "name": "gate_results",
      "type": "jsonb",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -850,6 +1001,7 @@
     {
      "name": "gates_passed",
      "type": "boolean",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -857,6 +1009,7 @@
     {
      "name": "params",
      "type": "jsonb",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -864,6 +1017,7 @@
     {
      "name": "train_rows",
      "type": "integer",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -871,6 +1025,7 @@
     {
      "name": "val_rows",
      "type": "integer",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -878,6 +1033,7 @@
     {
      "name": "test_rows",
      "type": "integer",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -885,6 +1041,7 @@
     {
      "name": "data_source_sha256",
      "type": "character",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -892,6 +1049,7 @@
     {
      "name": "mlflow_run_id",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -899,6 +1057,7 @@
     {
      "name": "git_sha",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -906,6 +1065,7 @@
     {
      "name": "trained_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -913,6 +1073,7 @@
     {
      "name": "registered_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -920,6 +1081,7 @@
     {
      "name": "promoted_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -927,6 +1089,7 @@
     {
      "name": "archived_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -934,6 +1097,7 @@
     {
      "name": "trained_by_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": {
@@ -957,6 +1121,7 @@
    "writers": [
     "stage5-evaluation_registry"
    ],
+   "runner_writes": null,
    "has_run_filter": false
   },
   {
@@ -965,6 +1130,7 @@
     {
      "name": "result_id",
      "type": "bigint",
+     "enum": null,
      "nullable": false,
      "pk": true,
      "fk": null
@@ -972,6 +1138,7 @@
     {
      "name": "batch_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": {
@@ -982,6 +1149,7 @@
     {
      "name": "cohort_batch_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": {
@@ -992,6 +1160,7 @@
     {
      "name": "model_version_id",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": {
@@ -1001,7 +1170,13 @@
     },
     {
      "name": "monitor",
-     "type": "USER-DEFINED",
+     "type": "monitor_kind",
+     "enum": [
+      "data_drift",
+      "schema_drift",
+      "prediction_drift",
+      "performance"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1009,6 +1184,7 @@
     {
      "name": "subject",
      "type": "text",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1016,6 +1192,7 @@
     {
      "name": "metric",
      "type": "text",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1023,6 +1200,7 @@
     {
      "name": "value",
      "type": "double precision",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1030,6 +1208,7 @@
     {
      "name": "reference_value",
      "type": "double precision",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1037,13 +1216,20 @@
     {
      "name": "n_rows",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
     },
     {
      "name": "status",
-     "type": "USER-DEFINED",
+     "type": "monitor_status",
+     "enum": [
+      "none",
+      "warning",
+      "critical",
+      "insufficient_data"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1051,6 +1237,7 @@
     {
      "name": "details",
      "type": "jsonb",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1058,6 +1245,7 @@
     {
      "name": "created_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1088,6 +1276,7 @@
    "writers": [
     "stage7-monitoring"
    ],
+   "runner_writes": null,
    "has_run_filter": true
   },
   {
@@ -1096,6 +1285,7 @@
     {
      "name": "event_id",
      "type": "bigint",
+     "enum": null,
      "nullable": false,
      "pk": true,
      "fk": null
@@ -1103,6 +1293,7 @@
     {
      "name": "batch_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": {
@@ -1113,6 +1304,7 @@
     {
      "name": "model_version_id",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": {
@@ -1123,6 +1315,7 @@
     {
      "name": "seq",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1130,6 +1323,7 @@
     {
      "name": "stage",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1137,6 +1331,7 @@
     {
      "name": "kind",
      "type": "text",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1144,13 +1339,21 @@
     {
      "name": "step",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
     },
     {
      "name": "level",
-     "type": "USER-DEFINED",
+     "type": "event_level",
+     "enum": [
+      "info",
+      "ok",
+      "warn",
+      "critical",
+      "error"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1158,6 +1361,7 @@
     {
      "name": "message",
      "type": "text",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1165,6 +1369,7 @@
     {
      "name": "payload",
      "type": "jsonb",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1172,6 +1377,7 @@
     {
      "name": "duration_ms",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1179,6 +1385,7 @@
     {
      "name": "created_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1204,6 +1411,7 @@
    "writers": [
     "stage5-evaluation_registry"
    ],
+   "runner_writes": "logs_every_stage",
    "has_run_filter": true
   },
   {
@@ -1212,6 +1420,7 @@
     {
      "name": "prediction_id",
      "type": "bigint",
+     "enum": null,
      "nullable": false,
      "pk": true,
      "fk": null
@@ -1219,6 +1428,7 @@
     {
      "name": "batch_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": {
@@ -1229,6 +1439,7 @@
     {
      "name": "customer_id",
      "type": "text",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": {
@@ -1239,6 +1450,7 @@
     {
      "name": "model_version_id",
      "type": "integer",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": {
@@ -1249,6 +1461,7 @@
     {
      "name": "as_of_date",
      "type": "date",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1256,6 +1469,7 @@
     {
      "name": "churn_probability",
      "type": "double precision",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1263,6 +1477,7 @@
     {
      "name": "threshold_used",
      "type": "double precision",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": {
@@ -1273,6 +1488,7 @@
     {
      "name": "medium_floor_used",
      "type": "double precision",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": {
@@ -1283,13 +1499,20 @@
     {
      "name": "churn_label",
      "type": "boolean",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
     },
     {
      "name": "risk_tier",
-     "type": "USER-DEFINED",
+     "type": "risk_tier",
+     "enum": [
+      "HIGH",
+      "MEDIUM",
+      "LOW",
+      "ONBOARDING"
+     ],
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1297,6 +1520,7 @@
     {
      "name": "shap_top_reasons",
      "type": "jsonb",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1304,6 +1528,7 @@
     {
      "name": "features_snapshot",
      "type": "jsonb",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1311,6 +1536,7 @@
     {
      "name": "predicted_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1351,6 +1577,7 @@
    "writers": [
     "stage6-batch_scoring"
    ],
+   "runner_writes": null,
    "has_run_filter": true
   },
   {
@@ -1359,6 +1586,7 @@
     {
      "name": "quarantine_id",
      "type": "bigint",
+     "enum": null,
      "nullable": false,
      "pk": true,
      "fk": null
@@ -1366,6 +1594,7 @@
     {
      "name": "batch_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": {
@@ -1376,6 +1605,7 @@
     {
      "name": "row_number",
      "type": "integer",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1383,6 +1613,7 @@
     {
      "name": "customer_id",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1390,6 +1621,7 @@
     {
      "name": "raw_record",
      "type": "jsonb",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1397,6 +1629,7 @@
     {
      "name": "failed_checks",
      "type": "jsonb",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1404,6 +1637,7 @@
     {
      "name": "quarantined_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1424,6 +1658,7 @@
    "writers": [
     "stage6-batch_scoring"
    ],
+   "runner_writes": null,
    "has_run_filter": true
   },
   {
@@ -1432,6 +1667,7 @@
     {
      "name": "dataset_sha256",
      "type": "character",
+     "enum": null,
      "nullable": false,
      "pk": true,
      "fk": null
@@ -1439,13 +1675,19 @@
     {
      "name": "source_row_id",
      "type": "integer",
+     "enum": null,
      "nullable": false,
      "pk": true,
      "fk": null
     },
     {
      "name": "split",
-     "type": "USER-DEFINED",
+     "type": "data_split",
+     "enum": [
+      "train",
+      "val",
+      "test"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1453,13 +1695,18 @@
     {
      "name": "churned",
      "type": "boolean",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
     },
     {
      "name": "gender",
-     "type": "USER-DEFINED",
+     "type": "gender",
+     "enum": [
+      "Male",
+      "Female"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1467,34 +1714,58 @@
     {
      "name": "city_tier",
      "type": "smallint",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
     },
     {
      "name": "marital_status",
-     "type": "USER-DEFINED",
+     "type": "marital_status",
+     "enum": [
+      "Single",
+      "Married",
+      "Divorced"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
     },
     {
      "name": "preferred_payment_mode",
-     "type": "USER-DEFINED",
+     "type": "payment_mode",
+     "enum": [
+      "COD",
+      "Credit Card",
+      "Debit Card",
+      "E wallet",
+      "UPI"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
     },
     {
      "name": "preferred_login_device",
-     "type": "USER-DEFINED",
+     "type": "login_device",
+     "enum": [
+      "Mobile Phone",
+      "Computer"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
     },
     {
      "name": "preferred_order_cat",
-     "type": "USER-DEFINED",
+     "type": "order_category",
+     "enum": [
+      "Grocery",
+      "Fashion",
+      "Mobile",
+      "Laptop & Accessory",
+      "Others"
+     ],
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1502,6 +1773,7 @@
     {
      "name": "tenure_months",
      "type": "numeric",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1509,6 +1781,7 @@
     {
      "name": "order_count",
      "type": "smallint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1516,6 +1789,7 @@
     {
      "name": "day_since_last_order",
      "type": "smallint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1523,6 +1797,7 @@
     {
      "name": "hour_spend_on_app",
      "type": "numeric",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1530,6 +1805,7 @@
     {
      "name": "number_of_address",
      "type": "smallint",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1537,6 +1813,7 @@
     {
      "name": "number_of_device_registered",
      "type": "smallint",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1544,6 +1821,7 @@
     {
      "name": "coupon_used",
      "type": "smallint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1551,6 +1829,7 @@
     {
      "name": "cashback_amount",
      "type": "numeric",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1558,6 +1837,7 @@
     {
      "name": "order_amount_hike_from_last_year",
      "type": "numeric",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1565,6 +1845,7 @@
     {
      "name": "warehouse_to_home",
      "type": "numeric",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1572,6 +1853,7 @@
     {
      "name": "satisfaction_score",
      "type": "smallint",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1579,6 +1861,7 @@
     {
      "name": "complain",
      "type": "boolean",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1586,6 +1869,7 @@
     {
      "name": "loaded_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": false,
      "pk": false,
      "fk": null
@@ -1601,6 +1885,7 @@
    "writers": [
     "stage1-data_cleaning"
    ],
+   "runner_writes": null,
    "has_run_filter": false
   }
  ],
@@ -1611,6 +1896,7 @@
     {
      "name": "customer_id",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1618,6 +1904,7 @@
     {
      "name": "gender",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1625,6 +1912,7 @@
     {
      "name": "city_tier",
      "type": "smallint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1632,6 +1920,7 @@
     {
      "name": "marital_status",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1639,6 +1928,7 @@
     {
      "name": "preferred_payment_mode",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1646,6 +1936,7 @@
     {
      "name": "preferred_login_device",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1653,6 +1944,7 @@
     {
      "name": "preferred_order_cat",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1660,6 +1952,7 @@
     {
      "name": "tenure_months",
      "type": "numeric",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1667,6 +1960,7 @@
     {
      "name": "order_count",
      "type": "smallint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1674,6 +1968,7 @@
     {
      "name": "day_since_last_order",
      "type": "smallint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1681,6 +1976,7 @@
     {
      "name": "hour_spend_on_app",
      "type": "numeric",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1688,6 +1984,7 @@
     {
      "name": "number_of_address",
      "type": "smallint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1695,6 +1992,7 @@
     {
      "name": "number_of_device_registered",
      "type": "smallint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1702,6 +2000,7 @@
     {
      "name": "coupon_used",
      "type": "smallint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1709,6 +2008,7 @@
     {
      "name": "cashback_amount",
      "type": "numeric",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1716,6 +2016,7 @@
     {
      "name": "order_amount_hike_from_last_year",
      "type": "numeric",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1723,6 +2024,7 @@
     {
      "name": "warehouse_to_home",
      "type": "numeric",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1730,6 +2032,7 @@
     {
      "name": "satisfaction_score",
      "type": "smallint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1737,6 +2040,7 @@
     {
      "name": "complain",
      "type": "boolean",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1744,6 +2048,7 @@
     {
      "name": "features_as_of",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1751,6 +2056,7 @@
     {
      "name": "is_scoreable",
      "type": "boolean",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1758,6 +2064,7 @@
     {
      "name": "last_seen_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1765,6 +2072,7 @@
     {
      "name": "days_until_scoreable",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1772,6 +2080,7 @@
     {
      "name": "last_scored_as_of",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1789,6 +2098,7 @@
     {
      "name": "customer_id",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1796,6 +2106,7 @@
     {
      "name": "prediction_id",
      "type": "bigint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1803,6 +2114,7 @@
     {
      "name": "batch_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1810,6 +2122,7 @@
     {
      "name": "as_of_date",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1817,6 +2130,7 @@
     {
      "name": "churn_probability",
      "type": "double precision",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1824,13 +2138,20 @@
     {
      "name": "churn_label",
      "type": "boolean",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
     },
     {
      "name": "risk_tier",
-     "type": "USER-DEFINED",
+     "type": "risk_tier",
+     "enum": [
+      "HIGH",
+      "MEDIUM",
+      "LOW",
+      "ONBOARDING"
+     ],
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1838,6 +2159,7 @@
     {
      "name": "shap_top_reasons",
      "type": "jsonb",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1845,6 +2167,7 @@
     {
      "name": "model_version_id",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1852,6 +2175,7 @@
     {
      "name": "model_version",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1859,6 +2183,7 @@
     {
      "name": "features_as_of",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1866,6 +2191,7 @@
     {
      "name": "is_scoreable",
      "type": "boolean",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1873,6 +2199,7 @@
     {
      "name": "tenure_months",
      "type": "numeric",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1880,6 +2207,7 @@
     {
      "name": "last_seen_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1887,6 +2215,7 @@
     {
      "name": "outcome_churned",
      "type": "boolean",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1894,6 +2223,7 @@
     {
      "name": "outcome_churn_date",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1913,6 +2243,7 @@
     {
      "name": "rank",
      "type": "bigint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1920,6 +2251,7 @@
     {
      "name": "customer_id",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1927,6 +2259,7 @@
     {
      "name": "prediction_id",
      "type": "bigint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1934,6 +2267,7 @@
     {
      "name": "batch_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1941,6 +2275,7 @@
     {
      "name": "as_of_date",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1948,6 +2283,7 @@
     {
      "name": "churn_probability",
      "type": "double precision",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1955,13 +2291,20 @@
     {
      "name": "churn_label",
      "type": "boolean",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
     },
     {
      "name": "risk_tier",
-     "type": "USER-DEFINED",
+     "type": "risk_tier",
+     "enum": [
+      "HIGH",
+      "MEDIUM",
+      "LOW",
+      "ONBOARDING"
+     ],
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1969,6 +2312,7 @@
     {
      "name": "shap_top_reasons",
      "type": "jsonb",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1976,6 +2320,7 @@
     {
      "name": "model_version_id",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1983,6 +2328,7 @@
     {
      "name": "model_version",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1990,6 +2336,7 @@
     {
      "name": "features_as_of",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -1997,6 +2344,7 @@
     {
      "name": "is_scoreable",
      "type": "boolean",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2004,6 +2352,7 @@
     {
      "name": "tenure_months",
      "type": "numeric",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2011,6 +2360,7 @@
     {
      "name": "last_seen_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2018,6 +2368,7 @@
     {
      "name": "outcome_churned",
      "type": "boolean",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2025,6 +2376,7 @@
     {
      "name": "outcome_churn_date",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2041,6 +2393,7 @@
     {
      "name": "batch_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2048,6 +2401,7 @@
     {
      "name": "run_dir",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2055,6 +2409,7 @@
     {
      "name": "as_of_date",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2062,6 +2417,7 @@
     {
      "name": "completed_at",
      "type": "timestamp with time zone",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2069,6 +2425,7 @@
     {
      "name": "customers_scored",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2076,6 +2433,7 @@
     {
      "name": "high_count",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2083,6 +2441,7 @@
     {
      "name": "medium_count",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2090,6 +2449,7 @@
     {
      "name": "low_count",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2097,6 +2457,7 @@
     {
      "name": "onboarding_count",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2104,6 +2465,7 @@
     {
      "name": "share_high",
      "type": "double precision",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2111,6 +2473,7 @@
     {
      "name": "drift_alert",
      "type": "boolean",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2118,6 +2481,7 @@
     {
      "name": "max_psi",
      "type": "double precision",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2125,6 +2489,7 @@
     {
      "name": "max_psi_feature",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2132,6 +2497,7 @@
     {
      "name": "alerts_raised",
      "type": "smallint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2139,6 +2505,7 @@
     {
      "name": "duration_seconds",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2155,6 +2522,7 @@
     {
      "name": "cohort_batch_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2162,6 +2530,7 @@
     {
      "name": "as_of_date",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2169,6 +2538,7 @@
     {
      "name": "run_dir",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2176,6 +2546,7 @@
     {
      "name": "model_version_id",
      "type": "integer",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2183,6 +2554,7 @@
     {
      "name": "n_labelled",
      "type": "bigint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2190,6 +2562,7 @@
     {
      "name": "n_churned",
      "type": "bigint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2197,6 +2570,7 @@
     {
      "name": "tp",
      "type": "bigint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2204,6 +2578,7 @@
     {
      "name": "fp",
      "type": "bigint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2211,6 +2586,7 @@
     {
      "name": "fn",
      "type": "bigint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2218,6 +2594,7 @@
     {
      "name": "tn",
      "type": "bigint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2225,6 +2602,7 @@
     {
      "name": "recall",
      "type": "double precision",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2232,6 +2610,7 @@
     {
      "name": "precision",
      "type": "double precision",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2239,6 +2618,7 @@
     {
      "name": "business_cost_eur",
      "type": "numeric",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2258,6 +2638,7 @@
     {
      "name": "prediction_id",
      "type": "bigint",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2265,6 +2646,7 @@
     {
      "name": "customer_id",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2272,6 +2654,7 @@
     {
      "name": "as_of_date",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2279,13 +2662,20 @@
     {
      "name": "churn_probability",
      "type": "double precision",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
     },
     {
      "name": "risk_tier",
-     "type": "USER-DEFINED",
+     "type": "risk_tier",
+     "enum": [
+      "HIGH",
+      "MEDIUM",
+      "LOW",
+      "ONBOARDING"
+     ],
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2293,6 +2683,7 @@
     {
      "name": "batch_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2300,6 +2691,7 @@
     {
      "name": "run_dir",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2307,6 +2699,7 @@
     {
      "name": "source_file",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2314,6 +2707,7 @@
     {
      "name": "source_sha256",
      "type": "character",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2321,6 +2715,7 @@
     {
      "name": "config_sha256",
      "type": "character",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2328,6 +2723,7 @@
     {
      "name": "code_version",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2335,6 +2731,7 @@
     {
      "name": "model_version",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2342,6 +2739,7 @@
     {
      "name": "model_sha256",
      "type": "character",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2349,6 +2747,7 @@
     {
      "name": "bundle_sha256",
      "type": "character",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2356,6 +2755,7 @@
     {
      "name": "reference_profile_sha256",
      "type": "character",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2363,6 +2763,7 @@
     {
      "name": "feature_set_sha256",
      "type": "character",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2370,6 +2771,7 @@
     {
      "name": "mlflow_run_id",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2377,6 +2779,7 @@
     {
      "name": "git_sha",
      "type": "text",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2384,6 +2787,7 @@
     {
      "name": "data_source_sha256",
      "type": "character",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2391,6 +2795,7 @@
     {
      "name": "trained_by_run_id",
      "type": "uuid",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2398,6 +2803,7 @@
     {
      "name": "outcome_churned",
      "type": "boolean",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2405,6 +2811,7 @@
     {
      "name": "outcome_churn_date",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2412,6 +2819,7 @@
     {
      "name": "window_start",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null
@@ -2419,6 +2827,7 @@
     {
      "name": "window_end",
      "type": "date",
+     "enum": null,
      "nullable": true,
      "pk": false,
      "fk": null

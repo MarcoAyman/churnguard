@@ -36,7 +36,14 @@ export const databaseCopy = {
   rows: (n: number) => plural(n, 'row'),
   insertOnly: 'insert-only',
   insertOnlyTitle: 'A trigger refuses UPDATE and DELETE on this table',
-  writtenBy: (stages: number[]) => (stages.length ? `written by stage${stages.length === 1 ? '' : 's'} ${list(stages.map(String))}` : 'written by no stage'),
+  writtenBy: (stages: number[], runner: string | null = null) => {
+    const named = stages.length ? `stage${stages.length === 1 ? '' : 's'} ${list(stages.map(String))}` : '';
+    if (runner === 'opens_every_run') return named ? `opened by every run, updated by ${named}` : 'opened by every run';
+    if (runner === 'logs_every_stage') return 'written by every stage (run log)';
+    return named ? `written by ${named}` : 'written by no stage';
+  },
+  enumType: (name: string) => `${name} (enum)`,
+  enumTitle: (name: string, labels: string[]) => `enum ${name}: ${labels.join(', ')}`,
   pk: 'PK',
   fk: 'FK',
   fkChip: (column: string, table: string) => `${column} \u2192 ${table}`,
