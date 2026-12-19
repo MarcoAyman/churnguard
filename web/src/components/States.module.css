@@ -1,0 +1,8 @@
+.loading { color: var(--dim); font-family: var(--font-mono); font-size: 13px; padding: 48px 0; }
+.error, .empty, .missing { border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); padding: 20px 24px; margin: 24px 0; }
+.error { border-color: var(--coral); }
+.error p { color: var(--text); }
+.retry { margin-top: 12px; min-height: 44px; padding: 0 18px; border-radius: var(--radius-button); border: 1px solid var(--line); background: var(--surface-2); color: var(--text); }
+.empty { color: var(--muted); }
+.missing { border-color: var(--amber); color: var(--muted); font-size: 14px; }
+.missing ul { margin: 8px 0 0; padding-left: 18px; color: var(--amber); }

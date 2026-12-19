@@ -1,0 +1,15 @@
+/* cg_common.rail */
+.scroll { overflow-x: auto; }
+.rail { position: relative; display: flex; min-width: 792px; margin: 0; padding: 16px 0 14px; list-style: none; }
+.rail::before { content: ''; position: absolute; left: 4px; right: calc(11.11% - 10px); top: 20px; height: 2px; opacity: 0.55;
+  background: linear-gradient(90deg, var(--teal) 0%, var(--teal) 58%, var(--amber) 76%, var(--coral) 100%); }
+.stop { flex: 1 0 88px; display: flex; flex-direction: column; gap: 7px; }
+.dot { position: relative; width: 10px; height: 10px; border-radius: 50%; border: 2px solid; background: var(--ground); box-shadow: 0 0 0 4px var(--ground); }
+.teal { border-color: var(--teal); }
+.amber { border-color: var(--amber); }
+.coral { border-color: var(--coral); }
+.teal[data-on='true'] { background: var(--teal); }
+.amber[data-on='true'] { background: var(--amber); }
+.coral[data-on='true'] { background: var(--coral); }
+.label { font-family: var(--font-mono); font-size: 12px; color: var(--dim); }
+.stop[data-lit='true'] .label { color: var(--text); font-weight: 600; }
