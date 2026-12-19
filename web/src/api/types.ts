@@ -194,6 +194,8 @@ export interface ModelRow {
   decision_threshold: number; threshold_method: string; medium_floor: number; metrics: Record<string, MetricBlock>;
   gate_results: unknown; gates_passed: boolean; cost_fn_eur: number; cost_fp_eur: number; train_rows: number;
   val_rows: number; test_rows: number; mlflow_run_id: string | null; artifact_dir: string; model_sha256: string;
+  /** the batch run that trained it */
+  trained_by_run_id?: string | null;
 }
 export interface ModelBody {
   production: ModelRow | null;
@@ -234,13 +236,18 @@ export interface MonitoringBody {
   prediction: { score_psi: number | null; score_psi_status: string | null; flagged_share: number | null; flagged_share_reference: number | null; mean_probability: number | null };
   schema: Row[];
   quarantine: { rows_received: number; rows_quarantined: number; rows: { row_number: number; customer_id: string; failed_checks: unknown }[] };
-  reference: { recall: number; precision: number } | null;
+  reference: { recall: number; precision: number; n_samples?: number; n_churned?: number; flagged?: number; true_positives?: number } | null;
   heartbeat: { completed: number; failed: number; last_finished: string | null; runs: HeartbeatRun[] };
   steady_note: string;
 }
 export interface Cohort {
   cohort_run_id: string; run_id: string; as_of_date: string; n_labelled: number; n_churned: number; tp: number; fp: number;
   fn: number; tn: number; recall: number | null; precision: number | null; business_cost_eur: number;
+  /** the model that scored this cohort, its scoreable-test reference and the monitor grade against it */
+  run_dir?: string; model_version?: string | null; ref_recall?: number | null; ref_precision?: number | null;
+  recall_status?: string | null; precision_status?: string | null; status?: string | null;
+  /** the reference's basis (scoreable test set of that model), when the body carries it */
+  ref_n_samples?: number | null; ref_n_churned?: number | null; ref_flagged?: number | null; ref_true_positives?: number | null;
 }
 export interface CohortsBody {
   cohorts: Cohort[];
