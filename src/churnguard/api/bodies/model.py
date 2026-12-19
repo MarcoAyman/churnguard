@@ -8,6 +8,13 @@ from churnguard.api.bodies import common
 from churnguard.api.reader import Reader, jsonable
 
 SHAP_TOP = 10
+GRADE_ORDER = ("none", "insufficient_data", "warning", "critical")  # monitor_status, mildest first
+
+
+def worst_grade(*grades: str | None) -> str | None:
+    """A cohort's grade: the worse of its recall and precision grades (None when it was never graded)."""
+    found = [g for g in grades if g is not None]
+    return max(found, key=GRADE_ORDER.index) if found else None
 
 
 def model_body(reader: Reader) -> dict:
@@ -34,20 +41,37 @@ def model_body(reader: Reader) -> dict:
 
 def trend_body(reader: Reader) -> dict:
     rows = reader.rows(
-        "SELECT run_dir, as_of_date, completed_at, customers_scored, high_count, medium_count, low_count, "
-        "onboarding_count, share_high, drift_alert, max_psi, max_psi_feature, alerts_raised "
-        "FROM v_churn_trend ORDER BY completed_at, batch_run_id"
+        "SELECT t.run_dir, t.as_of_date, t.completed_at, t.customers_scored, t.high_count, t.medium_count, "
+        "t.low_count, t.onboarding_count, t.share_high, t.drift_alert, t.max_psi, t.max_psi_feature, "
+        "t.alerts_raised, m.version AS model_version FROM v_churn_trend t "
+        "JOIN batch_runs b ON b.batch_run_id = t.batch_run_id "
+        "LEFT JOIN model_versions m ON m.model_version_id = b.model_version_id "
+        "ORDER BY t.completed_at, t.batch_run_id"
     )
     return {"runs": [{"run_id": files.run_id_of(r.pop("run_dir")), **r} for r in rows]}
 
 
 def cohorts_body(reader: Reader) -> dict:
+    # Each cohort with the model that scored it, that model's scoreable-test reference, and the newest grade stage 7
+    # stored for it in monitor_results (graded against that same reference).
     cohorts = reader.rows(
-        "SELECT v.cohort_batch_run_id::text AS cohort_run_id, v.run_dir, v.as_of_date, v.n_labelled, v.n_churned, "
-        'v.tp, v.fp, v.fn, v.tn, v.recall, v."precision", v.business_cost_eur FROM v_cohort_performance v '
-        "JOIN batch_runs b ON b.batch_run_id = v.cohort_batch_run_id WHERE b.status = 'completed' "
-        "ORDER BY v.as_of_date, v.cohort_batch_run_id"
+        "SELECT v.cohort_batch_run_id::text AS cohort_run_id, v.run_dir, v.as_of_date, m.version AS model_version, "
+        'v.n_labelled, v.n_churned, v.tp, v.fp, v.fn, v.tn, v.recall, v."precision", v.business_cost_eur, '
+        "m.metrics -> 'test_scoreable' AS reference, rg.status AS recall_status, pg.status AS precision_status "
+        "FROM v_cohort_performance v JOIN batch_runs b ON b.batch_run_id = v.cohort_batch_run_id "
+        "JOIN model_versions m ON m.model_version_id = v.model_version_id "
+        "LEFT JOIN LATERAL (SELECT status::text AS status FROM monitor_results r WHERE r.monitor = 'performance' "
+        "AND r.cohort_batch_run_id = v.cohort_batch_run_id AND r.metric = 'recall' ORDER BY r.result_id DESC "
+        "LIMIT 1) rg ON true "
+        "LEFT JOIN LATERAL (SELECT status::text AS status FROM monitor_results r WHERE r.monitor = 'performance' "
+        "AND r.cohort_batch_run_id = v.cohort_batch_run_id AND r.metric = 'precision' ORDER BY r.result_id DESC "
+        "LIMIT 1) pg ON true "
+        "WHERE b.status = 'completed' ORDER BY v.as_of_date, v.cohort_batch_run_id"
     )
+    for c in cohorts:
+        reference = c.pop("reference") or {}
+        c["ref_recall"], c["ref_precision"] = reference.get("recall"), reference.get("precision")
+        c["status"] = worst_grade(c["recall_status"], c["precision_status"])
     waiting = reader.rows(
         "SELECT as_of_date FROM batch_runs WHERE run_type = 'scoring' AND status = 'completed' "
         "AND batch_run_id NOT IN (SELECT cohort_batch_run_id FROM v_cohort_performance) "

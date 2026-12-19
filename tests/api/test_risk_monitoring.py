@@ -39,6 +39,9 @@ def test_monitoring_body_equals_the_stage7_files(console_reader):
     assert body["quarantine"]["rows_quarantined"] == row["rows_quarantined"]
     assert len(body["quarantine"]["rows"]) == min(row["rows_quarantined"], monitoring.QUARANTINE_ROWS)
     assert body["bands"]["psi"] == {"warning": 0.10, "critical": 0.20}
+    ref = console_reader.scalar("SELECT metrics->'test_scoreable' FROM model_versions WHERE stage = 'production'")
+    keys = ("recall", "precision", "n_samples", "n_churned", "flagged", "true_positives")
+    assert body["reference"] == {k: ref[k] for k in keys}
 
 
 def test_heartbeat_levels_are_the_highest_stage_level(console_reader, project_ids):

@@ -2,6 +2,7 @@
 sha256 rule, publishable() withholds raw dataset rows."""
 
 import json
+from datetime import datetime
 
 import pytest
 
@@ -92,7 +93,15 @@ def test_publishable_withholds_raw_dataset_rows_only():
 def test_runs_body_lists_runs_newest_first_with_project_links(console_reader, project_ids):
     body = runs.runs_body(console_reader)
     ids = [r["run_id"] for r in body["runs"]]
-    assert ids == sorted(ids, reverse=True)
+    started = [datetime.fromisoformat(r["started_at"]) for r in body["runs"]]
+    assert started == sorted(started, reverse=True)  # newest first by start, the whole list
+    # the shared test DB also holds rows other tests made (e.g. a run_dir with an invented date): the run ids of this
+    # fixture's own runs are stamped from their starts, so they read newest first too
+    own = {project_ids.training, project_ids.scoring, project_ids.failed_training} | (
+        {project_ids.labels} if project_ids.labels else set()
+    )
+    listed = [i for i in ids if i in own]
+    assert listed == sorted(own, reverse=True)
     assert project_ids.training in ids and project_ids.scoring in ids
     mine = next(r for r in body["runs"] if r["run_id"] == project_ids.training)
     assert mine["is_project"] and mine["project"]["scoring"] == project_ids.scoring

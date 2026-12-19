@@ -23,6 +23,8 @@ def test_training_body_reads_the_production_models_run(console_reader):
     )
     assert body["registry"]["golden"]["status"] in ("match", "mismatch")
     assert body["missing"] == []
+    stage = console_reader.scalar("SELECT stage::text FROM model_versions WHERE version = %s", (body["model_version"],))
+    assert body["registry"]["stage_now"] == stage == "production"
 
 
 def test_feature_groups_add_up_to_the_model_inputs(console_reader):
@@ -46,5 +48,15 @@ def test_eda_segments_are_the_training_split(console_reader):
         (body["dataset_sha256"],),
     )
     assert sum(s["n"] for s in body["tenure_segments"]) == n
+    unknown = console_reader.one(
+        "SELECT count(*) AS n, count(*) FILTER (WHERE churned) AS churned FROM training_rows "
+        "WHERE split = 'train' AND tenure_months IS NULL AND dataset_sha256 = %s",
+        (body["dataset_sha256"],),
+    )
+    assert body["tenure_unknown"] == unknown
+    total = console_reader.scalar(
+        "SELECT count(*) FROM training_rows WHERE split = 'train' AND dataset_sha256 = %s", (body["dataset_sha256"],)
+    )
+    assert n + body["tenure_unknown"]["n"] == total
     assert body["cramers_v_rule"] == 0.15 and body["tenure_bucket"] == 6
     assert body["tenure0"]["rate"] == pytest.approx(body["tenure0"]["churned"] / body["tenure0"]["n"])

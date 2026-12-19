@@ -99,10 +99,14 @@ def training_body(reader: Reader) -> dict | None:
     train_val = run.json(s4, "train_val_metrics.json") or {}
     test = run.json(s5, "test_metrics.json") or {}
     golden = run.json(s5, "golden_check.json") or {}
+    version = run.manifest(s5).get("model_version")
+    # the manifest records the stage at registration; promotion happens later, so the registry says where it is now
+    stage_sql = "SELECT stage::text FROM model_versions WHERE version = %s"
+    stage_now = reader.scalar(stage_sql, (version,)) if version else None
     body = {
         "run_id": files.run_id_of(run_dir),
         "source": source,
-        "model_version": run.manifest(s5).get("model_version"),
+        "model_version": version,
         "cleaning": {
             "level": run.manifest(s1).get("level"),
             "warnings": run.manifest(s1).get("warnings", []),
@@ -144,6 +148,7 @@ def training_body(reader: Reader) -> dict | None:
             "mlflow": run.json(s4, "mlflow_run.json"),
         },
         "registry": {
+            "stage_now": stage_now,
             "level": run.manifest(s5).get("level"),
             "warnings": run.manifest(s5).get("warnings", []),
             "metrics": run.manifest(s5).get("metrics", {}),
@@ -183,6 +188,11 @@ def eda_body(reader: Reader) -> dict | None:
         "WHERE dataset_sha256 = %s AND split = 'train' AND tenure_months = 0",
         (sha,),
     )
+    unknown = reader.one(
+        "SELECT count(*) AS n, count(*) FILTER (WHERE churned) AS churned FROM training_rows "
+        "WHERE dataset_sha256 = %s AND split = 'train' AND tenure_months IS NULL",
+        (sha,),
+    )
     total = reader.one(
         "SELECT count(*) AS n, count(*) FILTER (WHERE churned) AS churned FROM training_rows "
         "WHERE dataset_sha256 = %s AND split = 'train'",
@@ -195,6 +205,7 @@ def eda_body(reader: Reader) -> dict | None:
         "cramers_v_rule": rule["target_encode_min_cramers_v"],
         "tenure_bucket": b,
         "tenure_segments": segments,
+        "tenure_unknown": unknown,  # train rows with no tenure: not in any segment
         "tenure0": {**zero, "rate": zero["churned"] / zero["n"] if zero["n"] else None},
         "churn_rate": total["churned"] / total["n"] if total["n"] else None,
     }

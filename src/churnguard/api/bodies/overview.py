@@ -35,7 +35,8 @@ def latest_scoring(reader: Reader) -> dict | None:
         "as_of_date": row["as_of_date"],
         "scored": s6.get("scored"),
         "tiers": {"HIGH": s6.get("high"), "MEDIUM": s6.get("medium"), "LOW": s6.get("low")},
-        "onboarding": s6.get("onboarding"),
+        # stage 8's count: the onboarding list it handed to sales, the number Who to call shows
+        "onboarding": s8.get("onboarding"),
         "call_list": s8.get("call_list"),
         "expected_loss_eur": s8.get("expected_loss_eur"),
         "loss_per_customer_eur": common.pipeline_section(reader, "stage8-reporting")["expected_loss_eur"],
@@ -43,6 +44,21 @@ def latest_scoring(reader: Reader) -> dict | None:
         "rows_quarantined": s6.get("rows_quarantined"),
         "level": s7.get("level"),
         "alerts": [] if alerts_path is None else jsonable(files.read_json(alerts_path)),
+    }
+
+
+def production_model(reader: Reader) -> dict | None:
+    """The production model and the run that trained it (the stage cards show the newest Run project, which may be
+    another training run)."""
+    production = common.production(reader)
+    if production is None:
+        return None
+    batch = production["trained_by_run_id"]
+    run_dir = reader.scalar("SELECT run_dir FROM batch_runs WHERE batch_run_id = %s", (batch,)) if batch else None
+    return {
+        "version": production["version"],
+        "trained_by_run_id": None if run_dir is None else files.run_id_of(run_dir),
+        "trained_by_batch_run_id": batch,
     }
 
 
@@ -75,6 +91,7 @@ def overview_body(reader: Reader) -> dict:
                     card["tested_columns"] = _tested_columns(folder, manifest)
                 stages.append(card)
     return {
+        "model": production_model(reader),
         "results": numbers,
         "latest_scoring": latest_scoring(reader),
         "project_run_id": None if project is None else project.ids[0],

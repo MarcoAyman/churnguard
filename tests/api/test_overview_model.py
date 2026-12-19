@@ -1,10 +1,24 @@
 import pytest
 
 from churnguard.api import files
-from churnguard.api.bodies import model, overview
+from churnguard.api.bodies import model, overview, risk
 from churnguard.core import results
 
 pytestmark = [pytest.mark.db, pytest.mark.data]
+
+
+@pytest.mark.parametrize(
+    ("recall", "precision", "want"),
+    [
+        ("warning", "none", "warning"),
+        ("none", "critical", "critical"),
+        ("insufficient_data", "none", "insufficient_data"),
+        ("none", "none", "none"),
+        (None, None, None),
+    ],
+)
+def test_a_cohort_takes_the_worse_of_its_two_grades(recall, precision, want):
+    assert model.worst_grade(recall, precision) == want
 
 
 def test_overview_results_block_is_the_readme_builder(console_reader):
@@ -24,7 +38,8 @@ def test_latest_scoring_card_equals_the_run_manifests(console_reader):
     m = files.manifests(folder)
     s6, s8 = m["stage6-batch_scoring"]["metrics"], m["stage8-reporting"]["metrics"]
     assert body["run_id"] == files.run_id_of(row["run_dir"])
-    assert body["scored"] == s6["scored"] and body["onboarding"] == s6["onboarding"]
+    assert body["scored"] == s6["scored"] and body["onboarding"] == s8["onboarding"]
+    assert body["onboarding"] == risk.risk_body(console_reader)["tiers"]["ONBOARDING"]  # the two screens agree
     assert body["tiers"] == {"HIGH": s6["high"], "MEDIUM": s6["medium"], "LOW": s6["low"]}
     assert body["call_list"] == s8["call_list"] and body["expected_loss_eur"] == s8["expected_loss_eur"]
     assert body["alerts"] == files.read_json(folder / "stage7-monitoring" / "alerts.json")
@@ -52,9 +67,30 @@ def test_model_body_is_the_production_row_with_shap(console_reader):
     assert all(e["message"] for e in body["registry_events"])
 
 
+def test_overview_names_the_run_that_trained_the_production_model(console_reader):
+    body = overview.overview_body(console_reader)["model"]
+    prod = console_reader.one(
+        "SELECT m.version, m.trained_by_run_id::text AS batch, b.run_dir FROM model_versions m "
+        "JOIN batch_runs b ON b.batch_run_id = m.trained_by_run_id WHERE m.stage = 'production'"
+    )
+    assert body == {
+        "version": prod["version"],
+        "trained_by_run_id": files.run_id_of(prod["run_dir"]),
+        "trained_by_batch_run_id": prod["batch"],
+    }
+
+
 def test_trend_equals_the_view(console_reader):
     rows = console_reader.rows("SELECT share_high FROM v_churn_trend ORDER BY completed_at, batch_run_id")
-    assert [r["share_high"] for r in model.trend_body(console_reader)["runs"]] == [r["share_high"] for r in rows]
+    body = model.trend_body(console_reader)["runs"]
+    assert [r["share_high"] for r in body] == [r["share_high"] for r in rows]
+    for r in body:
+        version = console_reader.scalar(
+            "SELECT m.version FROM batch_runs b JOIN model_versions m ON m.model_version_id = b.model_version_id "
+            "WHERE b.run_dir = %s",
+            (f"runs/{r['run_id']}/",),
+        )
+        assert r["model_version"] == version
 
 
 def test_cohorts_are_completed_scoring_runs_only(console_reader):
@@ -66,3 +102,32 @@ def test_cohorts_are_completed_scoring_runs_only(console_reader):
         assert status == "completed"
     graded = {c["as_of_date"] for c in body["cohorts"]}
     assert not graded & set(body["waiting"])
+
+
+def test_cohorts_carry_the_scoring_model_its_reference_and_the_grade(console_reader):
+    """The test DB's single Run project has no earlier cohort to grade; on a database with graded cohorts (the main
+    one has eight) every cohort is checked against model_versions and monitor_results."""
+    body = model.cohorts_body(console_reader)
+    for c in body["cohorts"]:
+        mv = console_reader.one(
+            "SELECT m.version, m.metrics FROM v_cohort_performance v JOIN model_versions m "
+            "ON m.model_version_id = v.model_version_id WHERE v.cohort_batch_run_id = %s",
+            (c["cohort_run_id"],),
+        )
+        ref = mv["metrics"]["test_scoreable"]
+        assert (c["model_version"], c["ref_recall"], c["ref_precision"]) == (
+            mv["version"],
+            ref["recall"],
+            ref["precision"],
+        )
+        grades = {
+            r["metric"]: r["status"]
+            for r in console_reader.rows(
+                "SELECT DISTINCT ON (metric) metric, status::text AS status FROM monitor_results "
+                "WHERE monitor = 'performance' AND cohort_batch_run_id = %s AND metric IN ('recall', 'precision') "
+                "ORDER BY metric, result_id DESC",
+                (c["cohort_run_id"],),
+            )
+        }
+        assert (c["recall_status"], c["precision_status"]) == (grades.get("recall"), grades.get("precision"))
+        assert c["status"] == model.worst_grade(c["recall_status"], c["precision_status"])

@@ -13,6 +13,7 @@ from churnguard.core.manifest import LEVELS
 HEARTBEAT_RUNS = 30
 QUARANTINE_ROWS = 50
 S7 = "stage7-monitoring"
+REFERENCE_KEYS = ("recall", "precision", "n_samples", "n_churned", "flagged", "true_positives")
 PREDICTION_KEYS = ("score_psi", "score_psi_status", "flagged_share", "flagged_share_reference", "mean_probability")
 
 
@@ -106,9 +107,8 @@ def monitoring_body(reader: Reader) -> dict | None:
             "rows_quarantined": row["rows_quarantined"],
             "rows": quarantined,
         },
-        "reference": None
-        if not scoreable
-        else {"recall": scoreable.get("recall"), "precision": scoreable.get("precision")},
+        # the production model's scoreable-test metrics and the counts they rest on
+        "reference": None if not scoreable else {k: scoreable.get(k) for k in REFERENCE_KEYS},
         "heartbeat": heartbeat(reader),
         "steady_note": core_results.STEADY_NOTE,
     }
