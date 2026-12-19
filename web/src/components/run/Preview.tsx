@@ -37,7 +37,7 @@ export function Preview({ preview }: { preview: PreviewBody }) {
       </div>
       {preview.kind === 'table' && preview.rows && (
         <div className={css.tableWrap}>
-          <DataTable caption={preview.path} minWidth={Math.max(480, columns.length * 120)}
+          <DataTable caption={preview.path} minWidth={Math.max(480, columns.length * 120)} maxHeight={420}
             columns={columns.map((c) => ({ key: c, label: c, mono: true }))}
             rows={preview.rows.map((r) => Object.fromEntries(columns.map((c, i) => [c, <Cell key={c} value={r[i]} />])))} />
         </div>

@@ -1,12 +1,14 @@
 /** Monitoring and Database pages: snapshot mode against the committed bodies, live states with a mocked API. */
 import { expect, test } from '@playwright/test';
-import type { CohortsBody, DbSchemaBody, LineageRow, MetaBody, MonitoringBody, RunsBody } from '../src/api/types';
+import type { CohortsBody, DbSchemaBody, LineageRow, MetaBody, ModelBody, MonitoringBody, RunsBody } from '../src/api/types';
+import { quietInputs, sameFileVersions, steadyApplies } from '../src/model/monitoring';
 import { json, mockLive } from './live';
 import { data, expectNoHorizontalScroll, open, watchErrors } from './support';
 
 const mon = data<MonitoringBody>('monitoring.json');
 const cohorts = data<CohortsBody>('cohorts.json');
 const schema = data<DbSchemaBody>('db/schema.json');
+const model = data<ModelBody>('model.json');
 const meta = data<MetaBody>('meta.json');
 const dec = (v: number, dp: number) => v.toFixed(dp);
 
@@ -29,6 +31,37 @@ test.describe('monitoring', () => {
     await expect(hb).toContainText(mon.heartbeat.runs[0].run_id);
     await expectNoHorizontalScroll(page);
     expect(errors).toEqual([]);
+  });
+
+  test('the steady note reads plainly, the same model file is named, and each reference change says why', async ({ page }) => {
+    await open(page, '#/monitoring');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('main')).toContainText(`as of ${mon.as_of_date} (simulated month)`);
+    if (steadyApplies(mon.alerts)) {
+      const q = quietInputs(mon.drift);
+      const note = page.getByTestId('steady-note');
+      await expect(note).toContainText('Expected in this simulation: the same customers age one month per file');
+      const others = mon.drift.length - 1;
+      await expect(note).toContainText(`${q.count === others ? 'the other' : `${q.count} of the other`} ${others} inputs stay below the warning band`);
+      await expect(note).not.toContainText('out of fold');
+      await expect(page.getByTestId('alert-banner').locator('details')).toContainText('out of fold');
+    }
+    const same = sameFileVersions(model.registry);
+    if (same.length) await expect(page.getByTestId('psi-history')).toContainText('re-registered the same model file (same sha256) with corrected reference metrics');
+    await expect(page.locator('main')).toContainText('switched the reference to the production scoreable rule');
+  });
+
+  test('phone: wide tables show a fade at the hidden edge and keep their first column in view', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'phone layout');
+    await open(page, '#/monitoring');
+    const table = page.getByTestId('cohort-table');
+    await expect(table.locator('xpath=..')).toHaveAttribute('data-more-right', 'true');
+    expect(await table.locator('tbody th[scope="row"]').first().evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
+    await table.evaluate((el) => { el.scrollLeft = el.scrollWidth; el.dispatchEvent(new Event('scroll')); });
+    await expect(table.locator('xpath=..')).not.toHaveAttribute('data-more-right', 'true');
+    await expect(page.getByTestId('heartbeat').locator('[data-more-down="true"]')).toHaveCount(1);
+    await open(page, '#/');
+    await expect(page.getByTestId('stage-rail')).toHaveAttribute('data-more-right', 'true');
   });
 
   test('draws each cohort against the reference of the model that scored it', async ({ page }) => {

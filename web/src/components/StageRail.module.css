@@ -1,5 +1,9 @@
 /* cg_common.rail */
 .scroll { overflow-x: auto; }
+/* a narrow screen: the edge that still hides stops fades out (mask only, the colours stay the palette's) */
+.scroll[data-more-right='true'] { mask-image: linear-gradient(90deg, var(--ground) calc(100% - 48px), transparent); }
+.scroll[data-more-left='true'] { mask-image: linear-gradient(90deg, transparent, var(--ground) 48px); }
+.scroll[data-more-left='true'][data-more-right='true'] { mask-image: linear-gradient(90deg, transparent, var(--ground) 48px, var(--ground) calc(100% - 48px), transparent); }
 .rail { position: relative; display: flex; min-width: 792px; margin: 0; padding: 16px 0 14px; list-style: none; }
 .rail::before { content: ''; position: absolute; left: 4px; right: calc(11.11% - 10px); top: 20px; height: 2px; opacity: 0.55;
   background: linear-gradient(90deg, var(--teal) 0%, var(--teal) 58%, var(--amber) 76%, var(--coral) 100%); }

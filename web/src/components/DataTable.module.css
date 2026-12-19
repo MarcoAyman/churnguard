@@ -1,7 +1,19 @@
-/* cg_common.table */
+/* cg_common.table. The wrap holds the scroll cues: an inset shadow in the surface colour over an edge that still hides
+   content (no gradient: the never list keeps gradients to the hero and the rail). */
+.wrap { position: relative; min-width: 0; }
+.wrap::before, .wrap::after { content: ''; position: absolute; pointer-events: none; opacity: 0; transition: opacity var(--settle-ms) ease-out; z-index: 3; }
+.wrap::after { top: 1px; right: 1px; bottom: 1px; width: 40px; border-radius: 0 11px 11px 0; box-shadow: inset -34px 0 22px -18px var(--ground); }
+.wrap::before { left: 1px; right: 1px; bottom: 1px; height: 40px; border-radius: 0 0 11px 11px; box-shadow: inset 0 -34px 22px -18px var(--ground); }
+.wrap[data-more-right='true']::after, .wrap[data-more-down='true']::before { opacity: 1; }
 .box { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .table { width: 100%; border-collapse: separate; border-spacing: 0; }
 .table th[scope='col'] { position: sticky; top: 0; padding: 10px 12px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); background: var(--surface-2); border-bottom: 1px solid var(--line); }
 .table td, .table th[scope='row'] { padding: 10px 12px; font-size: 14px; font-weight: 400; color: var(--text); border-bottom: 1px solid var(--line); vertical-align: top; font-variant-numeric: tabular-nums; }
 .table tbody tr:last-child td, .table tbody tr:last-child th { border-bottom: 0; }
 .table :global(.mono) { font-size: 13px; }
+@media (max-width: 899px) {
+  /* the row name stays in view while the other columns scroll */
+  .table th[scope='row'] { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+  .table thead th:first-child { left: 0; z-index: 2; }
+  .wrap[data-more-left='true'] .table th[scope='row'], .wrap[data-more-left='true'] .table thead th:first-child { box-shadow: 1px 0 0 var(--line); }
+}
