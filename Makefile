@@ -8,7 +8,7 @@ COMPOSE = docker compose --project-directory . --env-file .env -f infra/docker-c
 SCENARIO ?= steady
 
 .PHONY: help env sync up down migrate train data eda project status test test-golden test-scenarios pin-golden lint fmt \
-	reset-training-data watch dashboard api score promote simulate bootstrap e2e readme web web-test web-check
+	reset-training-data watch dashboard api score promote simulate bootstrap e2e readme export web web-test web-check
 
 help:
 	@echo "setup:    make env | sync | up | down | migrate | bootstrap"
@@ -78,6 +78,9 @@ e2e: ## end-to-end test on the running stack (main DB)
 
 readme: ## regenerate docs/results/latest.json and the README numbers block from real runs
 	$(CG) report-numbers --write
+
+export: ## the console's static snapshot -> web/public/data/ (committed); run make readme first
+	$(CG) export
 
 web/node_modules/.package-lock.json: web/package-lock.json
 	cd web && npm ci

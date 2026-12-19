@@ -1,4 +1,4 @@
-"""Command line: python -m churnguard train|run|score|promote|watch|simulate|serve-api|status|db|
+"""Command line: python -m churnguard train|run|score|promote|watch|simulate|serve-api|export|status|db|
 test-golden|pin-golden."""
 
 from __future__ import annotations
@@ -69,10 +69,15 @@ def build_parser() -> argparse.ArgumentParser:
     sim.add_argument("--scenario", choices=SCENARIO_CHOICES, default="steady")
     sim.add_argument("--reset", action="store_true", help="delete data/sim/ first (new ids)")
     sim.add_argument("--database", choices=["main", "test"], default="main")
-    api = sub.add_parser("serve-api", help="FastAPI /predict and /health (read role, 127.0.0.1)")
+    api = sub.add_parser(
+        "serve-api", help="the console and its API: /api/*, /health, /predict, the web app (read role, 127.0.0.1)"
+    )
     api.add_argument("--host", default="127.0.0.1")
     api.add_argument("--port", type=int, default=8000)
     api.add_argument("--database", choices=["main", "test"], default="main")
+    exp = sub.add_parser("export", help="the console's static snapshot -> web/public/data/ (read role)")
+    exp.add_argument("--database", choices=["main", "test"], default="main")
+    exp.add_argument("--out", default=None, help="target folder (default: web/public/data)")
     status = sub.add_parser("status", help="stage table of a run, read from its manifests")
     status.add_argument("run_id", nargs="?")
     golden = sub.add_parser("test-golden", help="golden run: v1.0.0 on all 5,630 rows, bit for bit")
@@ -156,6 +161,24 @@ def _cmd_serve_api(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
     from churnguard.api.main import create_app
 
     uvicorn.run(create_app(paths=paths, database=args.database), host=args.host, port=args.port, log_level="info")
+    return 0
+
+
+def _cmd_export(args: argparse.Namespace, out: TextIO, paths: Paths) -> int:
+    from pathlib import Path
+
+    from churnguard.api.export import NothingToExport, write_export
+    from churnguard.api.reader import Reader
+    from churnguard.core.config import READ_SETTINGS, load_settings
+
+    target = Path(args.out) if args.out else paths.repo / "web" / "public" / "data"
+    try:
+        with Reader.open(load_settings(required=READ_SETTINGS), args.database, paths) as reader:
+            write_export(reader, target)
+    except NothingToExport as exc:
+        print(f"nothing exported: {exc}", file=out)
+        return 1
+    print(f"console snapshot written to {paths.rel(target)}", file=out)
     return 0
 
 
@@ -306,6 +329,8 @@ def main(argv: list[str] | None = None, out: TextIO | None = None, paths: Paths 
             return _cmd_watch(args, out, paths)
         if args.command == "serve-api":
             return _cmd_serve_api(args, out, paths)
+        if args.command == "export":
+            return _cmd_export(args, out, paths)
         if args.command == "simulate":
             return _cmd_simulate(args, out, paths)
         if args.command == "status":
