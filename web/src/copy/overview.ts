@@ -4,11 +4,11 @@ export const overviewCopy = {
   eyebrow: 'Churn prediction · full MLOps loop · runs on one machine',
   title: 'Know which customers are about to leave,',
   titleAccent: 'while there is still time to call them.',
-  lead: 'ChurnGuard scores every customer of an online shop each month, explains each score with three reasons, and hands the retention team a ranked call list. Around the model runs the whole loop: cleaning, training, a model registry, drift monitoring and grading against what customers really did.',
+  lead: 'ChurnGuard scores every customer of an online shop each month, explains each score with three reasons, and hands the retention team a ranked call list. Around the model runs the whole loop: cleaning, training, a model registry, drift monitoring and grading old scores once the outcomes arrive. The monthly customer files and their outcomes are simulated.',
   runProject: 'Run project',
   seeCalls: 'See who to call',
   latest: 'Latest scoring run',
-  asOf: (date: string) => `as of ${date}`,
+  asOf: (date: string) => `as of ${date} (simulated month)`,
   scored: 'customers scored',
   ofScored: (share: number) => `${fmtPct(share)} of scored`,
   tierSplit: (parts: string) => `Tier split: ${parts}`,
@@ -22,7 +22,7 @@ export const overviewCopy = {
   cards: [
     { eyebrow: 'The problem', body: (churners: number, customers: number, rate: number) => `A customer who is about to leave rarely says so. When the order history finally shows it, the customer is gone. In this shop ${fmtInt(churners)} of ${fmtInt(customers)} customers churn: ${fmtPct(rate)}.` },
     { eyebrow: 'The objective', body: () => 'Give every active customer a churn probability before they leave, sort them into HIGH, MEDIUM and LOW, and attach the three reasons behind the score, so each call starts on the right topic.' },
-    { eyebrow: 'Who it is for', body: () => 'The retention, sales and marketing team works from the call list. The ML engineer who runs the pipeline watches training, the registry, drift, and how the model does once real outcomes arrive.' },
+    { eyebrow: 'Who it is for', body: () => 'The retention, sales and marketing team works from the call list. The ML engineer who runs the pipeline watches training, the registry, drift, and how the model does once the outcomes arrive (simulated here).' },
   ],
   leakEyebrow: 'The finding that changed the numbers',
   leakTitle: (fraction: string) => `${fraction} rows were the same customers, copied.`,
@@ -40,8 +40,8 @@ export const overviewCopy = {
   testPrecisionNote: (right: number, flagged: number) => `${fmtInt(right)} of ${fmtInt(flagged)} flags were right`,
   validation: (better: boolean, auc: number, recall: number, precision: number) =>
     `Validation was ${better ? 'better' : 'no better'} (AUC ${fmtDec(auc, 3)}, recall ${fmtDec(recall, 3)}, precision ${fmtDec(precision, 3)}), and the console shows both.`,
-  scoreable: (auc: number, n: number) =>
-    `Customers with zero tenure are never scored: they get an onboarding call instead. Without them the test AUC is ${fmtDec(auc, 3)} (${fmtInt(n)} customers).`,
+  scoreable: (m: { auc: number; recall: number; caught: number; churners: number; precision: number; right: number; flagged: number; n: number }) =>
+    `On the customers it actually scores (tenure-0 customers get an onboarding call instead): AUC ${fmtDec(m.auc, 3)}, recall ${fmtDec(m.recall, 3)} (${fmtInt(m.caught)} of ${fmtInt(m.churners)} churners), precision ${fmtDec(m.precision, 3)} (${fmtInt(m.right)} of ${fmtInt(m.flagged)} flags), ${fmtInt(m.n)} customers.`,
   loopEyebrow: 'How the loop works',
   loopTitle: (stages: number) => `${stages === 9 ? 'Nine' : fmtInt(stages)} stages. Each one states what it read, what it did and what it wrote.`,
   families: ['Train once: stages 0 to 5', 'Score every month: stage 6', 'Watch and act: stages 7 and 8'],
@@ -53,7 +53,7 @@ export const overviewCopy = {
     ['Train', 'Fits XGBoost and picks the alert threshold on validation data.'],
     ['Evaluate and register', 'Checks three quality gates, looks at the test set once, registers the model.'],
     ['Score', 'Every month: checks the new customer file against a contract and scores it.'],
-    ['Monitor', 'Compares the new data with the training data and grades old scores on real outcomes.'],
+    ['Monitor', 'Compares the new data with the training data and grades old scores once their outcomes arrive (simulated here).'],
     ['Report', 'Writes the call list with a reason and an offer for each customer.'],
   ] as const,
   stack: ['XGBoost', 'MLflow', 'PostgreSQL', 'FastAPI', 'React + Vite', 'PSI drift'],

@@ -106,7 +106,7 @@ export interface RequestsBody {
 export interface RunRequest { kind: string; tune: boolean; scenario: string; pace_seconds: number }
 
 export interface Alert { rule: string; level: string; subject: string; value: number | null; threshold: string; message: string }
-export interface MetricBlock { auc_roc?: number; recall?: number; precision?: number; n_samples?: number; n_churned?: number; flagged?: number }
+export interface MetricBlock { auc_roc?: number; recall?: number; precision?: number; n_samples?: number; n_churned?: number; flagged?: number; true_positives?: number }
 export interface Bound { bound: number; met: boolean; value: number }
 export interface ResultsBody {
   format: string;
@@ -132,6 +132,8 @@ export interface LatestScoring {
 export interface StageCard {
   name: string; number: number; level: Level; state: PaneState; model_version: string | null;
   metrics: Record<string, Scalar>; tested_columns?: number | null;
+  /** the manifest's warnings, word for word (why a stage ended in WARN or CRITICAL) */
+  warnings?: string[];
 }
 export interface OverviewBody { results: ResultsBody | null; latest_scoring: LatestScoring | null; project_run_id: string | null; stages: StageCard[] }
 

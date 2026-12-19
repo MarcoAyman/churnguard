@@ -118,6 +118,7 @@ function Leak({ r }: { r: NonNullable<OverviewBody['results']> }) {
   const v = r.model.val!;
   const ts = r.model.test_scoreable;
   const counts = caught(t);
+  const sc = ts ? caught(ts) : null;
   return (
     <section className={css.leakSection} data-testid="overview-leak">
       <div className={css.leakText}>
@@ -135,7 +136,10 @@ function Leak({ r }: { r: NonNullable<OverviewBody['results']> }) {
         </div>
         <p className={css.small}>
           {c.validation((v.auc_roc ?? 0) > (t.auc_roc ?? 0), v.auc_roc ?? 0, v.recall ?? 0, v.precision ?? 0)}{' '}
-          {ts && c.scoreable(ts.auc_roc ?? 0, ts.n_samples ?? 0)}
+          {ts && sc && c.scoreable({
+            auc: ts.auc_roc ?? 0, recall: ts.recall ?? 0, caught: sc.caught, churners: ts.n_churned ?? 0,
+            precision: ts.precision ?? 0, right: sc.right, flagged: ts.flagged ?? 0, n: ts.n_samples ?? 0,
+          })}
         </p>
       </div>
     </section>
@@ -177,16 +181,13 @@ function Body({ data }: { data: OverviewBody }) {
                 <span className={css.stageName}>{c.stages[card.number]?.[0] ?? card.name}</span>
                 <Chip word={card.state} tone={toneOf(card.state)} />
               </div>
+              {card.warnings?.[0] && card.state !== 'OK' && <p className={css.stageWarn} data-tone={toneOf(card.state)} data-testid="stage-warning">{card.warnings[0]}</p>}
               <p className={css.stageText}>{c.stages[card.number]?.[1]}</p>
               <p className={`${css.stageFact} ${css[family(card.number)]}`}>{stageFact(card, data.latest_scoring)}</p>
             </li>
           ))}
         </ol>
       </Section>
-
-      <div className={css.stack} aria-label={c.stackLabel} role="group">
-        {c.stack.map((s) => <span key={s} className={css.stackChip}>{s}</span>)}
-      </div>
     </>
   );
 }

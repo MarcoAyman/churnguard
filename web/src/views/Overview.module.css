@@ -83,12 +83,11 @@
 .stageHead { display: flex; align-items: center; gap: 10px; }
 .stageN { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 8px; color: var(--ground); font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
 .stageName { flex: 1; min-width: 0; font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--white); }
+.stageWarn { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5; color: var(--amber); overflow-wrap: anywhere; }
+.stageWarn[data-tone='coral'] { color: var(--coral); }
 .stageText { font-size: 15px; line-height: 1.55; color: var(--muted); max-width: 40ch; }
 .stageFact { margin-top: auto; padding-top: 6px; font-family: var(--font-mono); font-size: 13px; }
 
-/* stack */
-.stack { margin-top: 56px; display: flex; flex-wrap: wrap; gap: 10px; }
-.stackChip { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; font-family: var(--font-mono); font-size: 13px; color: var(--text); }
 
 @media (max-width: 720px) {
   .heroGrid { padding: 32px 20px; gap: 28px; }

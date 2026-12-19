@@ -4,6 +4,7 @@ import { TopBar } from '../components/TopBar';
 import { StageRail } from '../components/StageRail';
 import { ErrorState, Loading } from '../components/States';
 import { copy } from '../copy';
+import { overviewCopy } from '../copy/overview';
 import { LIT } from '../model/stages';
 import { View } from '../views/View';
 import css from './App.module.css';
@@ -35,7 +36,15 @@ function Shell() {
         <main id="main" ref={main} tabIndex={-1} className={`${css.main} cg-in`} key={route.view}>
           <View route={route} />
         </main>
-        <footer className={css.footer}>{copy.footer}</footer>
+        {/* Overview (Main.dc.html): the stack chips and the footer line share one row */}
+        <footer className={`${css.footer} ${route.view === 'overview' ? css.footerRow : ''}`}>
+          {route.view === 'overview' && (
+            <div className={css.stack} aria-label={overviewCopy.stackLabel} role="group">
+              {overviewCopy.stack.map((s) => <span key={s} className={css.stackChip}>{s}</span>)}
+            </div>
+          )}
+          <span>{copy.footer}</span>
+        </footer>
       </div>
     </>
   );
