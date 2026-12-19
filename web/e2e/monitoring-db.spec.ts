@@ -114,8 +114,7 @@ test.describe('database', () => {
     await expect(page.getByText('There is no table or view called nope.')).toBeVisible();
   });
 
-  test('hovering a foreign-key chip highlights the table it points to', async ({ page }, info) => {
-    test.skip(info.project.name === 'phone', 'hover needs a mouse');
+  test('hovering a foreign-key chip highlights the table it points to', async ({ page }) => {
     await open(page, '#/db');
     const target = page.locator('[data-testid="db-table-card"][data-table="customers"]');
     await expect(target).not.toHaveAttribute('data-highlight', 'true');
