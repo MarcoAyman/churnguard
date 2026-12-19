@@ -24,6 +24,8 @@ def test_formatters():
         "1,471 x 21",
         "",
     )
+    # under a tenth of a second the one-decimal text would read "0.0 s"
+    assert (fmt_duration(99), fmt_duration(0), fmt_duration(100)) == ("<0.1 s", "<0.1 s", "0.1 s")
 
 
 def test_lines_match_the_design_examples():

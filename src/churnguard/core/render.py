@@ -19,7 +19,9 @@ def fmt_int(n: int | float) -> str:
 
 
 def fmt_duration(ms: int | None) -> str:
-    return f"{(ms or 0) / 1000:.1f} s"
+    """One decimal of a second; under a tenth of a second "<0.1 s" (never "0.0 s")."""
+    ms = ms or 0
+    return "<0.1 s" if ms < 100 else f"{ms / 1000:.1f} s"
 
 
 def fmt_shape(rows: int | None, columns: int | None) -> str:
