@@ -78,7 +78,7 @@ export interface PsiHistory {
   points: Point[];
   labels: { x: number; label: string }[];
   yMax: number;
-  switches: { x: number; version: string; row: number }[];
+  switches: { x: number; version: string; row: number; anchor: 'start' | 'end' }[];
   spots: { x: number; y: number; tone: Tone }[];
   alerts: number[];
   rows: TrendRun[];
@@ -91,12 +91,15 @@ export function psiHistory(runs: TrendRun[], bands: Bands): PsiHistory {
   const sorted = [...runs].filter((r) => r.max_psi !== null)
     .sort((a, b) => a.as_of_date.localeCompare(b.as_of_date) || a.completed_at.localeCompare(b.completed_at));
   const points = sorted.map((r, x) => ({ x, y: r.max_psi as number }));
+  // A switch label sits left of its line, except on the newest run (right of it, in the chart's free margin); two
+  // labels on the same side within three runs of each other are staggered by one row.
   const switches: PsiHistory['switches'] = [];
   sorted.forEach((r, x) => {
     const prev = sorted[x - 1];
     if (prev && r.model_version && prev.model_version && r.model_version !== prev.model_version) {
       const last = switches[switches.length - 1];
-      switches.push({ x, version: r.model_version, row: last && x - last.x < 3 ? last.row + 1 : 0 });
+      const anchor = x === sorted.length - 1 ? 'start' : 'end';
+      switches.push({ x, version: r.model_version, anchor, row: last && last.anchor === anchor && x - last.x < 3 ? last.row + 1 : 0 });
     }
   });
   const firstIndex = sorted.findIndex((r) => (r.max_psi as number) > bands.psi.critical);
@@ -121,15 +124,20 @@ export function predictionDrift(m: MonitoringBody, trend: TrendRun[]) {
   return { ...p, ratio, scored: run?.customers_scored ?? m.heartbeat.runs.find((r) => r.run_id === m.run_id)?.customers_scored ?? null };
 }
 
-export interface SchemaRow { subject: string; metric: string; value: number | null; reference: number | null; unit: 'pct' | 'count'; band: number | null; status: string }
+export interface SchemaRow {
+  subject: string; subjects: string[]; metric: string; value: number | null; reference: number | null; unit: 'pct' | 'count'; band: number | null; status: string;
+}
 
-/** Schema drift rows: rates and shares print as percentages; the quarantine rate's reference is its warning band. */
+/** Schema drift rows: rates and shares print as percentages; the quarantine rate's reference is its warning band.
+ * Rows of one metric with the same value, reference and status fold into one row that names all their subjects
+ * (five categorical columns with no unseen category read as one line). */
 export function schemaRows(m: MonitoringBody): SchemaRow[] {
   const num = (v: unknown) => (typeof v === 'number' ? v : null);
-  return m.schema.map((r) => {
+  const rows: SchemaRow[] = m.schema.map((r) => {
     const metric = String(r.metric);
     return {
       subject: String(r.subject),
+      subjects: [String(r.subject)],
       metric,
       value: num(r.value),
       reference: num(r.reference),
@@ -138,6 +146,16 @@ export function schemaRows(m: MonitoringBody): SchemaRow[] {
       status: String(r.status ?? 'none'),
     };
   });
+  const out: SchemaRow[] = [];
+  for (const r of rows) {
+    const prev = out[out.length - 1];
+    if (prev && r.metric === 'unseen_share' && prev.metric === r.metric && prev.value === r.value && prev.reference === r.reference && prev.status === r.status) {
+      prev.subjects.push(r.subject);
+    } else {
+      out.push(r);
+    }
+  }
+  return out;
 }
 
 /** "4.0" prints as 4; anything that is not a number stays as written. */

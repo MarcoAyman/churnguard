@@ -2,6 +2,7 @@
 import { copy } from '../copy';
 import type { Route } from '../model/route';
 import { Calls } from './Calls';
+import { Monitoring } from './Monitoring';
 import { Overview } from './Overview';
 import { Placeholder } from './Placeholder';
 import { PipelineRun } from './run/PipelineRun';
@@ -17,6 +18,8 @@ export function View({ route }: { route: Route }) {
       return <Training />;
     case 'calls':
       return <Calls />;
+    case 'monitoring':
+      return <Monitoring />;
     default:
       return <Placeholder title={copy.nav[route.view]} />;
   }

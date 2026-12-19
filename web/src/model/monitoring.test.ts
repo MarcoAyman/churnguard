@@ -79,7 +79,9 @@ describe('highest PSI per run', () => {
     expect(h.switches.map(({ x, version }) => ({ x, version }))).toEqual(changes);
     expect(h.switches.length).toBeGreaterThan(0);
     h.switches.forEach((s, i) => {
-      if (i && s.x - h.switches[i - 1].x < 3) expect(s.row).toBe(h.switches[i - 1].row + 1);
+      expect(s.anchor).toBe(s.x === h.points.length - 1 ? 'start' : 'end');
+      const prev = h.switches[i - 1];
+      expect(s.row).toBe(prev && prev.anchor === s.anchor && s.x - prev.x < 3 ? prev.row + 1 : 0);
     });
   });
   it('tones each point by band and finds the first critical run', () => {
@@ -98,7 +100,13 @@ describe('prediction drift, schema and quarantine', () => {
   });
   it('prints rates as percentages and gives the quarantine rate its warning band', () => {
     const rows = schemaRows(m);
-    expect(rows).toHaveLength(m.schema.length);
+    expect(rows.reduce((n, r) => n + r.subjects.length, 0)).toBe(m.schema.length);
+    expect(rows.flatMap((r) => r.subjects)).toEqual(m.schema.map((r) => r.subject));
+    rows.filter((r) => r.subjects.length > 1).forEach((r) => {
+      expect(r.metric).toBe('unseen_share');
+      const same = m.schema.filter((x) => r.subjects.includes(String(x.subject)) && x.metric === r.metric);
+      expect(new Set(same.map((x) => `${x.value}/${x.reference}/${x.status}`)).size).toBe(1);
+    });
     const q = rows.find((r) => r.metric === 'quarantine_rate')!;
     expect(q).toMatchObject({ unit: 'pct', reference: null, band: m.bands.quarantine_rate.warning });
     expect(rows.find((r) => r.metric === 'column_added')!.unit).toBe('count');
