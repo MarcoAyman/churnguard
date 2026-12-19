@@ -3,19 +3,26 @@ import { useWidth } from '../app/useWidth';
 import { linePath, scale, type Point } from '../model/charts';
 import css from './LineChart.module.css';
 
-export interface Series { label: string; tone: 'ice' | 'teal' | 'amber' | 'coral'; points: Point[]; endLabel?: string }
+type Tone = 'ice' | 'teal' | 'amber' | 'coral';
+/** `dashed` draws the line dashed; `dots: false` leaves out the point circles (dense curves). */
+export interface Series { label: string; tone: Tone; points: Point[]; endLabel?: string; dashed?: boolean; dots?: boolean }
 export interface Band { y: number; label: string; tone: 'amber' | 'coral' }
-export interface Marker { x: number; label: string }
+/** A vertical marker; `tone` colours it, `anchor: 'end'` puts its label left of the line, `row` moves the label
+ * down by whole label rows (for markers that sit close together). */
+export interface Marker { x: number; label: string; tone?: Tone; anchor?: 'start' | 'end'; row?: number }
+/** A highlighted point (a chosen operating point, for example). */
+export interface Spot { x: number; y: number; tone: Tone }
 
 /** A hand-written SVG line chart drawn at real pixel width. Direct labels on the series ends, dashed bands and
  * markers; `summary` is the text alternative read by screen readers. */
-export function LineChart({ series, xDomain, yDomain, xTicks, yTicks, bands = [], markers = [], height = 260, testId, summary }: {
+export function LineChart({ series, xDomain, yDomain, xTicks, yTicks, bands = [], markers = [], spots = [], pad: padding, height = 260, testId, summary }: {
   series: Series[]; xDomain: [number, number]; yDomain: [number, number]; xTicks: { x: number; label: string }[];
-  yTicks: { y: number; label: string }[]; bands?: Band[]; markers?: Marker[]; height?: number; testId: string; summary: string;
+  yTicks: { y: number; label: string }[]; bands?: Band[]; markers?: Marker[]; spots?: Spot[];
+  pad?: Partial<{ l: number; r: number; t: number; b: number }>; height?: number; testId: string; summary: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const width = useWidth(box);
-  const pad = { l: 44, r: 92, t: 12, b: 28 };
+  const pad = { l: 44, r: 92, t: 12, b: 28, ...padding };
   const sx = scale(xDomain, [pad.l, width - pad.r]);
   const sy = scale(yDomain, [height - pad.b, pad.t]);
   return (
@@ -35,21 +42,22 @@ export function LineChart({ series, xDomain, yDomain, xTicks, yTicks, bands = []
           </g>
         ))}
         {markers.map((m) => (
-          <g key={m.label}>
+          <g key={m.label} className={m.tone ? css[`m-${m.tone}`] : undefined}>
             <line x1={sx(m.x)} x2={sx(m.x)} y1={pad.t} y2={height - pad.b} className={css.marker} />
-            <text x={sx(m.x) + 4} y={pad.t + 10} className={css.markerLabel}>{m.label}</text>
+            <text x={sx(m.x) + (m.anchor === 'end' ? -4 : 4)} y={pad.t + 10 + (m.row ?? 0) * 15} textAnchor={m.anchor ?? 'start'} className={css.markerLabel}>{m.label}</text>
           </g>
         ))}
         {series.map((s) => {
           const last = s.points[s.points.length - 1];
           return (
             <g key={s.label} className={css[s.tone]}>
-              <path d={linePath(s.points, sx, sy)} className={css.line} />
-              {s.points.map((p) => <circle key={`${p.x}`} cx={sx(p.x)} cy={sy(p.y)} r={3} className={css.point} />)}
+              <path d={linePath(s.points, sx, sy)} className={s.dashed ? `${css.line} ${css.dashed}` : css.line} />
+              {s.dots !== false && s.points.map((p) => <circle key={`${p.x}`} cx={sx(p.x)} cy={sy(p.y)} r={3} className={css.point} />)}
               {last && <text x={sx(last.x) + 8} y={sy(last.y) + 4} className={css.end}>{s.endLabel ?? s.label}</text>}
             </g>
           );
         })}
+        {spots.map((p) => <circle key={`${p.tone}${p.x}${p.y}`} cx={sx(p.x)} cy={sy(p.y)} r={5} className={`${css.spot} ${css[p.tone]}`} />)}
       </svg>
     </div>
   );

@@ -14,3 +14,13 @@
 .teal { color: var(--teal); }
 .amber { color: var(--amber); stroke: var(--amber); fill: var(--amber); }
 .coral { color: var(--coral); stroke: var(--coral); fill: var(--coral); }
+.dashed { stroke-dasharray: 7 3; }
+.spot { fill: currentColor; stroke: var(--ground); stroke-width: 2; }
+.m-coral .marker { stroke: var(--coral); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.m-coral .markerLabel { fill: var(--coral); font-weight: 600; }
+.m-amber .marker { stroke: var(--amber); stroke-dasharray: 4 4; }
+.m-amber .markerLabel { fill: var(--amber); }
+.m-ice .marker { stroke: var(--ice); }
+.m-ice .markerLabel { fill: var(--ice); }
+.m-teal .marker { stroke: var(--teal); }
+.m-teal .markerLabel { fill: var(--teal); }
