@@ -5,7 +5,8 @@ import type { EdaBody, RiskBody, TrainingBody, TrendBody } from '../src/api/type
 import { trendFacts } from '../src/model/calls';
 import { fmtDec, fmtEur, fmtInt } from '../src/model/format';
 import { engineeredRows, shapBars, shortRun } from '../src/model/training';
-import { data, expectNoHorizontalScroll, open } from './support';
+import { json, mockLive } from './live';
+import { data, expectNoHorizontalScroll, open, watchErrors } from './support';
 
 const training = data<TrainingBody>('training.json');
 const eda = data<EdaBody>('eda.json');
@@ -134,5 +135,42 @@ test.describe('who to call', () => {
     for (const s of f.switches) await expect(chart).toContainText(s.version);
     await expect(chart.locator('svg')).toHaveAttribute('aria-label', /new models took over/);
     await expect(page.getByText(/^Model per run:/)).toBeVisible();
+  });
+});
+
+test.describe('live mode, empty and failing bodies', () => {
+  test('both pages render from the live API', async ({ page }) => {
+    const errors = watchErrors(page);
+    const { calls } = await mockLive(page);
+    await page.goto('./#/training');
+    await expect(page.getByTestId('mode-chip')).toContainText('LIVE');
+    await expect(page.getByTestId('training-section')).toHaveCount(5);
+    await page.goto('./#/calls');
+    await expect(page.getByTestId('call-table').locator('tbody tr')).toHaveCount(8);
+    for (const route of ['/api/training', '/api/eda', '/api/model', '/api/risk', '/api/trend']) expect(calls).toContain(`GET ${route}`);
+    expect(errors).toEqual([]);
+  });
+
+  test('no training run and no scoring run: each page says what to do', async ({ page }) => {
+    await mockLive(page, { '/api/training': (route) => json(route, null), '/api/risk': (route) => json(route, null) });
+    await page.goto('./#/training');
+    await expect(page.getByText('No completed training run yet. Start one from Pipeline run.')).toBeVisible();
+    await page.goto('./#/calls');
+    await expect(page.getByText('No scoring run yet. Start one from Pipeline run.')).toBeVisible();
+  });
+
+  test('a failing body names the broken part, and Retry loads the page', async ({ page }) => {
+    let down = true;
+    const failing = (body: string) => (route: Parameters<typeof json>[0]) =>
+      (down ? json(route, { detail: 'database: DatabaseUnavailable' }, 503) : json(route, data(body)));
+    await mockLive(page, { '/api/eda': failing('eda.json'), '/api/trend': failing('trend.json') });
+    for (const [hash, ready] of [['#/training', 'training-section'], ['#/calls', 'calls-kpis']] as const) {
+      down = true;
+      await page.goto(`./${hash}`);
+      await expect(page.getByRole('alert')).toContainText('database: DatabaseUnavailable');
+      down = false;
+      await page.getByTestId('retry').click();
+      await expect(page.getByTestId(ready).first()).toBeVisible();
+    }
   });
 });
