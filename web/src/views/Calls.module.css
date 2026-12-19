@@ -59,8 +59,6 @@
 .body14 { font-size: 14px; line-height: 1.55; color: var(--muted); }
 .note { font-size: 14px; line-height: 1.55; color: var(--dim); }
 .monoNote { font-family: var(--font-mono); font-size: 12px; line-height: 1.5; color: var(--dim); }
-.link { color: var(--ice); white-space: nowrap; }
-.link:hover { color: var(--coral); }
 
 @media (max-width: 600px) {
   .csv { width: 100%; }

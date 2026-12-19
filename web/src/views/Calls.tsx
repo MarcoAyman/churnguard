@@ -172,7 +172,7 @@ function Trend({ trend }: { trend: TrendBody }) {
         series={[{ label: 'share HIGH', tone: 'coral', points: f.points, endLabel: fmtPct(f.last.share) }]}
         markers={markers(f.switches, n)}
         summary={c.trendSummary(f)} />
-      <p className={css.body14}>{c.trendNote(f)} <a href="#/monitoring" className={css.link}>{c.seeMonitoring}</a></p>
+      <p className={css.body14}>{c.trendNote(f)}</p>
       {f.versions.length > 0 && <p className={css.monoNote}>{c.trendVersions(f.versions)}</p>}
     </Card>
   );

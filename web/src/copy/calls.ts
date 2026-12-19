@@ -51,8 +51,7 @@ export const callsCopy = {
     `Share of scored customers in the HIGH tier over ${f.points.length} scoring runs, from ${fmtPct(f.points[0].y)} to ${fmtPct(f.last.share)}${
       f.switches.length ? `; new models took over on ${f.switches.map((s) => `run ${s.x + 1} (${s.version})`).join(' and ')}` : ''}.`,
   trendNote: (f: TrendFacts) =>
-    `Between ${fmtPct(f.min, 0)} and ${fmtPct(f.max, 0)} of scored customers were HIGH in each run. The share peaked at ${fmtPct(f.peak.share)} on ${f.peak.date} and is ${fmtPct(f.last.share)} in the newest run; ${fmtInt(f.driftRuns)} of ${fmtInt(f.points.length)} runs raised a drift alert.`,
+    `Between ${fmtPct(f.min)} and ${fmtPct(f.max)} of scored customers were HIGH in each run. The share peaked at ${fmtPct(f.peak.share)} on ${f.peak.date} and is ${fmtPct(f.last.share)} in the newest run; ${fmtInt(f.driftRuns)} of ${fmtInt(f.points.length)} runs raised a drift alert: see Monitoring.`,
   trendVersions: (versions: TrendFacts['versions']) =>
     `Model per run: ${versions.map((v) => (v.from === v.to ? `${v.version} on ${v.from}` : `${v.version} from ${v.from} to ${v.to}`)).join('; ')}.`,
-  seeMonitoring: 'See Monitoring',
 };
