@@ -8,6 +8,8 @@
 .amber { background: var(--amber); }
 .coral { background: var(--coral); }
 .mark { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1px dashed var(--muted); }
+.m-amber { border-left: 1px solid var(--amber); }
+.m-coral { border-left: 1px solid var(--coral); }
 .value { font-family: var(--font-mono); font-size: 13px; color: var(--text); min-width: 7ch; text-align: right; font-variant-numeric: tabular-nums; }
 .note { grid-column: 1 / -1; font-size: 13px; color: var(--dim); }
 @media (max-width: 600px) {
