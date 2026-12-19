@@ -60,3 +60,38 @@ def test_eda_segments_are_the_training_split(console_reader):
     assert n + body["tenure_unknown"]["n"] == total
     assert body["cramers_v_rule"] == 0.15 and body["tenure_bucket"] == 6
     assert body["tenure0"]["rate"] == pytest.approx(body["tenure0"]["churned"] / body["tenure0"]["n"])
+
+
+def test_golden_reproduced_is_the_newest_completed_run_that_compared_the_production_version(
+    console_reader, project_ids
+):
+    """The production model's own training run may predate the pinned golden file (no_golden); a later completed
+    training run of the same version that did compare is the reproducibility evidence."""
+    body = training.training_body(console_reader)["registry"]["golden_reproduced"]
+    version = console_reader.scalar("SELECT version FROM model_versions WHERE stage = 'production'")
+    s5 = "stage5-evaluation_registry"
+    want = None
+    for row in console_reader.rows(
+        "SELECT run_dir FROM batch_runs WHERE run_type = 'training' AND status = 'completed' "
+        "AND run_dir IS NOT NULL ORDER BY completed_at DESC, batch_run_id"
+    ):
+        folder = console_reader.paths.base / row["run_dir"]
+        manifest = files.manifests(folder).get(s5)
+        if manifest is None or manifest.get("model_version") != version:
+            continue
+        path = files.verified(folder, s5, "golden_check.json", manifest)
+        check = None if path is None else files.read_json(path)
+        if check is None or check["status"] == "no_golden":
+            continue
+        passes = [r["pass"] for r in check.get("rows", [])]
+        want = {
+            "run_id": files.run_id_of(row["run_dir"]),
+            "status": check["status"],
+            "compared": check["compared"],
+            "passed": sum(passes),
+            "failed": len(passes) - sum(passes),
+        }
+        break
+    assert body is not None and body == want
+    assert body["passed"] + body["failed"] == body["compared"]
+    assert body["run_id"] != project_ids.failed_training  # a failed run is no evidence

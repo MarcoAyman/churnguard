@@ -3032,6 +3032,13 @@
    "status": "no_golden",
    "golden": "tests/golden/v3.0.2/metrics.json",
    "compared": null
+  },
+  "golden_reproduced": {
+   "run_id": "20261218-165233_training_ccac1cca",
+   "status": "match",
+   "compared": 33,
+   "passed": 33,
+   "failed": 0
   }
  },
  "missing": []

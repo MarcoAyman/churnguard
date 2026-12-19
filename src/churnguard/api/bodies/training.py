@@ -9,6 +9,7 @@ from pathlib import Path
 from churnguard.api import files
 from churnguard.api.reader import Reader, jsonable
 from churnguard.core.config import load_model_config
+from churnguard.core.manifest import read_manifest
 
 SHAP_TOP = 10
 TENURE_BUCKET = 6
@@ -72,6 +73,38 @@ def _training_run(reader: Reader) -> tuple[str, str] | None:
     ):
         if (reader.paths.base / row["run_dir"] / "stage5-evaluation_registry" / "manifest.json").is_file():
             return row["run_dir"], "latest"
+    return None
+
+
+def golden_reproduced(reader: Reader) -> dict | None:
+    """The newest completed training run (any request kind) whose stage 5 registered or re-trained the production
+    model's version and compared it with a pinned golden file (status not no_golden), from its verified
+    golden_check.json. The production model's own training run may predate the golden file."""
+    version = reader.scalar("SELECT version FROM model_versions WHERE stage = 'production'")
+    if version is None:
+        return None
+    stage = "stage5-evaluation_registry"
+    for row in reader.rows(
+        "SELECT run_dir FROM batch_runs WHERE run_type = 'training' AND status = 'completed' "
+        "AND run_dir IS NOT NULL ORDER BY completed_at DESC, batch_run_id"
+    ):
+        folder = reader.paths.base / row["run_dir"]
+        found = folder / stage / "manifest.json"
+        manifest = read_manifest(found) if found.is_file() else None
+        if manifest is None or manifest.get("model_version") != version:
+            continue
+        path = files.verified(folder, stage, "golden_check.json", manifest)
+        check = None if path is None else files.read_json(path)
+        if check is None or check.get("status") == "no_golden":
+            continue
+        passes = [bool(r.get("pass")) for r in check.get("rows", [])]
+        return {
+            "run_id": files.run_id_of(row["run_dir"]),
+            "status": check.get("status"),
+            "compared": check.get("compared"),
+            "passed": sum(passes),
+            "failed": len(passes) - sum(passes),
+        }
     return None
 
 
@@ -161,6 +194,7 @@ def training_body(reader: Reader) -> dict | None:
             },
             "costs": run.csv(s5, "cost_report.csv"),
             "golden": {k: golden.get(k) for k in ("status", "golden", "compared")},
+            "golden_reproduced": golden_reproduced(reader),
         },
     }
     body["missing"] = run.missing
