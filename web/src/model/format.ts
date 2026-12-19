@@ -14,6 +14,38 @@ export const fmtMoney = (v: Num): string =>
 export const fmtP = (p: Num): string => (missing(p) ? MISSING : p < 0.001 ? p.toExponential(1) : p.toPrecision(2));
 export const fmtSigned = (v: Num, dp: number): string => (missing(v) ? MISSING : `${v >= 0 ? '+' : ''}${v.toFixed(dp)}`);
 
+/** A number in a stage-file preview table: at most four decimals with trailing zeros dropped (normal rounding),
+ * integers as they are, and a tiny non-zero value in exponent form so it never prints as 0. */
+export function previewNumber(v: number): string {
+  if (!Number.isFinite(v) || Number.isInteger(v)) return String(v);
+  if (Math.abs(v) < 0.00005) return v.toExponential(1).replace(/\.0e/, 'e');
+  return String(Number(v.toFixed(4)));
+}
+
+/** One preview cell: the shown text, the exact stored value when the text differs (for a title), and the
+ * `"key": value` pairs of a JSON object cell, so the cell wraps between whole pairs. */
+export interface PreviewCell { text: string; exact: string | null; pairs: string[] | null }
+export function previewCell(v: unknown): PreviewCell {
+  if (v === null || v === undefined) return { text: MISSING, exact: null, pairs: null };
+  if (typeof v === 'number') {
+    const text = previewNumber(v);
+    return { text, exact: text === String(v) ? null : String(v), pairs: null };
+  }
+  const text = typeof v === 'object' ? JSON.stringify(v) : String(v);
+  let pairs: string[] | null = null;
+  if (text.startsWith('{')) {
+    try {
+      const parsed: unknown = JSON.parse(text);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        pairs = Object.entries(parsed).map(([k, x]) => `${JSON.stringify(k)}: ${typeof x === 'number' ? previewNumber(x) : JSON.stringify(x)}`);
+      }
+    } catch {
+      pairs = null;
+    }
+  }
+  return { text, exact: pairs ? text : null, pairs };
+}
+
 const pad = (n: number) => String(n).padStart(2, '0');
 export function fmtTs(iso: string | null | undefined): string {
   if (!iso) return MISSING;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MISSING, fmtDate, fmtDec, fmtEur, fmtInt, fmtMoney, fmtMonthDay, fmtP, fmtPct, fmtProb, fmtSigned, fmtTs, shortSha } from './format';
+import { MISSING, fmtDate, fmtDec, fmtEur, fmtInt, fmtMoney, fmtMonthDay, fmtP, fmtPct, fmtProb, fmtSigned, fmtTs, previewCell, previewNumber, shortSha } from './format';
 
 describe('format', () => {
   it('prints integers with thousands separators and a dash when missing', () => {
@@ -34,5 +34,27 @@ describe('format', () => {
   });
   it('shortens hashes', () => {
     expect(shortSha('0db9bf02aa11223344556677889900aabbccddeeff00112233445566778891da')).toBe('0db9bf02...91da');
+  });
+
+  it('prints preview numbers with at most four decimals, never a non-zero value as 0', () => {
+    expect(previewNumber(0.0018792132988132)).toBe('0.0019');
+    expect(previewNumber(2.870503597122302)).toBe('2.8705');
+    expect(previewNumber(0.5)).toBe('0.5');
+    expect(previewNumber(8.0)).toBe('8');
+    expect(previewNumber(4198.0)).toBe('4198');
+    expect(previewNumber(-0.12345)).toBe('-0.1235');
+    expect(previewNumber(3.2e-9)).toBe('3.2e-9');
+    expect(previewNumber(0)).toBe('0');
+  });
+  it('preview cells keep the exact value for the title and split JSON objects into whole pairs', () => {
+    expect(previewCell(0.0018792132988132)).toEqual({ text: '0.0019', exact: '0.0018792132988132', pairs: null });
+    expect(previewCell(663)).toEqual({ text: '663', exact: null, pairs: null });
+    expect(previewCell(null)).toEqual({ text: MISSING, exact: null, pairs: null });
+    expect(previewCell(true)).toEqual({ text: 'true', exact: null, pairs: null });
+    expect(previewCell('HIGH')).toEqual({ text: 'HIGH', exact: null, pairs: null });
+    const json = '{"Credit Card": 0.30752, "UPI": 0.075196, "__other__": 0.0}';
+    expect(previewCell(json)).toEqual({ text: json, exact: json, pairs: ['"Credit Card": 0.3075', '"UPI": 0.0752', '"__other__": 0'] });
+    expect(previewCell('{not json').pairs).toBeNull();
+    expect(previewCell('[1, 2]').pairs).toBeNull();
   });
 });

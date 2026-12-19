@@ -10,6 +10,7 @@ import { parseBands, splitLine, squash, stepLines, type LineTone } from '../../m
 import { family } from '../../model/stages';
 import { toneOf } from '../../model/status';
 import { BarRow } from '../BarRow';
+import { breakable } from '../breakable';
 import { Chip } from '../Chip';
 import css from './Drawer.module.css';
 import { Preview } from './Preview';
@@ -23,8 +24,8 @@ function Rows({ items }: { items: Item[] }) {
       {items.map((r, i) => (
         <li key={`${i}-${r.text}`}>
           {marks && <span className={`${css.mark} ${r.markTone ? css[`t-${r.markTone}`] : ''}`}>{r.mark}</span>}
-          <span className={`${css.text} ${r.tone ? css[`t-${r.tone}`] : ''}`}>{r.text}</span>
-          {r.right && <span className={css.right}>{r.right}</span>}
+          <span className={`${css.text} ${r.tone ? css[`t-${r.tone}`] : ''}`}>{breakable(r.text)}</span>
+          {r.right && <span className={css.right}>{breakable(r.right)}</span>}
         </li>
       ))}
     </ul>
@@ -91,11 +92,11 @@ export function Drawer({ pane, drawer, live, replaying, pinned }: {
         <div className={css.col}>
           <h3 className={css.colTitle}>{d.output}</h3>
           <Rows items={(waiting ? pane.will_write : pane.outputs).map((o) => fileRow(o, pane.name, quiet ? 'dim' : undefined))} />
-          {pane.handoff.map((h) => <p key={h} className={css.next}>{d.next} {squash(h)}</p>)}
+          {pane.handoff.map((h) => <p key={h} className={css.next}>{d.next} {breakable(squash(h))}</p>)}
         </div>
       </div>
       {changed.length > 0 && (
-        <div className={css.changed}><p>{d.changedList}</p><ul>{changed.map((c) => <li key={c} className="mono">{c}</li>)}</ul></div>
+        <div className={css.changed}><p>{d.changedList}</p><ul>{changed.map((c) => <li key={c} className="mono">{breakable(c)}</li>)}</ul></div>
       )}
       {drawer?.preview && <Preview preview={drawer.preview} />}
       {drawer?.drift && (

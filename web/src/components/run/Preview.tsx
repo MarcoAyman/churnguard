@@ -4,9 +4,24 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { Preview as PreviewBody } from '../../api/types';
 import { runCopy } from '../../copy/run';
-import { MISSING } from '../../model/format';
+import { previewCell } from '../../model/format';
+import { breakable } from '../breakable';
 import { DataTable } from '../DataTable';
 import css from './Drawer.module.css';
+
+/** A preview cell: numbers at most four decimals with the exact value as the title; a JSON object wraps between
+ * whole `"key": value` pairs. */
+function Cell({ value }: { value: unknown }) {
+  const cell = previewCell(value);
+  if (cell.pairs) {
+    return (
+      <span title={cell.exact ?? undefined}>
+        {'{'}{cell.pairs.map((p, i) => <span key={p}><span className={css.pair}>{p}</span>{i < cell.pairs!.length - 1 ? ', ' : ''}</span>)}{'}'}
+      </span>
+    );
+  }
+  return cell.exact ? <span title={cell.exact}>{cell.text}</span> : <>{cell.text}</>;
+}
 
 export function Preview({ preview }: { preview: PreviewBody }) {
   const d = runCopy.drawer;
@@ -15,7 +30,7 @@ export function Preview({ preview }: { preview: PreviewBody }) {
     <div className={css.preview} data-testid="drawer-preview" data-kind={preview.kind}>
       <div className={css.previewHead}>
         <h3 className={css.colTitle}>{d.preview}</h3>
-        <span className={css.path}>{preview.path}</span>
+        <span className={css.path}>{breakable(preview.path)}</span>
         {preview.kind === 'table' && preview.rows && (
           <span className={css.note2}>{d.rows(preview.rows.length, preview.total_rows ?? preview.rows.length)}</span>
         )}
@@ -24,7 +39,7 @@ export function Preview({ preview }: { preview: PreviewBody }) {
         <div className={css.tableWrap}>
           <DataTable caption={preview.path} minWidth={Math.max(480, columns.length * 120)}
             columns={columns.map((c) => ({ key: c, label: c, mono: true }))}
-            rows={preview.rows.map((r) => Object.fromEntries(columns.map((c, i) => [c, r[i] === null ? MISSING : String(r[i])])))} />
+            rows={preview.rows.map((r) => Object.fromEntries(columns.map((c, i) => [c, <Cell key={c} value={r[i]} />])))} />
         </div>
       )}
       {preview.kind === 'json' && <pre className={css.code}>{JSON.stringify(preview.json, null, 1)}</pre>}

@@ -40,6 +40,7 @@
 .previewHead .colTitle { margin: 0; }
 .path { font-family: var(--font-mono); color: var(--text); overflow-wrap: anywhere; }
 .tableWrap > div { max-height: 420px; }
+.pair { white-space: nowrap; }
 .code { margin: 0; max-height: 360px; overflow: auto; padding: 14px; border-radius: 10px; background: var(--pane); color: var(--text); font-family: var(--font-mono); font-size: 12px; }
 .markdown { max-height: 480px; overflow: auto; padding: 8px 20px 16px; border-radius: 10px; background: var(--pane); border: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .markdown :global(h1) { font-size: 24px; margin: 12px 0 8px; }

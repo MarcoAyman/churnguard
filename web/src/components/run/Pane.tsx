@@ -7,13 +7,9 @@ import { runCopy } from '../../copy/run';
 import { paneLines } from '../../model/paneLines';
 import { family } from '../../model/stages';
 import { MOTION } from '../../styles/tokens';
+import { breakable } from '../breakable';
 import { Chip } from '../Chip';
 import css from './Pane.module.css';
-
-/** Long paths break after a separator rather than mid-name. */
-function breakable(text: string) {
-  return text.split(/(?<=[/_.,])/).flatMap((part, i) => (i ? [<wbr key={i} />, part] : [part]));
-}
 
 export function Pane({ pane, selected, onPick, compact = false }: {
   pane: PaneBody; selected: boolean; onPick: (pane: PaneBody) => void; compact?: boolean;
