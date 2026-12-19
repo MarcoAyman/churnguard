@@ -1,9 +1,9 @@
 // web/e2e/training-calls.spec.ts
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import type { EdaBody, RiskBody, TrainingBody, TrendBody } from '../src/api/types';
+import type { EdaBody, ModelBody, RiskBody, TrainingBody, TrendBody } from '../src/api/types';
 import { trendFacts } from '../src/model/calls';
-import { fmtDec, fmtEur, fmtInt } from '../src/model/format';
+import { fmtDec, fmtEur, fmtInt, fmtP } from '../src/model/format';
 import { engineeredRows, shapBars, shortRun } from '../src/model/training';
 import { json, mockLive } from './live';
 import { data, expectNoHorizontalScroll, open, tabTo, watchErrors } from './support';
@@ -12,6 +12,9 @@ const training = data<TrainingBody>('training.json');
 const eda = data<EdaBody>('eda.json');
 const risk = data<RiskBody>('risk.json');
 const trend = data<TrendBody>('trend.json');
+const model = data<ModelBody>('model.json');
+/** call rows: table rows on a wide screen, stacked cards on a phone */
+const CALL_ROWS = 'tbody tr, :scope > li';
 
 test.describe('training story', () => {
   test('five numbered sections from the production model\'s run, no errors, no sideways scroll', async ({ page }) => {
@@ -46,6 +49,12 @@ test.describe('training story', () => {
     await expect(s3.locator('tbody tr')).toHaveCount(rows.length);
     await expect(s3).toContainText('constant on train');
     await expect(s3).toContainText('not significant (p');
+    // a not-significant feature's signal cell names the test result, not the word "negligible"
+    for (const r of rows.filter((x) => x.notSignificant)) {
+      const cell = s3.locator('tbody tr').filter({ hasText: r.feature }).getByTestId('not-significant');
+      await expect(cell).toHaveText(`not significant (p ${fmtP(r.p)})`);
+      await expect(s3.locator('tbody tr').filter({ hasText: r.feature })).not.toContainText('negligible');
+    }
   });
 
   test('training draws the threshold curve with its marks and labels the engineered SHAP bars', async ({ page }) => {
@@ -99,7 +108,13 @@ test.describe('who to call', () => {
     for (const n of [risk.tiers.HIGH, risk.tiers.MEDIUM, risk.tiers.LOW, risk.tiers.ONBOARDING]) await expect(kpis).toContainText(fmtInt(n));
     await expect(kpis).toContainText(fmtInt(risk.call_list_total.expected_loss_eur));
     await expect(kpis).toContainText(`${fmtInt(risk.loss_per_customer_eur)} EUR (assumption)`);
-    await expect(page.getByTestId('call-table').locator('tbody tr')).toHaveCount(8);
+    await expect(page.getByTestId('call-table').locator(CALL_ROWS)).toHaveCount(8);
+    await expect(page.getByText(/^Simulated customers: the monthly files are generated/)).toBeVisible();
+    const t = model.production!.metrics.test!;
+    await expect(page.getByTestId('call-flags')).toContainText(`were real churners (${fmtInt(t.true_positives)} of ${fmtInt(t.flagged)})`);
+    // the reasons and the action stay visible on a phone too (cards there)
+    await expect(page.getByTestId('call-table').getByText(risk.call_list[0].action).first()).toBeVisible();
+    await expect(page.getByTestId('call-table').getByText(risk.call_list[0].reasons[0]).first()).toBeVisible();
     await expect(page.getByText(`${fmtInt(eda.tenure0.churned)} of ${fmtInt(eda.tenure0.n)} customers with zero tenure`)).toBeVisible();
     await expectNoHorizontalScroll(page);
     expect(errors).toEqual([]);
@@ -107,7 +122,7 @@ test.describe('who to call', () => {
 
   test('show all opens the whole call list and closes it again', async ({ page }) => {
     await open(page, '#/calls');
-    const rows = page.getByTestId('call-table').locator('tbody tr');
+    const rows = page.getByTestId('call-table').locator(CALL_ROWS);
     const more = page.getByRole('button', { name: `Show all ${risk.call_list.length}` });
     await tabTo(page, more);
     await page.keyboard.press('Enter');
@@ -131,12 +146,12 @@ test.describe('who to call', () => {
     expect(lines[1].startsWith(`1,${risk.call_list.find((c) => c.rank === 1)!.customer_id},`)).toBe(true);
   });
 
-  test('the share-HIGH chart marks the runs where a new model took over', async ({ page }) => {
+  test('the share-HIGH chart marks the runs where the version label changes', async ({ page }) => {
     await open(page, '#/calls');
     const chart = page.getByTestId('trend-chart');
     const f = trendFacts(trend)!;
     for (const s of f.switches) await expect(chart).toContainText(s.version);
-    await expect(chart.locator('svg')).toHaveAttribute('aria-label', /new models took over/);
+    await expect(chart.locator('svg')).toHaveAttribute('aria-label', /the version label changes on/);
     await expect(page.getByText(/^Model per run:/)).toBeVisible();
   });
 });
@@ -149,7 +164,7 @@ test.describe('live mode, empty and failing bodies', () => {
     await expect(page.getByTestId('mode-chip')).toContainText('LIVE');
     await expect(page.getByTestId('training-section')).toHaveCount(5);
     await page.goto('./#/calls');
-    await expect(page.getByTestId('call-table').locator('tbody tr')).toHaveCount(8);
+    await expect(page.getByTestId('call-table').locator(CALL_ROWS)).toHaveCount(8);
     for (const route of ['/api/training', '/api/eda', '/api/model', '/api/risk', '/api/trend']) expect(calls).toContain(`GET ${route}`);
     expect(errors).toEqual([]);
   });

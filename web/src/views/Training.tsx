@@ -260,9 +260,11 @@ function Features({ t }: { t: TrainingBody }) {
           d: <span className="mono">{fmtSigned(r.d, 2)}</span>,
           signal: (
             <span className={css.signal}>
-              <span className={css[`s-${SIGNAL_TONE[r.signal] ?? 'dim'}`]}>{r.signal}</span>
+              {/* a d that looks like an effect but fails the test reads "not significant", never "negligible" */}
+              {r.notSignificant
+                ? <span className={css['s-dim']} data-testid="not-significant">{c.notSignificant(r.p)}</span>
+                : <span className={css[`s-${SIGNAL_TONE[r.signal] ?? 'dim'}`]}>{r.signal}</span>}
               {r.constant && <span className={css.flag}>{c.constant}</span>}
-              {r.notSignificant && <span className={css.flag}>{c.notSignificant(r.p)}</span>}
             </span>
           ),
         }))} />

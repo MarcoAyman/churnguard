@@ -1,7 +1,9 @@
 /** Calls.dc.html: who to call first and what to say, from the newest completed scoring run. Bodies: /api/risk,
- * /api/trend and /api/eda (the tenure-0 churn rate of the training split). */
+ * /api/trend, /api/eda (the tenure-0 churn rate of the training split) and /api/model (how many test flags were
+ * churners; optional, its failure does not block the page). Under 600 px the call rows become stacked cards. */
 import { useId, useState } from 'react';
 import { useClient } from '../app/ConsoleContext';
+import { useMedia } from '../app/useMedia';
 import { useResource, type Resource } from '../app/useResource';
 import { Card } from '../components/Card';
 import { Chip } from '../components/Chip';
@@ -10,13 +12,14 @@ import { LineChart } from '../components/LineChart';
 import { Section } from '../components/Section';
 import { Loaded } from '../components/States';
 import { callsCopy as c } from '../copy/calls';
-import type { EdaBody, RiskBody, TrendBody } from '../api/types';
-import { callCsv, callMix, campaigns, csvName, sparseLabels, tierKpis, trendFacts, visibleCalls, type TierKpi } from '../model/calls';
+import type { CallRow, EdaBody, ModelBody, RiskBody, TrendBody } from '../api/types';
+import { callCsv, callMix, campaigns, csvName, flagFacts, sparseLabels, tierKpis, trendFacts, visibleCalls, type TierKpi } from '../model/calls';
 import { fmtDec, fmtInt, fmtMoney, fmtPct } from '../model/format';
+import { sameFileVersions } from '../model/monitoring';
 import { timesAverage } from '../model/training';
 import css from './Calls.module.css';
 
-interface CallsData { risk: RiskBody; trend: TrendBody; eda: EdaBody | null }
+interface CallsData { risk: RiskBody; trend: TrendBody; eda: EdaBody | null; model: ModelBody | null }
 
 const FIRST = 8;
 const MARK = { HIGH: 'coral', MEDIUM: 'amber', LOW: 'ice', ONBOARDING: 'lilac' } as const;
@@ -62,9 +65,46 @@ function Kpis({ risk }: { risk: RiskBody }) {
   );
 }
 
-function CallTable({ risk }: { risk: RiskBody }) {
+const Probability = ({ r }: { r: CallRow }) => (
+  <span className={css.prob}>
+    <span className={`mono ${css.probValue}`}>{fmtDec(r.probability, 3)}</span>
+    <span className={css.probTrack} aria-hidden="true"><span className={`${css.probFill} ${css[MARK[r.tier as keyof typeof MARK] ?? 'ice']}`} style={{ width: `${r.probability * 100}%` }} /></span>
+  </span>
+);
+const Reasons = ({ r }: { r: CallRow }) => <ol className={css.why}>{r.reasons.map((reason, i) => <li key={i}>{reason}</li>)}</ol>;
+const Action = ({ r }: { r: CallRow }) => (
+  <span className={css.action}>
+    <span>{r.action}</span>
+    <span className={css.actionMeta}>{c.actionMeta(r.rule_id, r.owner, r.channel)}</span>
+  </span>
+);
+
+/** A phone shows each call as a card: rank, customer, probability and tier, then the reasons, the action and the loss. */
+function CallCards({ rows }: { rows: CallRow[] }) {
+  return (
+    <ol className={css.cards} data-testid="call-table" aria-label={c.tableCaption}>
+      {rows.map((r) => (
+        <li key={r.customer_id} className={css.callCard}>
+          <div className={css.cardTop}>
+            <span className={`mono ${css.rank}`}>{c.rank(r.rank)}</span>
+            <span className={`mono ${css.customer}`}>{r.customer_id}</span>
+            <Chip word={r.tier} />
+          </div>
+          <Probability r={r} />
+          <div className={css.cardBlock}><span className={css.cardLabel}>{c.cols.why}</span><Reasons r={r} /></div>
+          <div className={css.cardBlock}><span className={css.cardLabel}>{c.cols.action}</span><Action r={r} /></div>
+          <div className={css.cardLoss}><span className={css.cardLabel}>{c.cols.loss}</span><span className="mono">{fmtMoney(r.expected_loss_eur)}</span></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function CallTable({ risk, model }: { risk: RiskBody; model: ModelBody | null }) {
   const [all, setAll] = useState(false);
   const id = useId();
+  const narrow = useMedia('(max-width: 600px)');
+  const flags = flagFacts(risk, model);
   const rows = visibleCalls(risk, all, FIRST);
   const mix = callMix(risk);
   const high = mix.byTier.find((t) => t.tier === 'HIGH')?.count ?? 0;
@@ -74,8 +114,12 @@ function CallTable({ risk }: { risk: RiskBody }) {
         <h2 id={`${id}h`} className={css.h2}>{c.tableTitle}</h2>
         <span className={css.meta}>{c.tableMeta(rows.length, mix.total, mix.byTier, high > 0 && mix.leadingHigh === high)}</span>
       </div>
+      <div className={css.quiet}>
+        <p>{c.simulated}</p>
+        {flags && <p data-testid="call-flags">{c.flags(flags)}</p>}
+      </div>
       <div id={`${id}t`}>
-        <DataTable testId="call-table" caption={c.tableCaption} minWidth={1060} rowKey={(_, i) => rows[i].customer_id}
+        {narrow ? <CallCards rows={rows} /> : <DataTable testId="call-table" caption={c.tableCaption} minWidth={1060} rowKey={(_, i) => rows[i].customer_id}
           columns={[
             { key: 'rank', label: c.cols.rank, align: 'right', width: '4%' }, { key: 'customer', label: c.cols.customer, width: '12%' },
             { key: 'probability', label: c.cols.probability, width: '12%' }, { key: 'tier', label: c.cols.tier, width: '9%' },
@@ -85,26 +129,12 @@ function CallTable({ risk }: { risk: RiskBody }) {
           rows={rows.map((r) => ({
             rank: <span className="mono">{r.rank}</span>,
             customer: <span className={`mono ${css.customer}`}>{r.customer_id}</span>,
-            probability: (
-              <span className={css.prob}>
-                <span className={`mono ${css.probValue}`}>{fmtDec(r.probability, 3)}</span>
-                <span className={css.probTrack} aria-hidden="true"><span className={`${css.probFill} ${css[MARK[r.tier as keyof typeof MARK] ?? 'ice']}`} style={{ width: `${r.probability * 100}%` }} /></span>
-              </span>
-            ),
+            probability: <Probability r={r} />,
             tier: <Chip word={r.tier} />,
-            why: (
-              <ol className={css.why}>
-                {r.reasons.map((reason, i) => <li key={i}>{reason}</li>)}
-              </ol>
-            ),
-            action: (
-              <span className={css.action}>
-                <span>{r.action}</span>
-                <span className={css.actionMeta}>{c.actionMeta(r.rule_id, r.owner, r.channel)}</span>
-              </span>
-            ),
+            why: <Reasons r={r} />,
+            action: <Action r={r} />,
             loss: <span className="mono">{fmtMoney(r.expected_loss_eur)}</span>,
-          }))} />
+          }))} />}
       </div>
       {risk.call_list.length > FIRST && (
         <button type="button" className={css.more} aria-expanded={all} aria-controls={`${id}t`} onClick={() => setAll((v) => !v)}>
@@ -160,7 +190,7 @@ function markers(switches: { x: number; version: string }[], n: number) {
   });
 }
 
-function Trend({ trend }: { trend: TrendBody }) {
+function Trend({ trend, model }: { trend: TrendBody; model: ModelBody | null }) {
   const f = trendFacts(trend);
   if (!f) return null;
   const n = f.points.length;
@@ -174,6 +204,7 @@ function Trend({ trend }: { trend: TrendBody }) {
         summary={c.trendSummary(f)} />
       <p className={css.body14}>{c.trendNote(f)}</p>
       {f.versions.length > 0 && <p className={css.monoNote}>{c.trendVersions(f.versions)}</p>}
+      {f.switches.length > 0 && model && sameFileVersions(model.registry).length > 0 && <p className={css.note}>{c.sameFile(sameFileVersions(model.registry))}</p>}
     </Card>
   );
 }
@@ -192,11 +223,11 @@ function Page({ data }: { data: CallsData }) {
         </button>
       </div>
       <Kpis risk={risk} />
-      <CallTable risk={risk} />
+      <CallTable risk={risk} model={data.model} />
       <div className={css.sides}>
         <Campaigns risk={risk} />
         <Onboarding risk={risk} eda={data.eda} />
-        <Trend trend={data.trend} />
+        <Trend trend={data.trend} model={data.model} />
       </div>
     </>
   );
@@ -207,12 +238,14 @@ function useCallsData(): Resource<CallsData | null> & { retry: () => void } {
   const risk = useResource(() => client.risk(), [client]);
   const trend = useResource(() => client.trend(), [client]);
   const eda = useResource(() => client.eda(), [client]);
+  const model = useResource(() => client.model(), [client]);
   const parts = [risk, trend, eda];
   const retry = () => parts.forEach((p) => p.retry());
   const failed = parts.find((p) => p.status === 'error');
   if (failed?.status === 'error') return { status: 'error', data: null, error: failed.error, retry };
   if (risk.status !== 'ready' || trend.status !== 'ready' || eda.status !== 'ready') return { status: 'loading', data: null, error: null, retry };
-  return { status: 'ready', data: risk.data ? { risk: risk.data, trend: trend.data, eda: eda.data } : null, error: null, retry };
+  const known = model.status === 'ready' ? model.data : null;
+  return { status: 'ready', data: risk.data ? { risk: risk.data, trend: trend.data, eda: eda.data, model: known } : null, error: null, retry };
 }
 
 export function Calls() {

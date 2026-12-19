@@ -6,7 +6,7 @@ import { fmtDec, fmtEur, fmtInt, fmtPct } from '../model/format';
 const lowerFirst = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
 
 export const callsCopy = {
-  eyebrow: (date: string) => `Sales and marketing · scored as of ${date}`,
+  eyebrow: (date: string) => `Sales and marketing · scored as of ${date} (simulated month)`,
   title: 'Who to call first, and what to say.',
   lead: 'Customers are ranked by churn probability. Each one comes with the three reasons behind the score and the offer the rule book picks for those reasons.',
   source: (run: string, version: string | null) => `Scoring run ${run}${version ? `, model ${version}` : ''}.`,
@@ -29,7 +29,12 @@ export const callsCopy = {
   tableMeta: (shown: number, total: number, byTier: { tier: string; count: number }[], highFirst: boolean) =>
     `rows 1 to ${fmtInt(shown)} of ${fmtInt(total)} · ${byTier.map((t) => `${fmtInt(t.count)} ${t.tier}`).join(', ')}${highFirst ? ', HIGH first' : ''}`,
   tableCaption: 'The call list, ranked by churn probability',
-  cols: { rank: '#', customer: 'Customer', probability: 'Probability', tier: 'Tier', why: 'Why: top 3 reasons', action: 'What to do', loss: 'Loss EUR' },
+  simulated: 'Simulated customers: the monthly files are generated from the training population, so near-identical profiles get identical scores.',
+  flags: (f: { right: number; flagged: number; share: number; scoreableRight: number | null; scoreableFlagged: number | null }) =>
+    `On held-out test data, ${f.share === 0.5 ? 'half' : fmtPct(f.share)} of the flags were real churners (${fmtInt(f.right)} of ${fmtInt(f.flagged)})${
+      f.scoreableRight === null || f.scoreableFlagged === null ? '' : `; on the customers it actually scores, ${fmtInt(f.scoreableRight)} of ${fmtInt(f.scoreableFlagged)} were`}.`,
+  cols: { rank: '#', customer: 'Customer', probability: 'Probability', tier: 'Tier', why: 'Why: top 3 reasons that raise the risk', action: 'What to do', loss: 'Loss EUR' },
+  rank: (n: number) => `#${fmtInt(n)}`,
   actionMeta: (rule: string, owner: string, channel: string) => `${rule} · ${owner} · ${channel}`,
   showAll: (n: number) => `Show all ${fmtInt(n)}`,
   showFirst: (n: number) => `Show the first ${fmtInt(n)}`,
@@ -49,9 +54,10 @@ export const callsCopy = {
   trend: (runs: number, years: string) => `Share in the HIGH tier · ${fmtInt(runs)} scoring runs, ${years}`,
   trendSummary: (f: TrendFacts) =>
     `Share of scored customers in the HIGH tier over ${f.points.length} scoring runs, from ${fmtPct(f.points[0].y)} to ${fmtPct(f.last.share)}${
-      f.switches.length ? `; new models took over on ${f.switches.map((s) => `run ${s.x + 1} (${s.version})`).join(' and ')}` : ''}.`,
+      f.switches.length ? `; the version label changes on ${f.switches.map((s) => `run ${s.x + 1} (${s.version})`).join(' and ')}` : ''}.`,
   trendNote: (f: TrendFacts) =>
     `Between ${fmtPct(f.min)} and ${fmtPct(f.max)} of scored customers were HIGH in each run. The share peaked at ${fmtPct(f.peak.share)} on ${f.peak.date} and is ${fmtPct(f.last.share)} in the newest run; ${fmtInt(f.driftRuns)} of ${fmtInt(f.points.length)} runs raised a drift alert: see Monitoring.`,
+  sameFile: (versions: string[]) => `${versions.length === 1 ? versions[0] : `${versions.slice(0, -1).join(', ')} and ${versions[versions.length - 1]}`} re-registered the same model file (same sha256) with corrected reference metrics.`,
   trendVersions: (versions: TrendFacts['versions']) =>
     `Model per run: ${versions.map((v) => (v.from === v.to ? `${v.version} on ${v.from}` : `${v.version} from ${v.from} to ${v.to}`)).join('; ')}.`,
 };

@@ -1,12 +1,13 @@
 // web/src/model/calls.test.ts
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { RiskBody, TrendBody } from '../api/types';
-import { callCsv, callMix, campaigns, csvName, sparseLabels, tierKpis, trendFacts, visibleCalls } from './calls';
+import type { ModelBody, RiskBody, TrendBody } from '../api/types';
+import { callCsv, callMix, campaigns, csvName, flagFacts, sparseLabels, tierKpis, trendFacts, visibleCalls } from './calls';
 
 const load = <T>(name: string): T => JSON.parse(readFileSync(new URL(`../../public/data/${name}`, import.meta.url), 'utf-8')) as T;
 const risk = load<RiskBody>('risk.json');
 const trend = load<TrendBody>('trend.json');
+const model = load<ModelBody>('model.json');
 
 /** A small CSV reader for the test: quoted cells may hold commas, quotes and line breaks. */
 function parseCsv(text: string): string[][] {
@@ -63,7 +64,7 @@ describe('who-to-call mappers on the committed snapshot', () => {
     expect(c.basis).toContain('assumption');
   });
 
-  it('the share-HIGH trend marks the runs where a new model took over', () => {
+  it('the share-HIGH trend marks the runs where the version label changes', () => {
     const f = trendFacts(trend)!;
     expect(f.points).toHaveLength(trend.runs.length);
     expect(f.switches.map((s) => s.version)).toEqual(['v3.0.1', 'v3.0.2']);
@@ -100,5 +101,18 @@ describe('who-to-call mappers on the committed snapshot', () => {
     const tricky = { ...risk, call_list: [{ ...risk.call_list[0], reasons: ['a, b', 'say "hi"', 'x\ny'] }] };
     const rows = parseCsv(callCsv(tricky));
     expect(rows[1].slice(4, 7)).toEqual(['a, b', 'say "hi"', 'x\ny']);
+  });
+});
+
+describe('flags that were real churners', () => {
+  it('reads the test confusion counts of the model that made the list', () => {
+    const f = flagFacts(risk, model)!;
+    const t = model.production!.metrics.test!;
+    const s = model.production!.metrics.test_scoreable!;
+    expect(f).toEqual({ right: t.true_positives, flagged: t.flagged, share: t.true_positives! / t.flagged!, scoreableRight: s.true_positives, scoreableFlagged: s.flagged });
+  });
+  it('says nothing when another model scored the list or no model is in production', () => {
+    expect(flagFacts({ ...risk, model_version: 'v0.0.1' }, model)).toBeNull();
+    expect(flagFacts(risk, null)).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 /** Who to call (spec 8.4): pure mappers from /api/risk, /api/trend and /api/eda. Shares and sums only; the
  * probabilities, losses and offers are the stage 6 and 8 numbers. */
-import type { CallRow, RiskBody, TrendBody } from '../api/types';
+import type { CallRow, MetricBlock, ModelBody, RiskBody, TrendBody } from '../api/types';
 
 export type TierWord = 'HIGH' | 'MEDIUM' | 'LOW' | 'ONBOARDING';
 export interface TierKpi { tier: TierWord; count: number; share: number | null; from: number | null; to: number | null }
@@ -59,7 +59,7 @@ export interface TrendFacts {
   driftRuns: number; domain: [number, number]; ticks: number[]; years: string;
 }
 
-/** The share-HIGH line over the last scoring runs: points, the runs where a new model took over, and a y domain in
+/** The share-HIGH line over the last scoring runs: points, the runs where the version label changes, and a y domain in
  * whole 2-point steps. */
 export function trendFacts(t: TrendBody): TrendFacts | null {
   const runs = t.runs;
@@ -117,3 +117,18 @@ export function callCsv(r: RiskBody): string {
 }
 
 export const csvName = (r: RiskBody): string => `churnguard_call_list_${r.as_of_date}.csv`;
+
+export interface FlagFacts { right: number; flagged: number; share: number; scoreableRight: number | null; scoreableFlagged: number | null }
+
+/** How many flags were real churners on the held-out test set of the model that made this call list (only when the
+ * production model scored it), overall and on the scoreable customers the list is drawn from. */
+export function flagFacts(risk: RiskBody, model: ModelBody | null): FlagFacts | null {
+  const p = model?.production;
+  if (!p || p.version !== risk.model_version) return null;
+  const hits = (m: MetricBlock | undefined) =>
+    m?.flagged === undefined ? null : { right: m.true_positives ?? Math.round((m.precision ?? 0) * m.flagged), flagged: m.flagged };
+  const all = hits(p.metrics.test);
+  if (!all || !all.flagged) return null;
+  const sc = hits(p.metrics.test_scoreable);
+  return { right: all.right, flagged: all.flagged, share: all.right / all.flagged, scoreableRight: sc?.right ?? null, scoreableFlagged: sc?.flagged ?? null };
+}

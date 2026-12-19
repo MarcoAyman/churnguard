@@ -37,6 +37,16 @@
 .why li::before { content: counter(why); flex: 0 0 14px; padding-top: 2px; font-family: var(--font-mono); font-size: 12px; color: var(--dim); }
 .action { display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
 .actionMeta { font-family: var(--font-mono); font-size: 12px; color: var(--dim); }
+/* quiet notes under the table title */
+.quiet { display: flex; flex-direction: column; gap: 4px; margin-top: -6px; font-size: 13.5px; line-height: 1.5; color: var(--dim); max-width: 92ch; }
+/* phone: one card per call */
+.cards { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.callCard { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.cardTop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.rank { font-size: 13px; color: var(--dim); }
+.cardBlock { display: flex; flex-direction: column; gap: 6px; }
+.cardLabel { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+.cardLoss { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; color: var(--text); }
 .more { align-self: flex-start; min-height: 44px; padding: 0 18px; border: 1px solid color-mix(in srgb, var(--dim) 55%, var(--line)); border-radius: var(--radius-button); background: transparent; color: var(--text); font-size: 15px; font-weight: 600; }
 .more:hover { border-color: var(--text); }
 
