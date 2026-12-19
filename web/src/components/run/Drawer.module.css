@@ -24,6 +24,8 @@
 .rows li { display: flex; flex-wrap: wrap; column-gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
 .mark { flex: 0 0 22px; }
 .text { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 32px); overflow-wrap: anywhere; }
+.detail { flex: 1 0 100%; min-width: 0; color: var(--muted); text-align: left; overflow-wrap: anywhere; padding-left: 16px; }
+.rows[data-marks='true'] .detail { padding-left: 32px; }
 .right { flex: 1 1 auto; min-width: 0; color: var(--muted); text-align: right; overflow-wrap: anywhere; }
 .t-text { color: var(--text); }
 .t-muted { color: var(--muted); }
@@ -39,7 +41,6 @@
 .previewHead { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; color: var(--muted); font-size: 13px; }
 .previewHead .colTitle { margin: 0; }
 .path { font-family: var(--font-mono); color: var(--text); overflow-wrap: anywhere; }
-.tableWrap > div { max-height: 420px; }
 .pair { white-space: nowrap; }
 .code { margin: 0; max-height: 360px; overflow: auto; padding: 14px; border-radius: 10px; background: var(--pane); color: var(--text); font-family: var(--font-mono); font-size: 12px; }
 .markdown { max-height: 480px; overflow: auto; padding: 8px 20px 16px; border-radius: 10px; background: var(--pane); border: 1px solid var(--line); color: var(--muted); font-size: 14px; }
@@ -54,4 +55,10 @@
 .note2 { color: var(--muted); font-size: 13px; }
 .warn { color: var(--amber); font-size: 14px; }
 .drift { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid var(--line); }
-.drift .colTitle { margin-bottom: 4px; }
+.drift .colTitle { margin-bottom: 0; }
+.driftHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.tick { display: inline-block; width: 0; height: 14px; }
+.tickAmber { border-left: 1px solid var(--amber); }
+.tickCoral { border-left: 1px solid var(--coral); }

@@ -87,7 +87,13 @@ export function paneLines(pane: Pane): Line[] {
 
 /** The stage 7 bands as the manifest decision states them, e.g. "psi {'warning': 0.1, 'critical': 0.2}". */
 export function parseBands(evidence: string | null): { warning: number; critical: number } | null {
-  const w = evidence?.match(/warning'?:\s*([\d.]+)/);
-  const c = evidence?.match(/critical'?:\s*([\d.]+)/);
+  const w = evidence?.match(/warning'?:?\s*([\d.]+)/);
+  const c = evidence?.match(/critical'?:?\s*([\d.]+)/);
   return w && c ? { warning: Number(w[1]), critical: Number(c[1]) } : null;
+}
+
+/** A manifest check beside its name: the value, and the expected value only when the manifest recorded one. */
+export function checkText(check: { value: string | null; expected: string | null }): string {
+  const value = check.value ?? '\u2014';
+  return check.expected && check.expected !== '\u2014' ? `${value} (expected ${check.expected})` : value;
 }

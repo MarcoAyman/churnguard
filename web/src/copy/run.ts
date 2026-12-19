@@ -1,3 +1,5 @@
+import { fmtDec } from '../model/format';
+
 export const runCopy = {
   eyebrow: 'Pipeline run',
   title: 'One run, nine panes. Watch each stage read, work and write.',
@@ -12,6 +14,8 @@ export const runCopy = {
     run: (kind: string) => `Run ${kind}`,
     running: 'Running',
     follow: 'Follow live',
+    /** snapshot mode: the drawer follows the replay, not a live run */
+    followReplay: 'Follow replay',
     recorded: 'Recorded run',
     replay: 'Replay recorded run',
     replayRun: 'Replay this run',
@@ -36,7 +40,7 @@ export const runCopy = {
   },
   pane: (name: string, state: string) => `${name}, ${state}, open details`,
   rail: 'Pane states',
-  labels: 'Labels run: older scores graded on real outcomes',
+  labels: 'Labels run: older scores graded on simulated outcomes',
   drawer: {
     label: (name: string) => `Stage details: ${name}`,
     input: 'Input: what it read',
@@ -60,5 +64,6 @@ export const runCopy = {
     missing: 'missing from the run folder',
     binary: (bytes: number) => `binary file, ${bytes.toLocaleString('en-US')} bytes`,
     drift: 'PSI per input, this run against training',
+    band: (name: string, at: number) => `${name} ${fmtDec(at, 2)}`,
   },
 };

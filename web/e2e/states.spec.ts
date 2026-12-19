@@ -24,6 +24,7 @@ test('a running run is polled until it ends', async ({ page }) => {
   await expect(page.getByTestId('run-status')).toContainText('RUNNING');
   await expect(page.getByTestId('pane').nth(4)).toHaveAttribute('data-state', done.stages[4].state, { timeout: 10_000 });
   await expect(page.getByTestId('run-status')).toContainText('COMPLETED');
+  await expect(page.getByRole('button', { name: 'Follow live' })).toBeVisible();
   expect(calls.filter((c) => c === `GET /api/runs/${id}`).length).toBeGreaterThanOrEqual(3);
 });
 

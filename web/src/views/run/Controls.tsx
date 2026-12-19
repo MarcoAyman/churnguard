@@ -1,5 +1,6 @@
 /** Live: kind, scenario, pace, re-tune, Run <kind> (disabled while a run runs or a request waits), Replay this run
- * for a finished run, Follow live. Snapshot: the recorded run, pace (0, 1, 2, 5) and Replay recorded run. */
+ * for a finished run, Follow live. Snapshot: the recorded run, pace (0, 1, 2, 5), Replay recorded run and
+ * Follow replay. */
 import { useState } from 'react';
 import type { RequestsBody, RunSummary } from '../../api/types';
 import { runCopy } from '../../copy/run';
@@ -51,7 +52,7 @@ export function Controls({ live, requests, recorded, canRun, runningNow, canRepl
       )}
       <span className={css.spacer} />
       <div className={css.buttons}>
-        <button type="button" className={css.ghost} data-testid="follow-live" onClick={onFollow}>{c.follow}</button>
+        <button type="button" className={css.ghost} data-testid="follow-live" onClick={onFollow}>{live ? c.follow : c.followReplay}</button>
         {live && canReplay && (
           <button type="button" className={css.ghost} aria-busy={replaying} onClick={() => onReplay('', pace)}>{c.replayRun}</button>
         )}

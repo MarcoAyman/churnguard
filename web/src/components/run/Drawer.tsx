@@ -6,7 +6,7 @@ import type { Drawer as DrawerBody, Pane } from '../../api/types';
 import { runCopy } from '../../copy/run';
 import { fmtDec } from '../../model/format';
 import { FINISHED } from '../../model/follow';
-import { parseBands, splitLine, squash, stepLines, type LineTone } from '../../model/paneLines';
+import { checkText, parseBands, splitLine, squash, stepLines, type LineTone } from '../../model/paneLines';
 import { family } from '../../model/stages';
 import { toneOf } from '../../model/status';
 import { BarRow } from '../BarRow';
@@ -15,26 +15,28 @@ import { Chip } from '../Chip';
 import css from './Drawer.module.css';
 import { Preview } from './Preview';
 
-interface Item { text: string; right?: string; tone?: LineTone; mark?: string; markTone?: LineTone }
+/** `below`: the detail is a sentence (a step's result, an input's hash and producer), so it sits on its own line,
+ * left-aligned under the text, instead of right-aligned and ragged when it wraps. */
+interface Item { text: string; right?: string; tone?: LineTone; mark?: string; markTone?: LineTone; below?: boolean }
 
 function Rows({ items }: { items: Item[] }) {
   const marks = items.some((r) => r.mark);
   return (
-    <ul className={css.rows}>
+    <ul className={css.rows} data-marks={marks || undefined}>
       {items.map((r, i) => (
         <li key={`${i}-${r.text}`}>
           {marks && <span className={`${css.mark} ${r.markTone ? css[`t-${r.markTone}`] : ''}`}>{r.mark}</span>}
           <span className={`${css.text} ${r.tone ? css[`t-${r.tone}`] : ''}`}>{breakable(r.text)}</span>
-          {r.right && <span className={css.right}>{breakable(r.right)}</span>}
+          {r.right && <span className={r.below ? css.detail : css.right}>{breakable(r.right)}</span>}
         </li>
       ))}
     </ul>
   );
 }
 
-const fileRow = (line: string, stage: string, tone?: LineTone): Item => {
+const fileRow = (line: string, stage: string, tone?: LineTone, below = false): Item => {
   const { text, rest } = splitLine(line);
-  return { text: text.replace(`${stage}/`, ''), right: rest.join(' · '), tone };
+  return { text: text.replace(`${stage}/`, ''), right: rest.join(' · '), tone, below };
 };
 
 export function Drawer({ pane, drawer, live, replaying, pinned }: {
@@ -57,7 +59,7 @@ export function Drawer({ pane, drawer, live, replaying, pinned }: {
       : finished && pane.duration_text
         ? changed.length ? d.finishedChanged(pane.duration_text, changed.length) : d.finished(pane.duration_text)
         : '';
-  const steps: Item[] = stepLines(pane, true).map((l) => ({ text: l.text, right: l.right, mark: l.mark, markTone: l.markTone, tone: l.tone === 'dim' ? 'dim' : undefined }));
+  const steps: Item[] = stepLines(pane, true).map((l) => ({ text: l.text, right: l.right, mark: l.mark, markTone: l.markTone, tone: l.tone === 'dim' ? 'dim' : undefined, below: true }));
   const tone = toneOf(pane.state);
   const bands = parseBands(drawer?.drift?.bands ?? null);
   const max = Math.max(0.5, ...(drawer?.drift?.rows.map((r) => r.psi) ?? [0]));
@@ -74,7 +76,7 @@ export function Drawer({ pane, drawer, live, replaying, pinned }: {
       <div className={css.cols}>
         <div className={css.col}>
           <h3 className={css.colTitle}>{d.input}</h3>
-          <Rows items={(waiting ? pane.will_read : pane.inputs).map((i) => fileRow(i, pane.name, waiting ? 'dim' : undefined))} />
+          <Rows items={(waiting ? pane.will_read : pane.inputs).map((i) => fileRow(i, pane.name, waiting ? 'dim' : undefined, true))} />
         </div>
         <div className={css.col}>
           <h3 className={css.colTitle}>{d.did}</h3>
@@ -85,7 +87,7 @@ export function Drawer({ pane, drawer, live, replaying, pinned }: {
           {!quiet && pane.decisions.length > 0 && <><h4 className={css.sub}>{d.decisions}</h4><Rows items={pane.decisions.map((x) => ({ text: x }))} /></>}
           {drawer && drawer.checks.length > 0 && (
             <><h4 className={css.sub}>{d.checks}</h4><Rows items={drawer.checks.map((c) => ({
-              text: c.name, right: `${c.value} (expected ${c.expected})`, mark: c.status === 'pass' ? 'ok' : '!', markTone: c.status === 'pass' ? 'teal' : 'amber',
+              text: c.name, right: checkText(c), mark: c.status === 'pass' ? 'ok' : '!', markTone: c.status === 'pass' ? 'teal' : 'amber',
             }))} /></>
           )}
         </div>
@@ -101,11 +103,19 @@ export function Drawer({ pane, drawer, live, replaying, pinned }: {
       {drawer?.preview && <Preview preview={drawer.preview} />}
       {drawer?.drift && (
         <div className={css.drift}>
-          <h3 className={css.colTitle}>{d.drift}</h3>
+          <div className={css.driftHead}>
+            <h3 className={css.colTitle}>{d.drift}</h3>
+            {bands && (
+              <span className={css.legend}>
+                <span><i className={`${css.tick} ${css.tickAmber}`} aria-hidden="true" />{d.band('warning', bands.warning)}</span>
+                <span><i className={`${css.tick} ${css.tickCoral}`} aria-hidden="true" />{d.band('critical', bands.critical)}</span>
+              </span>
+            )}
+          </div>
           {drawer.drift.rows.map((r) => (
             <BarRow key={r.feature} label={r.feature} value={r.psi} max={max} text={fmtDec(r.psi, 4)}
               tone={r.status === 'critical' ? 'coral' : r.status === 'warning' ? 'amber' : 'ice'}
-              marks={bands ? [{ at: bands.warning, label: `warning ${bands.warning}` }, { at: bands.critical, label: `critical ${bands.critical}` }] : []} />
+              marks={bands ? [{ at: bands.warning, label: d.band('warning', bands.warning), tone: 'amber' }, { at: bands.critical, label: d.band('critical', bands.critical), tone: 'coral' }] : []} />
           ))}
         </div>
       )}

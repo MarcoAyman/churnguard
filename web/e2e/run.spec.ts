@@ -17,14 +17,14 @@ test('the recorded project shows nine panes in their recorded states', async ({ 
   if (detail.labels) await expect(page.getByTestId('labels-strip').getByTestId('pane')).toHaveCount(detail.labels.length);
 });
 
-test('clicking a pane pins the drawer; Follow live unpins it', async ({ page }) => {
+test('clicking a pane pins the drawer; Follow replay unpins it (snapshot)', async ({ page }) => {
   await open(page, '#/run');
   const p = detail.stages[4];
   await page.locator(`[data-testid="pane"][data-stage="${p.name}"] button`).click();
   await expect(page).toHaveURL(new RegExp(`#/run/${meta.project_run_id}/stage/${p.run_id}/${p.name}$`));
   await expect(page.getByTestId('drawer')).toHaveAttribute('data-stage', p.name);
   await expect(page.getByTestId('drawer')).toBeFocused();
-  await page.getByRole('button', { name: 'Follow live' }).click();
+  await page.getByRole('button', { name: 'Follow replay' }).click();
   await expect(page).toHaveURL(new RegExp(`#/run/${meta.project_run_id}$`));
   await expect(page.getByTestId('drawer')).toHaveAttribute('data-stage', detail.stages.at(-1)!.name);
 });
@@ -55,8 +55,8 @@ test('keyboard: Tab reaches the tabs, then a pane; Enter pins its drawer and foc
   await expect(page).toHaveURL(new RegExp(`#/run/${meta.project_run_id}/stage/${p.run_id}/${p.name}$`));
   await expect(page.getByTestId('drawer')).toHaveAttribute('data-stage', p.name);
   await expect(page.getByTestId('drawer')).toBeFocused();
-  // Follow live is reachable from the keyboard and unpins the drawer again
-  await tabTo(page, page.getByRole('button', { name: 'Follow live' }), 200);
+  // Follow replay is reachable from the keyboard and unpins the drawer again
+  await tabTo(page, page.getByRole('button', { name: 'Follow replay' }), 200);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(new RegExp(`#/run/${meta.project_run_id}$`));
 });
@@ -88,6 +88,10 @@ test('stage 7 drawer: preview numbers at four decimals with the exact value as t
     return broken;
   });
   expect(split).toEqual([]);
+  // the band lines are named, and the bands decision reads as words, not a Python dict
+  await expect(page.getByTestId('drawer')).toContainText('warning 0.10');
+  await expect(page.getByTestId('drawer')).toContainText('critical 0.20');
+  await expect(page.getByTestId('drawer')).not.toContainText("{'warning'");
   await expectNoHorizontalScroll(page);
   await shot(page, info, 'run-stage7-drawer');
   expect(errors).toEqual([]);
@@ -108,4 +112,16 @@ test.describe('reduced motion', () => {
     expect(running).toBe(0);
     for (const [i, p] of detail.stages.entries()) await expect(page.getByTestId('pane').nth(i)).toHaveAttribute('data-state', p.state);
   });
+});
+
+test('the labels strip names its outcomes simulated; a check without an expected value shows only its value', async ({ page }) => {
+  await open(page, '#/run');
+  if (detail.labels) await expect(page.getByTestId('labels-strip')).toContainText('graded on simulated outcomes');
+  await expect(page.locator('main')).not.toContainText(/real outcomes/i);
+  const key = Object.keys(detail.drawers).find((k) => detail.drawers[k].checks.some((c) => !c.expected || c.expected === '\u2014'));
+  if (!key) return;
+  const [runId, stage] = key.split('/');
+  await page.goto(`./#/run/${meta.project_run_id}/stage/${runId}/${stage}`);
+  await expect(page.getByTestId('drawer')).toHaveAttribute('data-stage', stage);
+  await expect(page.getByTestId('drawer')).not.toContainText('(expected \u2014)');
 });

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Pane, ReplayBody, RunDetail } from '../api/types';
 import { followStage, pickDrawer, pinOf } from './follow';
 import { requestNotice, statusLine } from './notice';
-import { paneLines, parseBands, splitLine, squash } from './paneLines';
+import { checkText, paneLines, parseBands, splitLine, squash } from './paneLines';
 import { STAGE_EDGE_MS, replayDelays, replayInstant } from './replay';
 import { EMPTY_RUN, finalPanes, runReducer } from './runState';
 
@@ -140,6 +140,13 @@ describe('pane lines (Pipeline.dc.html line model)', () => {
   });
   it('reads the PSI bands from the stage 7 decision evidence', () => {
     expect(parseBands("psi {'warning': 0.1, 'critical': 0.2}")).toEqual({ warning: 0.1, critical: 0.2 });
+    expect(parseBands('psi warning 0.1, critical 0.2')).toEqual({ warning: 0.1, critical: 0.2 });
     expect(parseBands(null)).toBeNull();
+  });
+  it('prints a check as its value, with the expected value only when the manifest names one', () => {
+    expect(checkText({ value: '0', expected: '0' })).toBe('0 (expected 0)');
+    expect(checkText({ value: '8', expected: '\u2014' })).toBe('8');
+    expect(checkText({ value: '8', expected: null })).toBe('8');
+    expect(checkText({ value: '8', expected: '' })).toBe('8');
   });
 });
