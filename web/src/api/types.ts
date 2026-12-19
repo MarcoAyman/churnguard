@@ -179,6 +179,9 @@ export interface TrainingBody {
     sets: { val: MetricSet | null; val_scoreable: MetricSet | null; test: MetricSet | null; test_scoreable: MetricSet | null };
     costs: Row[];
     golden: { status: string | null; golden: string | null; compared: number | null };
+    /** the newest completed training run that re-trained this version and compared it with the pinned golden file
+     * (the production run may predate the golden file) */
+    golden_reproduced?: { run_id: string; status: string | null; compared: number | null; passed: number; failed: number } | null;
   };
   missing: string[];
 }

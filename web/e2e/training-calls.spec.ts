@@ -1,26 +1,17 @@
 // web/e2e/training-calls.spec.ts
 import { readFileSync } from 'node:fs';
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import type { EdaBody, RiskBody, TrainingBody, TrendBody } from '../src/api/types';
 import { trendFacts } from '../src/model/calls';
 import { fmtDec, fmtEur, fmtInt } from '../src/model/format';
 import { engineeredRows, shapBars, shortRun } from '../src/model/training';
 import { json, mockLive } from './live';
-import { data, expectNoHorizontalScroll, open, watchErrors } from './support';
+import { data, expectNoHorizontalScroll, open, tabTo, watchErrors } from './support';
 
 const training = data<TrainingBody>('training.json');
 const eda = data<EdaBody>('eda.json');
 const risk = data<RiskBody>('risk.json');
 const trend = data<TrendBody>('trend.json');
-
-/** Presses Tab until `target` holds the focus (the element must be reachable from the keyboard alone). */
-async function tabTo(page: Page, target: Locator, max = 80): Promise<void> {
-  for (let i = 0; i < max; i += 1) {
-    await page.keyboard.press('Tab');
-    if (await target.evaluate((el) => el === document.activeElement)) return;
-  }
-  throw new Error('not reachable with Tab');
-}
 
 test.describe('training story', () => {
   test('five numbered sections from the production model\'s run, no errors, no sideways scroll', async ({ page }) => {
@@ -79,6 +70,18 @@ test.describe('training story', () => {
     await expect(s5).toContainText(fmtEur(training.registry.sets.test!.cost_eur));
     await expect(s5).toContainText(`in ${training.registry.stage_now} now`);
     await expect(s5.locator('tbody tr')).toHaveCount(4);
+    // the production run predates the pinned golden file; the Run project that re-trained the version speaks for it
+    const rep = training.registry.golden_reproduced;
+    const golden = page.getByTestId('golden-check');
+    if (training.registry.golden.status === 'no_golden' && rep) {
+      await expect(golden).toHaveAttribute('data-kind', 'reproduced');
+      await expect(golden).toContainText(rep.failed ? 'MISMATCH' : 'MATCH');
+      await expect(golden).toContainText(`re-trained ${training.model_version}`);
+      await expect(golden).toContainText(`${shortRun(rep.run_id)}`);
+      await expect(golden).toContainText(`${fmtInt(rep.compared)} pinned golden values`);
+    } else {
+      await expect(golden).toHaveAttribute('data-kind', 'own');
+    }
   });
 
   test('the wide tables are reachable from the keyboard', async ({ page }) => {

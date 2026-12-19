@@ -8,7 +8,7 @@ import { trainingCopy as c } from '../copy/training';
 import type { EdaBody, ModelBody, TrainingBody } from '../api/types';
 import { fmtDec, fmtEur, fmtInt, fmtPct } from '../model/format';
 import {
-  costFacts, curveFacts, fitFacts, fmtParam, gateCards, metricSets, overfitWarnings, params, registryFacts, shapBars, testBounds, type CurveFacts,
+  costFacts, curveFacts, fitFacts, fmtParam, gateCards, goldenFacts, metricSets, overfitWarnings, params, registryFacts, shapBars, shortRun, testBounds, type CurveFacts,
 } from '../model/training';
 import { Numbered } from './TrainingParts';
 import css from './Training.module.css';
@@ -98,7 +98,7 @@ export function Fit({ t, model }: { t: TrainingBody; model: ModelBody | null }) 
   );
 }
 
-export function Gates({ t, eda, model }: { t: TrainingBody; eda: EdaBody | null; model: ModelBody | null }) {
+export function Gates({ t, eda, model, project }: { t: TrainingBody; eda: EdaBody | null; model: ModelBody | null; project: string | null }) {
   const gates = gateCards(t);
   const warnings = overfitWarnings(t);
   const sets = metricSets(t);
@@ -109,7 +109,7 @@ export function Gates({ t, eda, model }: { t: TrainingBody; eda: EdaBody | null;
   const all = costFacts(t, model, 'all');
   const scoreable = costFacts(t, model, 'scoreable');
   const reg = registryFacts(t, model);
-  const golden = t.registry.golden;
+  const golden = goldenFacts(t, project);
   const looks = Number(t.registry.metrics.test_looks ?? 1);
   return (
     <Numbered n={5} eyebrow={c.s5.eyebrow} title={c.s5.title(gates.length, looks)} lead={c.s5.lead}>
@@ -167,8 +167,10 @@ export function Gates({ t, eda, model }: { t: TrainingBody; eda: EdaBody | null;
             </>
           )}
           {scoreable && <p className={css.body14}>{c.scoreableCost(scoreable)}</p>}
-          <p className={css.chipLine}><Chip word={c.goldenWord(golden.status)} tone={golden.status === 'match' ? 'teal' : golden.status === 'no_golden' ? 'dim' : 'coral'} />
-            <span>{c.golden(golden.status, golden.compared, golden.golden, reg.version)}</span></p>
+          <p className={css.chipLine} data-testid="golden-check" data-kind={golden.kind}><Chip word={golden.kind === 'reproduced' && golden.failed ? 'MISMATCH' : c.goldenWord(golden.status)} tone={golden.tone} />
+            <span>{golden.kind === 'reproduced'
+              ? c.goldenReproduced({ ...golden, runId: golden.runId && shortRun(golden.runId) }, reg.version)
+              : c.golden(golden.status, golden.compared, golden.path, reg.version)}</span></p>
           <p className={css.chipLine}><Chip word={reg.stageNow} /><span>{c.registry(reg.version, reg.registeredStage, reg.stageNow, reg.promotedAt)}</span></p>
         </Card>
       </div>

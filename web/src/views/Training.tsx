@@ -13,7 +13,7 @@ import { trainingCopy as c } from '../copy/training';
 import type { EdaBody, ModelBody, TrainingBody } from '../api/types';
 import { fmtDec, fmtInt, fmtP, fmtPct, fmtSigned } from '../model/format';
 import {
-  categoricalTests, cleaningSteps, dropSummary, effectScale, engineeredRows, families, leakFacts, numericTests, shortRun, splitRows,
+  categoricalTests, cleaningSteps, dropSummary, effectScale, engineeredRows, families, goldenFacts, leakFacts, numericTests, shortRun, splitRows,
   targetEncoded, tenureRows, timesAverage, type CategoricalTest, type NumericTest,
 } from '../model/training';
 import { Gates, Fit } from './TrainingModel';
@@ -273,13 +273,19 @@ function Features({ t }: { t: TrainingBody }) {
 
 // ---------------------------------------------------------------- page
 
+/** The pinned golden values the newest Run project matched when it re-trained the production version, if it did. */
+function reproducedCount(t: TrainingBody, project: string | null): number | null {
+  const g = goldenFacts(t, project);
+  return g.kind === 'reproduced' && g.byProject && g.status === 'match' && !g.failed ? g.compared : null;
+}
+
 function Page({ data }: { data: TrainingData }) {
   const { t } = data;
   return (
     <>
       <Section level={1} eyebrow={c.eyebrow(t.run_id)} title={c.title} lead={c.lead}>
         <p className={css.source}>
-          {t.source === 'production' ? c.source(t.model_version ?? '', shortRun(t.run_id), data.project && shortRun(data.project)) : c.sourceLatest(shortRun(t.run_id))}
+          {t.source === 'production' ? c.source(t.model_version ?? '', shortRun(t.run_id), data.project && shortRun(data.project), reproducedCount(t, data.project)) : c.sourceLatest(shortRun(t.run_id))}
         </p>
         <MissingFiles paths={t.missing} />
       </Section>
@@ -287,7 +293,7 @@ function Page({ data }: { data: TrainingData }) {
       <Exploration t={t} eda={data.eda} />
       <Features t={t} />
       <Fit t={t} model={data.model} />
-      <Gates t={t} eda={data.eda} model={data.model} />
+      <Gates t={t} eda={data.eda} model={data.model} project={data.project} />
     </>
   );
 }

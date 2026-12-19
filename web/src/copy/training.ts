@@ -16,9 +16,13 @@ export const trainingCopy = {
   eyebrow: (runId: string) => `Training story · run ${runId}`,
   title: 'How the model was built, one decision at a time.',
   lead: 'Five stages turn a raw spreadsheet into a registered model. Each section shows the evidence the stage produced and the decision it led to. All figures are read from the run folder.',
-  source: (version: string, run: string, project: string | null) =>
+  source: (version: string, run: string, project: string | null, reproduced: number | null = null) =>
     `This is run ${run}, the training run behind the production model ${version}.${
-      project && project !== run ? ` The newest Run project, ${project}, trained the same version again; this page stays on the run that produced the model in production.` : ''}`,
+      project && project !== run
+        ? reproduced === null
+          ? ` The newest Run project, ${project}, trained the same version again; this page stays on the run that produced the model in production.`
+          : ` The newest Run project, ${project}, re-trained the same version and matched all ${fmtInt(reproduced)} pinned golden values; this page stays on the run that produced the model in production.`
+        : ''}`,
   sourceLatest: (run: string) => `No production model points to a run folder with all five stages, so this page shows the newest completed training run, ${run}.`,
   empty: 'No completed training run yet. Start one from Pipeline run.',
 
@@ -180,6 +184,13 @@ export const trainingCopy = {
       : status === 'no_golden'
         ? `Golden check: no golden file for ${version} yet (${path ?? 'none'}), so there was nothing to compare.`
         : `Golden check: ${status ?? 'not run'}.`,
+  goldenReproduced: (g: { status: string | null; compared: number | null; passed: number | null; failed: number | null; runId: string | null; byProject: boolean }, version: string) => {
+    const who = `${g.byProject ? 'Run project' : 'Training run'} ${g.runId ?? ''}`;
+    const before = 'the production run came before the golden file was pinned.';
+    return g.status === 'match' && !g.failed
+      ? `Golden check: ${who} re-trained ${version} and matched all ${fmtInt(g.compared)} pinned golden values exactly; ${before}`
+      : `Golden check: ${who} re-trained ${version}: ${fmtInt(g.passed)} of ${fmtInt(g.compared)} pinned golden values matched, ${fmtInt(g.failed)} did not (${g.status ?? 'not run'}); ${before}`;
+  },
   goldenWord: (status: string | null) => (status === 'match' ? 'MATCH' : status === 'no_golden' ? 'NO GOLDEN' : (status ?? 'NONE').toUpperCase()),
   registry: (version: string, registered: string, now: string, promotedAt: string | null) =>
     registered === now || !registered

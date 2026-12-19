@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { EdaBody, ModelBody, TrainingBody } from '../api/types';
 import {
   categoricalTests, cleaningSteps, costFacts, curveFacts, dropSummary, effectScale, engineeredRows, families, fitFacts, fmtParam,
-  gateCards, leakFacts, metricSets, numericTests, params, registryFacts, shapBars, shortRun, splitRows, targetEncoded, tenureRows,
+  gateCards, goldenFacts, leakFacts, metricSets, numericTests, params, registryFacts, shapBars, shortRun, splitRows, targetEncoded, tenureRows,
   testBounds, timesAverage,
 } from './training';
 
@@ -187,5 +187,23 @@ describe('training story mappers on the committed snapshot', () => {
     expect(r.stageNow).toBe('production');
     expect(r.stageNow).toBe(t.registry.stage_now ?? r.stageNow);
     expect(r.promotedAt).toBe(model.production!.promoted_at);
+  });
+
+  it('golden check: the production run came before the pin, so the Run project that reproduced it speaks', () => {
+    expect(t.registry.golden.status).toBe('no_golden');
+    const rep = t.registry.golden_reproduced!;
+    const g = goldenFacts(t, rep.run_id);
+    expect(g).toMatchObject({ kind: 'reproduced', status: rep.status, compared: rep.compared, passed: rep.passed, failed: rep.failed, runId: rep.run_id, byProject: true });
+    expect(g.tone).toBe(rep.status === 'match' && rep.failed === 0 ? 'teal' : 'coral');
+    expect(goldenFacts(t, null).byProject).toBe(false);
+  });
+
+  it('golden check: falls back to the run\'s own check when nothing reproduced it, and keeps an own match', () => {
+    const none = { ...t, registry: { ...t.registry, golden_reproduced: null } };
+    expect(goldenFacts(none, null)).toMatchObject({ kind: 'own', status: 'no_golden', tone: 'dim', runId: null });
+    const own = { ...t, registry: { ...t.registry, golden: { status: 'match', golden: 'g.json', compared: 33 } } };
+    expect(goldenFacts(own, null)).toMatchObject({ kind: 'own', status: 'match', compared: 33, tone: 'teal' });
+    const bad = { ...t, registry: { ...t.registry, golden_reproduced: { run_id: 'r', status: 'mismatch', compared: 33, passed: 31, failed: 2 } } };
+    expect(goldenFacts(bad, null)).toMatchObject({ kind: 'reproduced', tone: 'coral', failed: 2 });
   });
 });

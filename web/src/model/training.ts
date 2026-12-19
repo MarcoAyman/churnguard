@@ -274,3 +274,30 @@ export function registryFacts(t: TrainingBody, model: ModelBody | null): Registr
     promotedAt: row?.promoted_at ?? null, registeredAt: row?.registered_at ?? null,
   };
 }
+
+export interface GoldenFacts {
+  /** own: this run's golden check; reproduced: a later run re-trained the version and compared it */
+  kind: 'own' | 'reproduced';
+  status: string | null; compared: number | null; passed: number | null; failed: number | null;
+  path: string | null; runId: string | null; byProject: boolean; tone: 'teal' | 'dim' | 'coral';
+}
+
+/** The golden check to show. The production run may have trained its version before the golden file was pinned
+ * (no_golden): then a later training run that re-trained the same version against the pinned file speaks for
+ * it, named as the Run project when it is one. */
+export function goldenFacts(t: TrainingBody, project: string | null): GoldenFacts {
+  const own = t.registry.golden;
+  const rep = t.registry.golden_reproduced ?? null;
+  const tone = (status: string | null, failed: number | null) =>
+    status === 'match' && !failed ? 'teal' : status === 'no_golden' ? 'dim' : 'coral';
+  if (own.status === 'no_golden' && rep) {
+    return {
+      kind: 'reproduced', status: rep.status, compared: rep.compared, passed: rep.passed, failed: rep.failed,
+      path: own.golden, runId: rep.run_id, byProject: rep.run_id === project, tone: tone(rep.status, rep.failed),
+    };
+  }
+  return {
+    kind: 'own', status: own.status, compared: own.compared, passed: null, failed: null,
+    path: own.golden, runId: null, byProject: false, tone: tone(own.status, null),
+  };
+}
